@@ -15,7 +15,7 @@ const ResumeViewer = dynamic(() => import('@/components/common/ResumeViewer'), {
 import ReviewModal from '@/components/common/ReviewModal';
 import { extractYoutubeId, getYoutubeEmbedUrl, getYoutubeThumbnail } from '@/lib/youtube';
 import { Play, FileText, ChevronRight, Star, Share, UserRound, Briefcase, Video } from 'lucide-react';
-import { CheckIcon, GradeIcon, GRADE_LABEL, normalizeGrade } from '@/components/common/Icons';
+import { CheckIcon, GradeIcon, normalizeGrade, formatScore } from '@/components/common/Icons';
 import toast from 'react-hot-toast';
 
 function YoutubeIcon({ size = 16, color = '#FF0000' }: { size?: number; color?: string }) {
@@ -250,7 +250,7 @@ export default function ProfilePage() {
               {/* 등급 */}
               <div style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 15, fontWeight: 600, color: '#171719', marginBottom: 6 }}>
                 <GradeIcon grade={gradeKey} size={18} />
-                {GRADE_LABEL[gradeKey]}
+                <span style={{ fontVariantNumeric: 'tabular-nums' }}>{formatScore(user.trustScore)}</span>
               </div>
 
               {/* 부가 정보 */}
@@ -258,8 +258,6 @@ export default function ProfilePage() {
                 {instruments.length > 0 && <span>{instruments.join(' · ')}</span>}
                 {instruments.length > 0 && user.region && <span style={{ color: '#C2C4C8' }}>|</span>}
                 {user.region && <span>{user.region}</span>}
-                {(instruments.length > 0 || user.region) && <span style={{ color: '#C2C4C8' }}>|</span>}
-                <span>신뢰점수 <b style={{ color: '#171719' }}>{user.trustScore.toFixed(1)}</b></span>
               </div>
             </div>
           </div>
@@ -425,8 +423,8 @@ export default function ProfilePage() {
 const outlineBtn: React.CSSProperties = {
   flex: 1, height: 48,
   display: 'flex', alignItems: 'center', justifyContent: 'center',
-  background: '#FFFFFF', color: '#171719',
-  border: '1px solid rgba(112,115,124,0.22)', borderRadius: 12,
+  background: '#EAEBEC', color: '#171719',
+  border: 'none', borderRadius: 12,
   fontSize: 15, fontWeight: 600, cursor: 'pointer', textDecoration: 'none',
 };
 

@@ -2,7 +2,7 @@
 import { X, Music, MapPin, User, FileText } from 'lucide-react'
 import { extractYoutubeId, getYoutubeThumbnail } from '@/lib/youtube'
 import { useState } from 'react'
-import { GradeIcon, GRADE_LABEL, normalizeGrade, CheckIcon } from '@/components/common/Icons';
+import { GradeIcon, formatScore, CheckIcon } from '@/components/common/Icons';
 
 interface ResumeViewerProps {
   user: any
@@ -131,7 +131,7 @@ export default function ResumeViewer({ user, onClose }: ResumeViewerProps) {
                 display: 'inline-flex', alignItems: 'center', gap: 4,
               }}>
                 <GradeIcon grade={user.noteGrade} size={13} />
-                {GRADE_LABEL[normalizeGrade(user.noteGrade)]}
+                {formatScore(user.trustScore)}
               </span>
               {user.isVerified && (
                 <span style={{

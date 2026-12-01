@@ -1,4 +1,4 @@
-import { GradeIcon, GRADE_LABEL, normalizeGrade } from '@/components/common/Icons';
+import { GradeIcon, normalizeGrade } from '@/components/common/Icons';
 const CATEGORY_LABEL: Record<string, string> = {
   JOB_OFFER: '반주자 구함', JOB_SEEK: '반주 지원',
   LESSON_OFFER: '레슨 구함', LESSON_SEEK: '레슨 지원',
@@ -44,7 +44,7 @@ export default function PostCard({
           {categoryLabel}
         </span>
         {noteGrade && normalizeGrade(noteGrade) !== 'SIXTEENTH' && (
-          <span className="inline-flex items-center gap-1 text-xs text-amber-600 font-medium"><GradeIcon grade={noteGrade} size={12} />{GRADE_LABEL[normalizeGrade(noteGrade)]}</span>
+          <span className="inline-flex items-center gap-1 text-xs text-amber-600 font-medium"><GradeIcon grade={noteGrade} size={14} /></span>
         )}
       </div>
       <h3 className="text-sm font-semibold text-gray-900 line-clamp-2 mb-2 transition-colors">

@@ -407,7 +407,7 @@ export default function HomePage() {
             ? (
               <div style={{ background: 'white', borderRadius: 14, padding: '24px', textAlign: 'center', border: '1px solid #F3F4F6' }}>
                 <p style={{ color: '#6B7280', fontSize: 14, marginTop: 8 }}>아직 게시글이 없어요</p>
-                <Link href="/board" style={{ display: 'inline-block', marginTop: 12, padding: '8px 20px', borderRadius: 99, background: '#1C1C1C', color: 'white', fontSize: 13, fontWeight: 600, textDecoration: 'none' }}>
+                <Link href="/board" style={{ display: 'inline-block', marginTop: 12, padding: '8px 20px', borderRadius: 99, background: '#EAEBEC', color: '#171719', fontSize: 13, fontWeight: 600, textDecoration: 'none' }}>
                   수다방 가기
                 </Link>
               </div>

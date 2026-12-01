@@ -471,7 +471,7 @@ export default function ProfileEditPage() {
           style={{
             display: 'block', width: '100%', maxWidth: 600, margin: '0 auto', height: 52,
             borderRadius: 12, border: 'none',
-            background: saving ? '#C2C4C8' : '#171719', color: '#FFFFFF',
+            background: saving ? '#F4F4F5' : '#EAEBEC', color: '#171719',
             fontSize: 16, fontWeight: 700, cursor: saving ? 'not-allowed' : 'pointer',
           }}
         >

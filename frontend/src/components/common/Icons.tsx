@@ -23,6 +23,13 @@ export const GRADE_LABEL: Record<NoteGradeKey, string> = {
   SIXTEENTH: '16분음표',
 };
 
+// 신뢰점수 표시: 65 → '65', 65.5 → '65.5'
+export function formatScore(score?: number | null): string {
+  if (score === undefined || score === null || Number.isNaN(Number(score))) return '';
+  const n = Math.round(Number(score) * 10) / 10;
+  return Number.isInteger(n) ? String(n) : n.toFixed(1);
+}
+
 export function normalizeGrade(grade?: string | null): NoteGradeKey {
   if (!grade) return 'SIXTEENTH';
   if (grade in GRADE_LABEL) return grade as NoteGradeKey;
@@ -69,6 +76,7 @@ export function GradeIcon({
       style={{ flexShrink: 0, ...style }}
       className={className}
     >
+      <title>{GRADE_LABEL[g]}</title>
       {g === 'WHOLE' && (
         <>
           <mask id={maskId}>

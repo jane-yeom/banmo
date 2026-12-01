@@ -106,7 +106,7 @@ describe('프로필 편집 페이지 (모바일)', () => {
 
   it('저장하기 버튼이 있다', () => {
     render(<ProfileEditPage />)
-    expect(screen.getByText('저장')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '저장하기' })).toBeInTheDocument()
   })
 
   it('뒤로 버튼이 있다', () => {
@@ -177,7 +177,7 @@ describe('프로필 편집 페이지 (모바일)', () => {
     await waitFor(() => expect(global.fetch).toHaveBeenCalled())
 
     await act(async () => {
-      fireEvent.click(screen.getByText('저장'))
+      fireEvent.click(screen.getByRole('button', { name: '저장하기' }))
       await Promise.resolve()
       await Promise.resolve()
     })

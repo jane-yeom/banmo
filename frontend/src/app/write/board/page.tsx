@@ -129,8 +129,8 @@ function WriteBoardContent() {
               disabled={createPost.isPending}
               style={{
                 padding: '8px 18px',
-                background: createPost.isPending ? '#ccc' : '#1C1C1C',
-                color: 'white', border: 'none',
+                background: createPost.isPending ? '#F4F4F5' : '#EAEBEC',
+                color: '#171719', border: 'none',
                 borderRadius: 99, fontSize: 14,
                 fontWeight: 700, cursor: createPost.isPending ? 'not-allowed' : 'pointer',
               }}>
@@ -205,7 +205,7 @@ function WriteBoardContent() {
               {tags.map(tag => (
                 <div key={tag} style={{
                   display: 'flex', alignItems: 'center', gap: 4,
-                  background: '#1C1C1C', color: 'white',
+                  background: '#EAEBEC', color: '#171719',
                   borderRadius: 99, padding: '5px 12px',
                   fontSize: 13, fontWeight: 500,
                 }}>
@@ -248,7 +248,7 @@ function WriteBoardContent() {
               />
               {tagInput && (
                 <button onClick={() => addTag(tagInput)} style={{
-                  background: '#1C1C1C', color: 'white',
+                  background: '#EAEBEC', color: '#171719',
                   border: 'none', borderRadius: 6,
                   padding: '4px 10px', fontSize: 12,
                   fontWeight: 600, cursor: 'pointer',

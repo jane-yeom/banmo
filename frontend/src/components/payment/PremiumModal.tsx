@@ -169,7 +169,7 @@ export default function PremiumModal({ postId, postTitle, onClose, onSuccess }: 
           <button
             onClick={handlePayment}
             disabled={loading}
-            className="w-full rounded-xl py-4 text-base font-bold text-white transition-colors disabled:opacity-60" style={{ background: '#1C1C1C' }}
+            className="w-full rounded-xl py-4 text-base font-bold text-[#171719] transition-colors disabled:opacity-60" style={{ background: '#EAEBEC' }}
           >
             {loading
               ? '결제창 로딩 중...'

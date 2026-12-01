@@ -427,7 +427,7 @@ export default function JobEditPage() {
           <button
             type="submit"
             disabled={submitting || imageUploading}
-            className="flex-1 rounded-xl bg-[#1C1C1C] py-4 text-base font-semibold text-white hover:bg-black transition-colors disabled:opacity-60"
+            className="flex-1 rounded-xl bg-[#EAEBEC] py-4 text-base font-semibold text-[#171719] hover:bg-[#E1E2E4] transition-colors disabled:opacity-60"
           >
             {submitting ? '저장 중...' : '수정 완료'}
           </button>

@@ -89,7 +89,7 @@ export default function ReportModal({
               onClick={onClose}
               style={{
                 marginTop: 20, padding: '12px 32px',
-                background: '#1C1C1C', color: 'white',
+                background: '#EAEBEC', color: '#171719',
                 border: 'none', borderRadius: 12,
                 fontSize: 14, fontWeight: 700, cursor: 'pointer',
               }}

@@ -16,7 +16,7 @@ import { getSocket } from '@/lib/socket';
 import apiClient from '@/lib/axios';
 import { uploadImage } from '@/lib/upload';
 import { ChatMessage, ChatRoom } from '@/types';
-import { GradeIcon, GRADE_LABEL, normalizeGrade } from '@/components/common/Icons';
+import { GradeIcon, formatScore } from '@/components/common/Icons';
 import ImageEditor from '@/components/chat/ImageEditor';
 
 interface RoomInfo {
@@ -396,7 +396,7 @@ export default function ChatRoomPage() {
                 onClick={confirmImageSend}
                 style={{
                   flex: 1, padding: '14px',
-                  background: '#1C1C1C', color: 'white',
+                  background: '#EAEBEC', color: '#171719',
                   border: 'none', borderRadius: 14,
                   fontSize: 15, fontWeight: 700, cursor: 'pointer',
                 }}
@@ -437,7 +437,7 @@ export default function ChatRoomPage() {
             </div>
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ fontSize: 15, fontWeight: 700 }}>{other.nickname ?? '익명'}</div>
-              <div style={{ fontSize: 11, color: '#1C1C1C', display: 'flex', alignItems: 'center', gap: 3 }}><GradeIcon grade={other.noteGrade} size={12} />{GRADE_LABEL[normalizeGrade(other.noteGrade)]}</div>
+              <div style={{ fontSize: 11, color: '#1C1C1C', display: 'flex', alignItems: 'center', gap: 3 }}><GradeIcon grade={other.noteGrade} size={12} />{formatScore(opponent?.trustScore)}</div>
             </div>
             <Link href={`/profile/${other.id}`} className="flex-shrink-0 text-xs text-gray-400 hover:text-purple-600">
               프로필
@@ -561,7 +561,7 @@ export default function ChatRoomPage() {
                   display: 'inline-flex', alignItems: 'center', gap: 4,
                 }}>
                   <GradeIcon grade={opponent.noteGrade} size={13} />
-                  {GRADE_LABEL[normalizeGrade(opponent.noteGrade)]}
+                  {formatScore(opponent.trustScore)}
                 </div>
                 {opponent.isVerified && (
                   <div style={{
@@ -641,7 +641,7 @@ export default function ChatRoomPage() {
                   onClick={() => setShowReviewModal(true)}
                   style={{
                     width: '100%', marginTop: 8, padding: '10px',
-                    background: '#1C1C1C', color: 'white',
+                    background: '#EAEBEC', color: '#171719',
                     border: 'none', borderRadius: 10,
                     fontSize: 13, fontWeight: 600,
                     cursor: 'pointer',
@@ -794,14 +794,14 @@ export default function ChatRoomPage() {
             disabled={!input.trim()}
             style={{
               width: 40, height: 40, borderRadius: 10,
-              background: input.trim() ? '#1C1C1C' : '#EAEBEC',
+              background: input.trim() ? '#EAEBEC' : '#F4F4F5',
               border: 'none', cursor: input.trim() ? 'pointer' : 'default',
               flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center',
               transition: 'background 0.15s',
             }}
             aria-label="전송"
           >
-            <Send size={18} color="white" strokeWidth={2} />
+            <Send size={18} color={input.trim() ? '#171719' : '#C2C4C8'} strokeWidth={2} />
           </button>
         </div>
         <p className="mt-1.5 text-center text-xs text-gray-400">Enter 전송 · Shift+Enter 줄바꿈</p>

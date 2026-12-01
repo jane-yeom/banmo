@@ -111,8 +111,7 @@ function ApplicantProfileModal({
                   )}
                 </div>
                 <div className="mt-1 flex items-center gap-2">
-                  <NoteGradeBadge grade={profile.noteGrade as any} />
-                  <span className="text-xs text-gray-400">신뢰점수 {profile.trustScore?.toFixed(1)}</span>
+                  <NoteGradeBadge grade={profile.noteGrade as any} score={profile.trustScore} />
                 </div>
               </div>
             </div>
@@ -367,7 +366,7 @@ export default function MyPage() {
           <div className="flex justify-end">
             <Link
               href="/jobs/write"
-              className="rounded-lg bg-[#1C1C1C] px-4 py-2 text-sm font-medium text-white hover:bg-black"
+              className="rounded-lg bg-[#EAEBEC] px-4 py-2 text-sm font-medium text-[#171719] hover:bg-[#E1E2E4]"
             >
               + 공고 작성
             </Link>

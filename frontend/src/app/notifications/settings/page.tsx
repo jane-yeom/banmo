@@ -150,7 +150,7 @@ export default function NotificationSettingsPage() {
               }
             }}
             style={{
-              padding: '8px 16px', background: '#1C1C1C', color: 'white',
+              padding: '8px 16px', background: '#EAEBEC', color: '#171719',
               border: 'none', borderRadius: 10, fontSize: 13, fontWeight: 600,
               cursor: 'pointer', whiteSpace: 'nowrap', flexShrink: 0,
             }}

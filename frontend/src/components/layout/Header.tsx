@@ -14,7 +14,7 @@ import { getSocket } from '@/lib/socket';
 import { ChatRoom } from '@/types';
 import { useNotifications } from '@/hooks/useNotifications';
 import InstallGuideModal from '@/components/common/InstallGuideModal';
-import { GradeIcon, GRADE_LABEL, normalizeGrade } from '@/components/common/Icons';
+import { GradeIcon, formatScore } from '@/components/common/Icons';
 
 const navItems = [
   { label: '구인구직', href: '/jobs' },
@@ -153,7 +153,7 @@ export default function Header() {
               onClick={() => setShowInstall(true)}
               style={{
                 display: 'flex', alignItems: 'center', gap: 5,
-                background: '#1C1C1C', color: 'white',
+                background: '#EAEBEC', color: '#171719',
                 border: 'none', borderRadius: 99,
                 padding: '6px 12px', fontSize: 12,
                 fontWeight: 600, cursor: 'pointer',
@@ -219,7 +219,7 @@ export default function Header() {
                 style={{
                   display: 'none',
                   padding: '8px 16px',
-                  background: '#1C1C1C', color: 'white',
+                  background: '#EAEBEC', color: '#171719',
                   borderRadius: 8, textDecoration: 'none',
                   fontSize: 14, fontWeight: 600,
                 }}>
@@ -321,7 +321,7 @@ export default function Header() {
               </div>
               <div style={{ fontSize: 12, color: '#1C1C1C', marginTop: 2, display: 'flex', alignItems: 'center', gap: 3 }}>
                 <GradeIcon grade={user.noteGrade} size={13} />
-                {GRADE_LABEL[normalizeGrade(user.noteGrade)]}
+                {formatScore(user.trustScore)}
               </div>
             </div>
           </div>
@@ -400,8 +400,8 @@ export default function Header() {
           ) : (
             <Link href="/login" style={{
               display: 'block', textAlign: 'center',
-              padding: '12px', background: '#1C1C1C',
-              color: 'white', borderRadius: 8,
+              padding: '12px', background: '#EAEBEC',
+              color: '#171719', borderRadius: 8,
               fontSize: 15, fontWeight: 600,
               textDecoration: 'none',
             }}>

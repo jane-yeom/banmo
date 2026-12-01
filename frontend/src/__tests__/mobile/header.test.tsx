@@ -148,7 +148,7 @@ describe('모바일 헤더', () => {
     }
     render(<Header />)
     fireEvent.click(screen.getByRole('button', { name: '메뉴 열기' }))
-    expect(screen.getByText('4분음표')).toBeInTheDocument()
+    expect(screen.getByLabelText('4분음표')).toBeInTheDocument()
   })
 
   it('로그아웃 버튼 클릭시 logout이 호출된다', () => {
@@ -212,6 +212,6 @@ describe('모바일 헤더', () => {
     }
     render(<Header />)
     fireEvent.click(screen.getByRole('button', { name: '메뉴 열기' }))
-    expect(screen.getByText('2분음표')).toBeInTheDocument()
+    expect(screen.getByLabelText('2분음표')).toBeInTheDocument()
   })
 })

@@ -175,8 +175,7 @@ export default function PromoDetailPage() {
           <div className="flex-1 min-w-0">
             <p className="font-semibold text-gray-900">{post.author.nickname ?? '익명'}</p>
             <div className="mt-1 flex items-center gap-2">
-              <NoteGradeBadge grade={post.author.noteGrade} />
-              <span className="text-xs text-gray-400">신뢰점수 {post.author.trustScore?.toFixed(1)}</span>
+              <NoteGradeBadge grade={post.author.noteGrade} score={post.author.trustScore} />
             </div>
           </div>
           <Link href={`/profile/${post.author.id}`} className="flex-shrink-0 text-sm text-pink-600 hover:underline">

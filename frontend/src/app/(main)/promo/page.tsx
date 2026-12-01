@@ -117,7 +117,7 @@ export default function PromoPage() {
             </span>
             <Link
               href={`/write/promo?category=${tab}`}
-              className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 transition-colors"
+              className="rounded-lg bg-[#EAEBEC] px-4 py-2 text-sm font-medium text-[#171719] hover:bg-[#E1E2E4] transition-colors"
             >
               + 공연/연습실 등록
             </Link>

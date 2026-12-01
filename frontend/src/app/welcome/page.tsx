@@ -319,7 +319,7 @@ export default function WelcomePage() {
               }}
               style={{
                 width: '100%', padding: '14px',
-                background: '#1C1C1C', color: 'white',
+                background: '#EAEBEC', color: '#171719',
                 border: 'none', borderRadius: 12,
                 fontSize: 16, fontWeight: 600,
                 cursor: 'pointer',
@@ -464,8 +464,8 @@ export default function WelcomePage() {
                 disabled={saving}
                 style={{
                   flex: 2, padding: '14px',
-                  background: saving ? '#9CA3AF' : '#1C1C1C',
-                  color: 'white', border: 'none',
+                  background: saving ? '#F4F4F5' : '#EAEBEC',
+                  color: '#171719', border: 'none',
                   borderRadius: 12, fontSize: 16,
                   fontWeight: 600, cursor: saving ? 'not-allowed' : 'pointer',
                 }}>
