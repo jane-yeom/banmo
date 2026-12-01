@@ -148,7 +148,7 @@ function WriteBoardContent() {
             borderRadius: 10, padding: '10px 14px',
           }}>
             <p style={{ fontSize: 13, color: '#6B7280', margin: 0 }}>
-              🔒 익명으로 게시됩니다. 닉네임이 표시되지 않아요.
+              익명으로 게시됩니다. 닉네임이 표시되지 않아요.
             </p>
           </div>
         )}
@@ -165,7 +165,7 @@ function WriteBoardContent() {
             maxLength={100}
             style={{
               width: '100%', padding: '12px 14px',
-              border: '1.5px solid #E8E4DC', borderRadius: 12,
+              border: '1.5px solid #EAEBEC', borderRadius: 12,
               fontSize: 15, outline: 'none', boxSizing: 'border-box',
             }}
           />
@@ -183,7 +183,7 @@ function WriteBoardContent() {
             rows={12}
             style={{
               width: '100%', padding: '12px 14px',
-              border: '1.5px solid #E8E4DC', borderRadius: 12,
+              border: '1.5px solid #EAEBEC', borderRadius: 12,
               fontSize: 15, outline: 'none',
               resize: 'none', boxSizing: 'border-box',
               lineHeight: 1.6,
@@ -225,7 +225,7 @@ function WriteBoardContent() {
           <div style={{ position: 'relative' }}>
             <div style={{
               display: 'flex', alignItems: 'center', gap: 8,
-              border: '1.5px solid #E8E4DC', borderRadius: 12,
+              border: '1.5px solid #EAEBEC', borderRadius: 12,
               padding: '0 14px', background: 'white',
             }}>
               <span style={{ color: '#9CA3AF', fontSize: 16, fontWeight: 600 }}>#</span>
@@ -261,7 +261,7 @@ function WriteBoardContent() {
             {tagSuggestions.length > 0 && (
               <div style={{
                 position: 'absolute', top: '100%', left: 0, right: 0,
-                background: 'white', border: '1px solid #E8E4DC',
+                background: 'white', border: '1px solid #EAEBEC',
                 borderRadius: 10, zIndex: 50, marginTop: 4,
                 boxShadow: '0 4px 16px rgba(0,0,0,0.08)',
                 overflow: 'hidden',
@@ -284,7 +284,7 @@ function WriteBoardContent() {
           </div>
 
           <p style={{ fontSize: 11, color: '#9CA3AF', marginTop: 6 }}>
-            💡 Enter 또는 스페이스바로 태그 추가, 최대 5개
+            Enter 또는 스페이스바로 태그 추가, 최대 5개
           </p>
         </div>
       </div>

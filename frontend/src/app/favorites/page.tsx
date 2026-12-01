@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import SubHeader from '@/components/layout/SubHeader';
+import { Heart } from 'lucide-react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import apiClient from '@/lib/axios';
@@ -59,7 +60,6 @@ export default function FavoritesPage() {
         </div>
       ) : favorites.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-24 text-gray-400">
-          <span className="text-5xl mb-3">🤍</span>
           <p className="text-base font-medium">찜한 공고가 없습니다</p>
           <p className="text-sm text-gray-300 mt-1">공고 상세 페이지에서 하트를 눌러 찜하세요</p>
           <Link
@@ -94,7 +94,7 @@ export default function FavoritesPage() {
                 className="absolute top-2 right-2 h-8 w-8 flex items-center justify-center rounded-full bg-white/90 text-red-400 shadow-sm hover:bg-red-50 hover:text-red-600 transition-colors opacity-0 group-hover:opacity-100"
                 title="찜 취소"
               >
-                ❤️
+                <Heart size={16} fill="currentColor" strokeWidth={0} />
               </button>
             </div>
           ))}

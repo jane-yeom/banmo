@@ -7,6 +7,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import apiClient from '@/lib/axios';
 import { useAuthStore } from '@/store/auth.store';
+import { CloseIcon } from '@/components/common/Icons';
 
 interface Keyword {
   id: string;
@@ -116,7 +117,6 @@ export default function KeywordsPage() {
         </div>
       ) : keywords.length === 0 ? (
         <div className="rounded-2xl border border-gray-100 bg-gray-50 p-10 text-center">
-          <p className="text-3xl mb-2">🔍</p>
           <p className="text-sm text-gray-400">등록된 키워드가 없습니다</p>
           <p className="text-xs text-gray-300 mt-1">위에서 키워드를 추가해보세요</p>
         </div>
@@ -130,7 +130,6 @@ export default function KeywordsPage() {
               }`}
             >
               <div className="flex items-center gap-3">
-                <span className="text-lg">🔍</span>
                 <p className={`text-sm font-medium ${kw.isActive ? 'text-violet-700' : 'text-gray-400 line-through'}`}>
                   {kw.keyword}
                 </p>
@@ -152,7 +151,7 @@ export default function KeywordsPage() {
                   disabled={deleteMutation.isPending}
                   className="h-6 w-6 flex items-center justify-center rounded-full text-gray-300 hover:bg-gray-200 hover:text-gray-500 transition-colors"
                 >
-                  ✕
+                  <CloseIcon size={14} />
                 </button>
               </div>
             </div>
@@ -162,7 +161,7 @@ export default function KeywordsPage() {
 
       {/* 안내 */}
       <div className="mt-6 rounded-2xl bg-violet-50 border border-violet-100 p-4">
-        <p className="text-xs text-violet-600 font-medium mb-1">💡 이렇게 활용해보세요</p>
+        <p className="text-xs text-violet-600 font-medium mb-1">이렇게 활용해보세요</p>
         <p className="text-xs text-violet-500 leading-relaxed">
           "피아노", "강남", "콩쿠르" 등 원하는 키워드를 등록하면
           해당 단어가 포함된 공고가 올라올 때 알림을 드려요.

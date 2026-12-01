@@ -15,7 +15,7 @@ export default function SubHeader({ title, rightElement, hideBack }: SubHeaderPr
     <div style={{
       position: 'sticky', top: 0, zIndex: 10,
       background: 'white',
-      borderBottom: '0.5px solid #E8E4DC',
+      borderBottom: '0.5px solid #EAEBEC',
     }}>
       <div style={{
         padding: '12px 16px',

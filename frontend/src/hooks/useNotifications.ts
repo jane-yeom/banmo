@@ -8,17 +8,6 @@ import { getSocket } from '@/lib/socket';
 import { useAuthStore } from '@/store/auth.store';
 import { useNotificationStore, AppNotification } from '@/store/notification.store';
 
-const TYPE_ICON: Record<string, string> = {
-  CHAT_MESSAGE: '💬',
-  APPLICATION: '📝',
-  APPLICATION_STATUS: '🎉',
-  KEYWORD: '🔍',
-  COMMENT: '💭',
-  FAVORITE_POST: '⭐',
-  SYSTEM: '🔔',
-  NOTICE: '📢',
-};
-
 export function useNotifications() {
   const { user, accessToken } = useAuthStore();
   const { setNotifications, addNotification } = useNotificationStore();
@@ -57,8 +46,7 @@ export function useNotifications() {
       // CHAT_MESSAGE는 FCM 시스템 알림이 따로 오므로 토스트 생략 (중복 방지)
       if (notification.type === 'CHAT_MESSAGE') return;
 
-      const icon = TYPE_ICON[notification.type] ?? '🔔';
-      toast(`${icon} ${notification.title}${notification.body ? `\n${notification.body}` : ''}`, {
+      toast(`${notification.title}${notification.body ? `\n${notification.body}` : ''}`, {
         duration: 4000,
         style: {
           background: '#1C1C1C',
@@ -104,5 +92,3 @@ export function useDeleteNotification() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ['notifications'] }),
   });
 }
-
-export { TYPE_ICON };

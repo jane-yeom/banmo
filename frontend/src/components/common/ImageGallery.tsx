@@ -42,7 +42,7 @@ export default function ImageGallery({ images, borderRadius = 14, aspectRatio = 
           aspectRatio: aspectRatio,
           borderRadius,
           overflow: 'hidden',
-          background: '#F7F4ED',
+          background: '#F7F7F8',
           marginBottom: 8,
           cursor: 'pointer',
         }}
@@ -139,7 +139,7 @@ export default function ImageGallery({ images, borderRadius = 14, aspectRatio = 
                 objectFit: 'cover',
                 flexShrink: 0,
                 cursor: 'pointer',
-                border: i === current ? '2px solid #1C1C1C' : '1px solid #E8E4DC',
+                border: i === current ? '2px solid #1C1C1C' : '1px solid #EAEBEC',
                 opacity: i === current ? 1 : 0.7,
                 transition: 'all 0.15s',
               }}

@@ -29,11 +29,11 @@ function SkeletonCard() {
     <div style={{
       background: 'white', borderRadius: 12,
       padding: '14px', marginBottom: 10,
-      border: '0.5px solid #E8E4DC',
+      border: '0.5px solid #EAEBEC',
     }}>
-      <div style={{ height: 14, width: '30%', background: '#F7F4ED', borderRadius: 6, marginBottom: 8, animation: 'pulse 1.5s infinite' }} />
-      <div style={{ height: 16, width: '80%', background: '#F7F4ED', borderRadius: 6, marginBottom: 8, animation: 'pulse 1.5s infinite' }} />
-      <div style={{ height: 12, width: '50%', background: '#F7F4ED', borderRadius: 6, animation: 'pulse 1.5s infinite' }} />
+      <div style={{ height: 14, width: '30%', background: '#F7F7F8', borderRadius: 6, marginBottom: 8, animation: 'pulse 1.5s infinite' }} />
+      <div style={{ height: 16, width: '80%', background: '#F7F7F8', borderRadius: 6, marginBottom: 8, animation: 'pulse 1.5s infinite' }} />
+      <div style={{ height: 12, width: '50%', background: '#F7F7F8', borderRadius: 6, animation: 'pulse 1.5s infinite' }} />
     </div>
   );
 }
@@ -156,7 +156,7 @@ export default function JobsPage() {
                 display: 'flex', alignItems: 'center', gap: 4,
                 padding: '7px 14px', borderRadius: 8,
                 border: '1px solid #E5E7EB',
-                background: activeFilters > 0 ? '#F0EDE6' : 'white',
+                background: activeFilters > 0 ? '#F4F4F5' : 'white',
                 color: activeFilters > 0 ? '#1C1C1C' : '#374151',
                 fontSize: 13, fontWeight: 500, cursor: 'pointer',
               }}
@@ -206,7 +206,6 @@ export default function JobsPage() {
           </div>
         ) : posts.length === 0 ? (
           <EmptyState
-            icon="🎵"
             title="등록된 공고가 없어요"
             sub="첫 번째 공고를 등록해보세요!"
             href="/jobs/write"

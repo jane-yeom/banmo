@@ -24,14 +24,14 @@ const getIcon = (type: string) => {
 
 const getBg = (type: string) => {
   switch (type) {
-    case 'CHAT_MESSAGE':       return '#F0EDE6'
+    case 'CHAT_MESSAGE':       return '#F4F4F5'
     case 'APPLICATION':        return '#EAF6EF'
     case 'APPLICATION_STATUS': return '#EAF6EF'
     case 'KEYWORD':            return '#FEF6E4'
     case 'COMMENT':            return '#EAF0FB'
     case 'FAVORITE_POST':      return '#FEF2F2'
     case 'NOTICE':             return '#F3EAF8'
-    default:                   return '#F7F4ED'
+    default:                   return '#F7F7F8'
   }
 }
 
@@ -135,7 +135,7 @@ export default function NotificationsPage() {
           alignItems: 'center', justifyContent: 'center',
           padding: '80px 20px', textAlign: 'center',
         }}>
-          <Bell size={48} color="#E8E4DC" strokeWidth={1.2} />
+          <Bell size={48} color="#EAEBEC" strokeWidth={1.2} />
           <div style={{ fontSize: 16, fontWeight: 700, color: '#1A1A1A', marginTop: 16, marginBottom: 6 }}>
             알림이 없어요
           </div>
@@ -152,7 +152,7 @@ export default function NotificationsPage() {
               style={{
                 display: 'flex', alignItems: 'flex-start',
                 gap: 12, padding: '14px 0',
-                borderBottom: '0.5px solid #F7F4ED',
+                borderBottom: '0.5px solid #F7F7F8',
                 cursor: notif.link ? 'pointer' : 'default',
                 background: notif.isRead ? 'white' : '#FAFAF8',
                 transition: 'background 0.15s',
@@ -170,7 +170,7 @@ export default function NotificationsPage() {
                   <div style={{
                     position: 'absolute', bottom: -2, right: -2,
                     width: 18, height: 18, borderRadius: '50%',
-                    background: '#F0EDE6', border: '2px solid white',
+                    background: '#F4F4F5', border: '2px solid white',
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                   }}>
                     <MessageCircle size={10} color="#1C1C1C" strokeWidth={2} />

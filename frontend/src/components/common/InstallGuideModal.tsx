@@ -1,6 +1,7 @@
 'use client'
 import { useState, useEffect } from 'react'
 import { X } from 'lucide-react'
+import { CheckIcon } from '@/components/common/Icons';
 
 interface InstallGuideModalProps {
   onClose: () => void
@@ -80,7 +81,7 @@ export default function InstallGuideModal({ onClose }: InstallGuideModalProps) {
               padding: '12px 14px', marginBottom: 20,
               fontSize: 13, color: '#856404', lineHeight: 1.6,
             }}>
-              ⚠️ iPhone에서 앱 설치는 <strong>Safari</strong>에서만 가능합니다.
+              iPhone에서 앱 설치는 <strong>Safari</strong>에서만 가능합니다.
               아래 주소를 복사해 Safari에서 열어주세요.
             </div>
 
@@ -102,7 +103,7 @@ export default function InstallGuideModal({ onClose }: InstallGuideModalProps) {
                   transition: 'all 0.2s', whiteSpace: 'nowrap',
                 }}
               >
-                {copied ? '복사됨 ✓' : '주소 복사'}
+                {copied ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}>복사됨 <CheckIcon size={12} /></span> : '주소 복사'}
               </button>
             </div>
 
@@ -111,11 +112,11 @@ export default function InstallGuideModal({ onClose }: InstallGuideModalProps) {
                 { num: '1', text: '위 주소 복사 버튼을 눌러주세요' },
                 { num: '2', text: '홈 화면 또는 앱 목록에서 Safari를 열어주세요' },
                 { num: '3', text: '주소창을 탭하고 복사한 주소를 붙여넣기 후 이동해주세요' },
-                { num: '4', text: '아래 단계에 따라 홈 화면에 추가해주세요 👇' },
+                { num: '4', text: '아래 단계에 따라 홈 화면에 추가해주세요' },
               ].map(item => (
                 <div key={item.num} style={{
                   display: 'flex', alignItems: 'flex-start', gap: 12,
-                  background: '#F7F4ED', borderRadius: 12, padding: '12px 14px',
+                  background: '#F7F7F8', borderRadius: 12, padding: '12px 14px',
                 }}>
                   <div style={{
                     width: 24, height: 24, borderRadius: '50%',
@@ -128,9 +129,9 @@ export default function InstallGuideModal({ onClose }: InstallGuideModalProps) {
               ))}
             </div>
 
-            <div style={{ height: 1, background: '#E8E4DC', margin: '20px 0' }} />
+            <div style={{ height: 1, background: '#EAEBEC', margin: '20px 0' }} />
             <div style={{ fontSize: 13, color: '#888', fontWeight: 600, marginBottom: 12 }}>
-              📤 Safari에서 홈 화면 추가하는 방법
+              Safari에서 홈 화면 추가하는 방법
             </div>
             <IosSteps />
           </div>
@@ -144,7 +145,7 @@ export default function InstallGuideModal({ onClose }: InstallGuideModalProps) {
               padding: '12px 14px', marginBottom: 20,
               fontSize: 13, color: '#2E7D32',
             }}>
-              ✅ Safari에서 바로 설치할 수 있어요!
+              Safari에서 바로 설치할 수 있어요!
             </div>
             <IosSteps />
           </div>
@@ -158,7 +159,7 @@ export default function InstallGuideModal({ onClose }: InstallGuideModalProps) {
               padding: '12px 14px', marginBottom: 20,
               fontSize: 13, color: '#2E7D32',
             }}>
-              ✅ Chrome 또는 삼성 인터넷에서 바로 설치할 수 있어요!
+              Chrome 또는 삼성 인터넷에서 바로 설치할 수 있어요!
             </div>
             <AndroidSteps />
           </div>
@@ -168,13 +169,13 @@ export default function InstallGuideModal({ onClose }: InstallGuideModalProps) {
         {os === 'other' && (
           <div>
             <div style={{
-              background: '#F7F4ED', borderRadius: 14,
+              background: '#F7F7F8', borderRadius: 14,
               padding: '20px', marginBottom: 16, textAlign: 'left',
             }}>
-              <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 12 }}>🍎 iPhone 설치 방법</div>
+              <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 12 }}>iPhone 설치 방법</div>
               <IosSteps />
-              <div style={{ height: 1, background: '#E8E4DC', margin: '16px 0' }} />
-              <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 12 }}>🤖 Android 설치 방법</div>
+              <div style={{ height: 1, background: '#EAEBEC', margin: '16px 0' }} />
+              <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 12 }}>Android 설치 방법</div>
               <AndroidSteps />
             </div>
           </div>
@@ -188,14 +189,14 @@ function IosSteps() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
       {[
-        { num: '1', icon: '🧭', title: 'Safari로 banmo.kr 접속', desc: 'Safari 주소창에 banmo.kr 을 입력하고 이동해주세요.' },
-        { num: '2', icon: '📤', title: '하단 공유 버튼 탭', desc: '화면 하단 가운데에 있는 공유 버튼(네모에 화살표)을 탭해주세요.' },
-        { num: '3', icon: '➕', title: '"홈 화면에 추가" 선택', desc: '공유 메뉴를 아래로 스크롤해서 "홈 화면에 추가"를 탭해주세요.' },
-        { num: '4', icon: '✅', title: '"추가" 탭하면 완료!', desc: '오른쪽 상단 "추가"를 탭하면 홈 화면에 반모 아이콘이 생겨요 🎉' },
+        { num: '1',  title: 'Safari로 banmo.kr 접속', desc: 'Safari 주소창에 banmo.kr 을 입력하고 이동해주세요.' },
+        { num: '2',  title: '하단 공유 버튼 탭', desc: '화면 하단 가운데에 있는 공유 버튼(네모에 화살표)을 탭해주세요.' },
+        { num: '3',  title: '"홈 화면에 추가" 선택', desc: '공유 메뉴를 아래로 스크롤해서 "홈 화면에 추가"를 탭해주세요.' },
+        { num: '4',  title: '"추가" 탭하면 완료!', desc: '오른쪽 상단 "추가"를 탭하면 홈 화면에 반모 아이콘이 생겨요' },
       ].map(item => (
         <div key={item.num} style={{
           display: 'flex', alignItems: 'flex-start', gap: 12,
-          background: '#F7F4ED', borderRadius: 12, padding: '12px 14px',
+          background: '#F7F7F8', borderRadius: 12, padding: '12px 14px',
         }}>
           <div style={{
             width: 28, height: 28, borderRadius: '50%',
@@ -205,7 +206,7 @@ function IosSteps() {
           }}>{item.num}</div>
           <div>
             <div style={{ fontSize: 13, fontWeight: 700, color: '#1C1C1C', marginBottom: 2 }}>
-              {item.icon} {item.title}
+              {item.title}
             </div>
             <div style={{ fontSize: 12, color: '#666', lineHeight: 1.6 }}>{item.desc}</div>
           </div>
@@ -219,14 +220,14 @@ function AndroidSteps() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
       {[
-        { num: '1', icon: '🌐', title: 'Chrome으로 banmo.kr 접속', desc: 'Chrome 또는 삼성 인터넷 주소창에 banmo.kr 을 입력하고 이동해주세요.' },
+        { num: '1',  title: 'Chrome으로 banmo.kr 접속', desc: 'Chrome 또는 삼성 인터넷 주소창에 banmo.kr 을 입력하고 이동해주세요.' },
         { num: '2', icon: '⋮', title: '우측 상단 메뉴 버튼 탭', desc: '주소창 오른쪽 점 세 개(⋮) 버튼을 탭해주세요.' },
-        { num: '3', icon: '📲', title: '"앱 설치" 또는 "홈 화면에 추가" 선택', desc: '메뉴에서 "앱 설치"를 탭해주세요. 없으면 "홈 화면에 추가"를 선택하세요.' },
-        { num: '4', icon: '✅', title: '"설치" 탭하면 완료!', desc: '설치 버튼을 탭하면 홈 화면에 반모 아이콘이 생겨요 🎉' },
+        { num: '3',  title: '"앱 설치" 또는 "홈 화면에 추가" 선택', desc: '메뉴에서 "앱 설치"를 탭해주세요. 없으면 "홈 화면에 추가"를 선택하세요.' },
+        { num: '4',  title: '"설치" 탭하면 완료!', desc: '설치 버튼을 탭하면 홈 화면에 반모 아이콘이 생겨요' },
       ].map(item => (
         <div key={item.num} style={{
           display: 'flex', alignItems: 'flex-start', gap: 12,
-          background: '#F7F4ED', borderRadius: 12, padding: '12px 14px',
+          background: '#F7F7F8', borderRadius: 12, padding: '12px 14px',
         }}>
           <div style={{
             width: 28, height: 28, borderRadius: '50%',
@@ -236,7 +237,7 @@ function AndroidSteps() {
           }}>{item.num}</div>
           <div>
             <div style={{ fontSize: 13, fontWeight: 700, color: '#1C1C1C', marginBottom: 2 }}>
-              {item.icon} {item.title}
+              {item.title}
             </div>
             <div style={{ fontSize: 12, color: '#666', lineHeight: 1.6 }}>{item.desc}</div>
           </div>

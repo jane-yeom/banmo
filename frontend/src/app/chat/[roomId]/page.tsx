@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ChevronLeft, User, MoreVertical, Image as ImageIcon, Send, Ban, LockOpen, ChevronDown, Music, ShieldCheck, ClipboardList, Star } from 'lucide-react';
+import { ChevronLeft, User, MoreVertical, Image as ImageIcon, Send, Ban, LockOpen, ChevronDown, Music, ShieldCheck, ClipboardList, Star, SlidersHorizontal } from 'lucide-react';
 import ReviewModal from '@/components/common/ReviewModal';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
@@ -16,6 +16,8 @@ import { getSocket } from '@/lib/socket';
 import apiClient from '@/lib/axios';
 import { uploadImage } from '@/lib/upload';
 import { ChatMessage, ChatRoom } from '@/types';
+import { GradeIcon, GRADE_LABEL, normalizeGrade } from '@/components/common/Icons';
+import ImageEditor from '@/components/chat/ImageEditor';
 
 interface RoomInfo {
   id: string;
@@ -45,7 +47,7 @@ function Avatar({ src, nickname }: { src: string | null; nickname: string | null
     );
   }
   return (
-    <div style={{ width: 32, height: 32, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, fontWeight: 700, flexShrink: 0, background: '#F0EDE6', color: '#1C1C1C' }}>
+    <div style={{ width: 32, height: 32, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, fontWeight: 700, flexShrink: 0, background: '#F4F4F5', color: '#1C1C1C' }}>
       {(nickname ?? '?')[0]}
     </div>
   );
@@ -67,6 +69,7 @@ export default function ChatRoomPage() {
   const [showMenu, setShowMenu] = useState(false);
   const [imageUploading, setImageUploading] = useState(false);
   const [imagePreview, setImagePreview] = useState<{ file: File; url: string } | null>(null);
+  const [imageEditing, setImageEditing] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [opponent, setOpponent] = useState<any>(null);
   const [showReviewModal, setShowReviewModal] = useState(false);
@@ -331,8 +334,22 @@ export default function ChatRoomPage() {
         />
       )}
 
+      {/* 사진 편집기 (자르기 · 모자이크 · 회전) */}
+      {imagePreview && imageEditing && (
+        <ImageEditor
+          src={imagePreview.url}
+          fileName={imagePreview.file.name}
+          onCancel={() => setImageEditing(false)}
+          onDone={(file, url) => {
+            URL.revokeObjectURL(imagePreview.url);
+            setImagePreview({ file, url });
+            setImageEditing(false);
+          }}
+        />
+      )}
+
       {/* 이미지 미리보기 모달 */}
-      {imagePreview && (
+      {imagePreview && !imageEditing && (
         <div
           onClick={() => { URL.revokeObjectURL(imagePreview.url); setImagePreview(null); }}
           style={{
@@ -350,6 +367,17 @@ export default function ChatRoomPage() {
               alt="미리보기"
               style={{ maxWidth: '100%', maxHeight: '60vh', borderRadius: 16, objectFit: 'contain' }}
             />
+            <button
+              onClick={() => setImageEditing(true)}
+              style={{
+                display: 'flex', alignItems: 'center', gap: 6,
+                padding: '9px 16px', borderRadius: 99,
+                background: 'rgba(255,255,255,0.14)', color: 'white',
+                border: 'none', fontSize: 13, fontWeight: 600, cursor: 'pointer',
+              }}
+            >
+              <SlidersHorizontal size={15} /> 편집 (자르기 · 모자이크)
+            </button>
             <p style={{ color: 'rgba(255,255,255,0.7)', fontSize: 13 }}>이 사진을 전송하시겠습니까?</p>
             {/* 버튼 */}
             <div style={{ display: 'flex', gap: 12, width: '100%' }}>
@@ -383,7 +411,7 @@ export default function ChatRoomPage() {
       <div style={{
         position: 'sticky', top: 0, zIndex: 10,
         background: 'white',
-        borderBottom: '0.5px solid #E8E4DC',
+        borderBottom: '0.5px solid #EAEBEC',
         padding: '12px 16px',
         display: 'flex', alignItems: 'center', gap: 12,
       }}>
@@ -400,7 +428,7 @@ export default function ChatRoomPage() {
         </Link>
         {other && (
           <>
-            <div style={{ width: 36, height: 36, borderRadius: '50%', background: '#F0EDE6', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', flexShrink: 0 }}>
+            <div style={{ width: 36, height: 36, borderRadius: '50%', background: '#F4F4F5', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', flexShrink: 0 }}>
               {other.profileImage ? (
                 <Image src={other.profileImage} alt={other.nickname ?? '?'} width={36} height={36} style={{ objectFit: 'cover', width: '100%', height: '100%' }} />
               ) : (
@@ -409,7 +437,7 @@ export default function ChatRoomPage() {
             </div>
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ fontSize: 15, fontWeight: 700 }}>{other.nickname ?? '익명'}</div>
-              <div style={{ fontSize: 11, color: '#1C1C1C' }}>{other.noteGrade}</div>
+              <div style={{ fontSize: 11, color: '#1C1C1C', display: 'flex', alignItems: 'center', gap: 3 }}><GradeIcon grade={other.noteGrade} size={12} />{GRADE_LABEL[normalizeGrade(other.noteGrade)]}</div>
             </div>
             <Link href={`/profile/${other.id}`} className="flex-shrink-0 text-xs text-gray-400 hover:text-purple-600">
               프로필
@@ -462,7 +490,7 @@ export default function ChatRoomPage() {
       {/* 연결 상태 */}
       {!connected && (
         <div className="text-center text-xs text-amber-600 py-1 bg-amber-50">
-          ⚡ 연결 중...
+          연결 중...
         </div>
       )}
 
@@ -472,8 +500,8 @@ export default function ChatRoomPage() {
           <div
             onClick={() => setProfileOpen(!profileOpen)}
             style={{
-              background: '#F7F4ED',
-              borderBottom: '0.5px solid #E8E4DC',
+              background: '#F7F7F8',
+              borderBottom: '0.5px solid #EAEBEC',
               padding: '10px 16px', cursor: 'pointer',
               display: 'flex', alignItems: 'center',
               justifyContent: 'space-between',
@@ -481,7 +509,7 @@ export default function ChatRoomPage() {
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
               <div style={{
                 width: 36, height: 36, borderRadius: '50%',
-                background: '#F0EDE6', overflow: 'hidden',
+                background: '#F4F4F5', overflow: 'hidden',
                 display: 'flex', alignItems: 'center',
                 justifyContent: 'center', flexShrink: 0,
               }}>
@@ -518,7 +546,7 @@ export default function ChatRoomPage() {
           {profileOpen && opponent && (
             <div style={{
               background: 'white',
-              borderBottom: '0.5px solid #E8E4DC',
+              borderBottom: '0.5px solid #EAEBEC',
               padding: '16px',
             }}>
               {/* 음표 등급 */}
@@ -527,15 +555,13 @@ export default function ChatRoomPage() {
                 gap: 8, marginBottom: 12,
               }}>
                 <div style={{
-                  background: '#F0EDE6', borderRadius: 99,
+                  background: '#F4F4F5', borderRadius: 99,
                   padding: '4px 12px', fontSize: 12,
                   color: '#000000', fontWeight: 600,
+                  display: 'inline-flex', alignItems: 'center', gap: 4,
                 }}>
-                  ♩ {opponent.noteGrade === 'WHOLE' ? '온음표'
-                    : opponent.noteGrade === 'HALF' ? '2분음표'
-                    : opponent.noteGrade === 'QUARTER' ? '4분음표'
-                    : opponent.noteGrade === 'EIGHTH' ? '8분음표'
-                    : '16분음표'}
+                  <GradeIcon grade={opponent.noteGrade} size={13} />
+                  {GRADE_LABEL[normalizeGrade(opponent.noteGrade)]}
                 </div>
                 {opponent.isVerified && (
                   <div style={{
@@ -554,7 +580,7 @@ export default function ChatRoomPage() {
                 <p style={{
                   fontSize: 13, color: '#444',
                   lineHeight: 1.6, marginBottom: 12,
-                  background: '#F7F4ED', borderRadius: 8,
+                  background: '#F7F7F8', borderRadius: 8,
                   padding: '8px 12px',
                 }}>
                   {opponent.bio}
@@ -569,7 +595,7 @@ export default function ChatRoomPage() {
                 }}>
                   {opponent.instruments.map((inst: string) => (
                     <span key={inst} style={{
-                      background: '#F0EDE6', color: '#000000',
+                      background: '#F4F4F5', color: '#000000',
                       fontSize: 12, padding: '4px 10px',
                       borderRadius: 99, fontWeight: 500,
                     }}>
@@ -585,7 +611,7 @@ export default function ChatRoomPage() {
                   onClick={() => router.push(`/profile/${opponent.id}`)}
                   style={{
                     flex: 1, padding: '10px',
-                    background: '#F0EDE6', color: '#000000',
+                    background: '#F4F4F5', color: '#000000',
                     border: 'none', borderRadius: 10,
                     fontSize: 13, fontWeight: 600,
                     cursor: 'pointer',
@@ -599,7 +625,7 @@ export default function ChatRoomPage() {
                     onClick={() => router.push(`/jobs/${room.post!.id}`)}
                     style={{
                       flex: 1, padding: '10px',
-                      background: '#F7F4ED', color: '#6B7280',
+                      background: '#F7F7F8', color: '#6B7280',
                       border: 'none', borderRadius: 10,
                       fontSize: 13, fontWeight: 600,
                       cursor: 'pointer',
@@ -736,7 +762,7 @@ export default function ChatRoomPage() {
             disabled={imageUploading}
             style={{
               width: 40, height: 40, borderRadius: 10,
-              background: '#F7F4ED', border: 'none',
+              background: '#F7F7F8', border: 'none',
               cursor: 'pointer', flexShrink: 0,
               display: 'flex', alignItems: 'center', justifyContent: 'center',
             }}
@@ -768,7 +794,7 @@ export default function ChatRoomPage() {
             disabled={!input.trim()}
             style={{
               width: 40, height: 40, borderRadius: 10,
-              background: input.trim() ? '#1C1C1C' : '#E8E4DC',
+              background: input.trim() ? '#1C1C1C' : '#EAEBEC',
               border: 'none', cursor: input.trim() ? 'pointer' : 'default',
               flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center',
               transition: 'background 0.15s',

@@ -1,46 +1,28 @@
-﻿'use client';
+'use client';
 
 import { useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
 import Header from '@/components/layout/Header';
 import BottomNav from '@/components/layout/BottomNav';
 import api from '@/lib/axios';
-import { Music2, Mic, BookOpen, Star, MessageSquare, MapPin, ChevronRight, Music, Eye, School, GraduationCap } from 'lucide-react';
+import { Mic, BookOpen, MessageSquare, MapPin, ChevronRight, Eye, School, GraduationCap } from 'lucide-react';
 import Image from 'next/image';
 import NoteGradeBadge from '@/components/common/NoteGradeBadge';
 import { IconJob, IconPromo, IconBoard } from '@/components/common/SectionIcons';
+import { pretendard } from './fonts/pretendard';
 
-// 슬라이딩 배너 컴포넌트
+// 상단 사진 배너 (사진 위에 앱 폰트로 문구 표시)
+const HERO_BANNERS = [
+  { image: '/banners/piano.jpg',  position: '70% 50%', title: '반주 활동을 원하시나요?', action: '기회 찾아보기', href: '/jobs?category=JOB_SEEK' },
+  { image: '/banners/flute.jpg',  position: '50% 40%', title: '반주자를 찾고 계신가요?', action: '공고 보러가기', href: '/jobs?category=JOB_OFFER' },
+  { image: '/banners/violin.jpg', position: '50% 35%', title: '공연 소식을 많은 분들께 알려보세요', action: '소식 보러가기', href: '/promo' },
+];
+
 function HeroBanner() {
   const [current, setCurrent] = useState(0);
   const touchStartRef = useRef(0);
 
-  const banners = [
-    {
-      bg: '#1C1C1C',
-      Icon: Music2,
-      title: '반주자를 찾고 계신가요?',
-      sub: '피아노, 바이올린, 첼로 등\n다양한 반주자를 만나보세요',
-      btn: '구인 공고 보기',
-      href: '/jobs?category=JOB_OFFER',
-    },
-    {
-      bg: '#2C2C2C',
-      Icon: Music,
-      title: '반주 활동을 원하시나요?',
-      sub: '나에게 맞는 연주 기회를\n찾아보세요',
-      btn: '구직 공고 보기',
-      href: '/jobs?category=JOB_SEEK',
-    },
-    {
-      bg: '#3C3C3C',
-      Icon: Star,
-      title: '공연을 홍보해보세요',
-      sub: '연주회, 공연 소식을\n많은 분들께 알려보세요',
-      btn: '공연/연주회 보기',
-      href: '/promo',
-    },
-  ];
+  const banners = HERO_BANNERS;
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -53,11 +35,13 @@ function HeroBanner() {
   const b = banners[current];
 
   return (
-    <div
+    <Link
+      href={b.href}
       onTouchStart={(e) => { touchStartRef.current = e.touches[0].clientX; }}
       onTouchEnd={(e) => {
         const diff = touchStartRef.current - e.changedTouches[0].clientX;
         if (Math.abs(diff) > 50) {
+          e.preventDefault();
           setCurrent((c) =>
             diff > 0
               ? (c + 1) % banners.length
@@ -65,104 +49,69 @@ function HeroBanner() {
           );
         }
       }}
+      aria-label={`${b.title} ${b.action}`}
       style={{
-        background: b.bg,
-        borderRadius: 20,
-        padding: '32px 24px 40px',
-        textAlign: 'center',
         position: 'relative',
+        display: 'block',
+        aspectRatio: '2 / 1',
+        borderRadius: 14,
         overflow: 'hidden',
-        transition: 'background 0.5s ease',
-        marginBottom: 24,
+        background: '#171719',
+        textDecoration: 'none',
+        marginBottom: 20,
       }}
     >
-      {/* 배경 장식 */}
+      {/* 사진: 모두 겹쳐 두고 현재 장만 보이게 (전환 시 깜빡임 방지) */}
+      {banners.map((item, i) => (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          key={item.image}
+          src={item.image}
+          alt=""
+          style={{
+            position: 'absolute', inset: 0, width: '100%', height: '100%',
+            objectFit: 'cover', objectPosition: item.position,
+            opacity: i === current ? 1 : 0,
+            transition: 'opacity 0.6s ease',
+          }}
+        />
+      ))}
+
+      {/* 글씨가 잘 보이도록 아래쪽 어둡게 */}
       <div style={{
-        position: 'absolute', top: -20, right: -20,
-        width: 120, height: 120, borderRadius: '50%',
-        background: 'rgba(255,255,255,0.08)',
+        position: 'absolute', inset: 0,
+        background: 'linear-gradient(to top, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0.25) 55%, rgba(0,0,0,0) 100%)',
       }} />
-      <div style={{
-        position: 'absolute', bottom: -30, left: -20,
-        width: 160, height: 160, borderRadius: '50%',
-        background: 'rgba(255,255,255,0.06)',
-      }} />
 
-      <b.Icon size={44} strokeWidth={1.5} color="rgba(255,255,255,0.9)" style={{ marginBottom: 12 }} />
-      <h2 style={{
-        color: 'white', fontSize: 20, fontWeight: 700,
-        marginBottom: 8, lineHeight: 1.3,
+      <div key={current} style={{
+        position: 'absolute', left: 18, right: 18, bottom: 16,
+        animation: 'bannerFade 0.4s ease',
       }}>
-        {b.title}
-      </h2>
-      <p style={{
-        color: 'rgba(255,255,255,0.85)',
-        fontSize: 14, marginBottom: 20,
-        lineHeight: 1.6, whiteSpace: 'pre-line',
-      }}>
-        {b.sub}
-      </p>
-      <Link href={b.href} style={{
-        display: 'inline-block',
-        background: '#FFFFFF',
-        color: '#1C1C1C',
-        padding: '10px 24px',
-        borderRadius: 99,
-        fontWeight: 700,
-        fontSize: 14,
-        textDecoration: 'none',
-        boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
-      }}>
-        {b.btn} →
-      </Link>
-
-      {/* 좌우 버튼 */}
-      <button
-        onClick={() => setCurrent((c) => (c - 1 + banners.length) % banners.length)}
-        style={{
-          position: 'absolute', left: 8, top: '50%',
-          transform: 'translateY(-50%)',
-          background: 'rgba(255,255,255,0.2)',
-          backdropFilter: 'blur(4px)',
-          border: 'none', borderRadius: '50%',
-          width: 32, height: 32, cursor: 'pointer',
-          color: 'white', fontSize: 14,
-        }}
-      >‹</button>
-      <button
-        onClick={() => setCurrent((c) => (c + 1) % banners.length)}
-        style={{
-          position: 'absolute', right: 8, top: '50%',
-          transform: 'translateY(-50%)',
-          background: 'rgba(255,255,255,0.2)',
-          backdropFilter: 'blur(4px)',
-          border: 'none', borderRadius: '50%',
-          width: 32, height: 32, cursor: 'pointer',
-          color: 'white', fontSize: 14,
-        }}
-      >›</button>
-
-      {/* 인디케이터 */}
-      <div style={{
-        position: 'absolute', bottom: 12,
-        left: '50%', transform: 'translateX(-50%)',
-        display: 'flex', gap: 6,
-      }}>
-        {banners.map((_, i) => (
-          <div
-            key={i}
-            onClick={() => setCurrent(i)}
-            style={{
-              width: i === current ? 20 : 6,
-              height: 6, borderRadius: 3,
-              background: i === current ? 'white' : 'rgba(255,255,255,0.4)',
-              cursor: 'pointer',
-              transition: 'all 0.3s',
-            }}
-          />
-        ))}
+        <div style={{
+          fontSize: 19, fontWeight: 600, letterSpacing: '-0.01em', lineHeight: 1.35,
+          color: '#FFFFFF', textShadow: '0 1px 6px rgba(0,0,0,0.35)',
+          whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
+        }}>
+          {b.title}
+        </div>
+        <div style={{
+          marginTop: 4, fontSize: 14, fontWeight: 600, color: 'rgba(255,255,255,0.85)',
+          display: 'flex', alignItems: 'center', gap: 2,
+        }}>
+          {b.action}
+          <ChevronRight size={15} strokeWidth={2.2} />
+        </div>
       </div>
-    </div>
+
+      <span style={{
+        position: 'absolute', right: 12, bottom: 14,
+        padding: '3px 8px', borderRadius: 99,
+        background: 'rgba(0,0,0,0.45)', color: '#FFFFFF',
+        fontSize: 11, fontWeight: 600, fontVariantNumeric: 'tabular-nums',
+      }}>
+        {current + 1} / {banners.length}
+      </span>
+    </Link>
   );
 }
 
@@ -196,39 +145,40 @@ function SectionCard({ post }: { post: any }) {
         boxShadow: '0 1px 4px rgba(0,0,0,0.06)',
         cursor: 'pointer',
       }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-          <div style={{ flex: 1 }}>
-            <span style={{
-              display: 'inline-block',
-              background: '#F0EDE6', color: '#1C1C1C',
-              fontSize: 11, fontWeight: 600,
-              padding: '3px 8px', borderRadius: 6,
-              marginBottom: 8,
-            }}>
-              {categoryMap[post.category] || post.category}
-            </span>
-            <div style={{
-              fontSize: 15, fontWeight: 600,
-              color: '#111827', marginBottom: 6,
-              lineHeight: 1.3,
-            }}>
-              {post.title}
-            </div>
-            <div style={{
-              display: 'flex', alignItems: 'center',
-              gap: 4, fontSize: 13, color: '#6B7280',
-            }}>
-              <MapPin size={12} strokeWidth={1.8} color="#6B7280" />
-              <span>{post.region || '지역 미정'}</span>
-            </div>
-          </div>
-          <div style={{
-            fontSize: 14, fontWeight: 700,
-            color: '#1C1C1C', marginLeft: 12,
+        {/* 카테고리 + 가격: 한 줄 (가격이 길면 말줄임) */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 8 }}>
+          <span style={{
             flexShrink: 0,
+            background: '#F4F4F5', color: '#1C1C1C',
+            fontSize: 11, fontWeight: 600,
+            padding: '3px 8px', borderRadius: 6,
+          }}>
+            {categoryMap[post.category] || post.category}
+          </span>
+          <span style={{
+            flex: 1, minWidth: 0, textAlign: 'right',
+            fontSize: 14, fontWeight: 700, color: '#1C1C1C',
+            whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
           }}>
             {payText}
-          </div>
+          </span>
+        </div>
+        {/* 제목: 카드 전체 폭 사용, 최대 2줄 */}
+        <div style={{
+          fontSize: 15, fontWeight: 600,
+          color: '#111827', marginBottom: 6,
+          lineHeight: 1.35,
+          display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical',
+          overflow: 'hidden', wordBreak: 'keep-all',
+        }}>
+          {post.title}
+        </div>
+        <div style={{
+          display: 'flex', alignItems: 'center',
+          gap: 4, fontSize: 13, color: '#6B7280',
+        }}>
+          <MapPin size={12} strokeWidth={1.8} color="#6B7280" />
+          <span>{post.region || '지역 미정'}</span>
         </div>
       </div>
     </Link>
@@ -242,7 +192,7 @@ function SectionTitle({ type, title, href }: {
   href: string
 }) {
   const iconMap = {
-    job:   { Icon: IconJob,   bg: '#F0EDE6' },
+    job:   { Icon: IconJob,   bg: '#F4F4F5' },
     promo: { Icon: IconPromo, bg: '#FEF6E4' },
     board: { Icon: IconBoard, bg: '#EAF6EF' },
   };
@@ -293,16 +243,16 @@ function ProfileCard({ profile }: { profile: any }) {
     <Link href={`/profile/${profile.id}`} style={{ textDecoration: 'none', flexShrink: 0, width: 160 }}>
       <div style={{
         background: 'white', borderRadius: 16,
-        border: '1px solid #E8E4DC',
+        border: '1px solid #EAEBEC',
         padding: '16px 12px', textAlign: 'center',
         boxShadow: '0 1px 4px rgba(0,0,0,0.06)',
       }}>
         <div style={{
           width: 60, height: 60, borderRadius: '50%',
           margin: '0 auto 8px', overflow: 'hidden',
-          background: '#F0EDE6',
+          background: '#F4F4F5',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
-          border: '2px solid #E8E4DC',
+          border: '2px solid #EAEBEC',
         }}>
           {profile.profileImage ? (
             <Image src={profile.profileImage} alt={profile.nickname ?? '?'} width={60} height={60} style={{ objectFit: 'cover', width: '100%', height: '100%' }} />
@@ -320,7 +270,7 @@ function ProfileCard({ profile }: { profile: any }) {
         </div>
         {instruments.length > 0 && (
           <div style={{ fontSize: 11, color: '#6B7280', marginBottom: 4, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-            🎵 {instruments.slice(0, 2).join(' · ')}
+            {instruments.slice(0, 2).join(' · ')}
           </div>
         )}
         {profile.region && (
@@ -382,7 +332,7 @@ export default function HomePage() {
   };
 
   return (
-    <div style={{ minHeight: '100vh', background: '#F7F4ED' }}>
+    <div className={pretendard.className} style={{ minHeight: '100vh', background: '#FFFFFF' }}>
       <Header />
 
       <div style={{ maxWidth: 600, margin: '0 auto', padding: '16px 16px 80px' }}>
@@ -456,7 +406,6 @@ export default function HomePage() {
             : posts.board.length === 0
             ? (
               <div style={{ background: 'white', borderRadius: 14, padding: '24px', textAlign: 'center', border: '1px solid #F3F4F6' }}>
-                <span style={{ fontSize: 32 }}>💬</span>
                 <p style={{ color: '#6B7280', fontSize: 14, marginTop: 8 }}>아직 게시글이 없어요</p>
                 <Link href="/board" style={{ display: 'inline-block', marginTop: 12, padding: '8px 20px', borderRadius: 99, background: '#1C1C1C', color: 'white', fontSize: 13, fontWeight: 600, textDecoration: 'none' }}>
                   수다방 가기
@@ -520,7 +469,7 @@ export default function HomePage() {
               {publicProfiles.map((profile) => (
                 <Link key={profile.id} href={`/profile/${profile.id}`} style={{ textDecoration: 'none' }}>
                   <div style={{ background: 'white', borderRadius: 14, border: '1px solid #F3F4F6', padding: '14px 16px', display: 'flex', alignItems: 'center', gap: 14, boxShadow: '0 1px 4px rgba(0,0,0,0.06)' }}>
-                    <div style={{ width: 48, height: 48, borderRadius: '50%', background: '#F0EDE6', flexShrink: 0, overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1.5px solid #E8E4DC' }}>
+                    <div style={{ width: 48, height: 48, borderRadius: '50%', background: '#F4F4F5', flexShrink: 0, overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1.5px solid #EAEBEC' }}>
                       {profile.profileImage
                         ? <Image src={profile.profileImage} alt={profile.nickname ?? '?'} width={48} height={48} style={{ objectFit: 'cover', width: '100%', height: '100%' }} />
                         : <span style={{ fontSize: 18, fontWeight: 700, color: '#1C1C1C' }}>{(profile.nickname ?? '?')[0]}</span>
@@ -531,7 +480,7 @@ export default function HomePage() {
                         <span style={{ fontWeight: 700, fontSize: 15, color: '#1C1C1C' }}>{profile.nickname ?? '익명'}</span>
                         <NoteGradeBadge grade={profile.noteGrade} showLabel={false} size="sm" />
                       </div>
-                      {profile.instruments?.length > 0 && <div style={{ fontSize: 12, color: '#6B7280', marginBottom: 2 }}>🎵 {profile.instruments.slice(0, 3).join(' · ')}</div>}
+                      {profile.instruments?.length > 0 && <div style={{ fontSize: 12, color: '#6B7280', marginBottom: 2 }}>{profile.instruments.slice(0, 3).join(' · ')}</div>}
                       {profile.bio && <div style={{ fontSize: 12, color: '#9CA3AF', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{profile.bio}</div>}
                     </div>
                     {profile.region && <div style={{ fontSize: 11, color: '#9CA3AF', flexShrink: 0 }}>{profile.region}</div>}

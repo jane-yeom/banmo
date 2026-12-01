@@ -97,7 +97,7 @@ export default function SupportContactPage() {
       <div className="max-w-2xl mx-auto px-4 py-8">
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">✉️ 문의하기</h1>
+            <h1 className="text-2xl font-bold text-gray-900">문의하기</h1>
             <p className="mt-1 text-sm text-gray-500">궁금한 점이나 문제를 문의해주세요.</p>
           </div>
           <button
@@ -224,7 +224,7 @@ export default function SupportContactPage() {
                       <p className="text-sm font-medium text-gray-900 truncate">{qna.title}</p>
                       <p className="text-xs text-gray-400 mt-0.5">
                         {new Date(qna.createdAt).toLocaleDateString('ko-KR')}
-                        {qna.isPrivate && ' · 🔒 비공개'}
+                        {qna.isPrivate && ' · 비공개'}
                       </p>
                     </div>
                     <span className={`flex-shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${

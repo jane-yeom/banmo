@@ -90,7 +90,6 @@ export default function ChatListPage() {
         </div>
       ) : rooms?.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-32 text-gray-400">
-          <span className="text-5xl mb-3">💬</span>
           <p>채팅 내역이 없습니다.</p>
           <Link href="/jobs" className="mt-4 text-[#1C1C1C] hover:underline text-sm">
             공고 보러가기 →
@@ -118,7 +117,7 @@ export default function ChatListPage() {
                       style={{ width: 48, height: 48, borderRadius: '50%', objectFit: 'cover', display: 'block' }}
                     />
                   ) : (
-                    <div style={{ width: 48, height: 48, borderRadius: '50%', background: '#F0EDE6', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#1C1C1C', fontWeight: 700, fontSize: 18 }}>
+                    <div style={{ width: 48, height: 48, borderRadius: '50%', background: '#F4F4F5', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#1C1C1C', fontWeight: 700, fontSize: 18 }}>
                       {(other.nickname ?? '?')[0]}
                     </div>
                   )}
@@ -142,7 +141,7 @@ export default function ChatListPage() {
 
                   {/* 연결된 공고 */}
                   {(room as any).post?.title && (
-                    <p className="text-xs font-bold text-[#1C1C1C] truncate mb-0.5 bg-[#ECEAE4] rounded px-1.5 py-0.5 inline-block max-w-full">
+                    <p className="text-xs font-bold text-[#1C1C1C] truncate mb-0.5 bg-[#EAEBEC] rounded px-1.5 py-0.5 inline-block max-w-full">
                       {(room as any).post.title}
                     </p>
                   )}

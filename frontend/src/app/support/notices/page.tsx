@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import SubHeader from '@/components/layout/SubHeader';
 import { useQuery } from '@tanstack/react-query';
 import apiClient from '@/lib/axios';
+import { CloseIcon } from '@/components/common/Icons';
 
 interface Notice {
   id: string;
@@ -37,7 +38,7 @@ export default function SupportNoticesPage() {
       <SubHeader title="공지사항" />
 
       <div className="mx-auto max-w-3xl px-4 py-8">
-        <h1 className="text-2xl font-bold text-gray-900 mb-6">📢 공지사항</h1>
+        <h1 className="text-2xl font-bold text-gray-900 mb-6">공지사항</h1>
 
         <div className="rounded-2xl bg-white border border-gray-100 shadow-sm overflow-hidden">
           {isLoading ? (
@@ -46,7 +47,6 @@ export default function SupportNoticesPage() {
             ))
           ) : !notices?.length ? (
             <div className="flex flex-col items-center justify-center py-20 text-gray-400">
-              <span className="text-4xl mb-3">📢</span>
               <p className="text-sm">공지사항이 없습니다.</p>
             </div>
           ) : (
@@ -56,7 +56,7 @@ export default function SupportNoticesPage() {
                 onClick={() => setSelectedNotice(notice)}
                 className="w-full flex items-center gap-3 border-b border-gray-50 last:border-0 px-5 py-4 text-left hover:bg-gray-50 transition-colors"
               >
-                {idx < 3 && <span className="flex-shrink-0 text-amber-500 text-base">📌</span>}
+                {idx < 3 && <span className="flex-shrink-0 text-amber-500 text-base"></span>}
                 {idx >= 3 && <span className="flex-shrink-0 w-5" />}
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium text-gray-800 truncate">{notice.title}</p>
@@ -94,7 +94,7 @@ export default function SupportNoticesPage() {
                 onClick={() => setSelectedNotice(null)}
                 className="text-gray-400 hover:text-gray-600 ml-4 flex-shrink-0"
               >
-                ✕
+                <CloseIcon size={18} />
               </button>
             </div>
             <div className="px-6 py-5 max-h-96 overflow-y-auto">

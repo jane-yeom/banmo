@@ -2,6 +2,7 @@
 import { X, Music, MapPin, User, FileText } from 'lucide-react'
 import { extractYoutubeId, getYoutubeThumbnail } from '@/lib/youtube'
 import { useState } from 'react'
+import { GradeIcon, GRADE_LABEL, normalizeGrade, CheckIcon } from '@/components/common/Icons';
 
 interface ResumeViewerProps {
   user: any
@@ -53,14 +54,6 @@ function VideoThumb({ url, onClick }: { url: string; onClick: () => void }) {
 export default function ResumeViewer({ user, onClose }: ResumeViewerProps) {
   const [playingUrl, setPlayingUrl] = useState<string | null>(null)
 
-  const noteGradeLabel = (grade: string) => {
-    const map: Record<string, string> = {
-      WHOLE: '♩ 온음표', HALF: '♩ 2분음표',
-      QUARTER: '♩ 4분음표', EIGHTH: '♪ 8분음표',
-      SIXTEENTH: '♬ 16분음표',
-    }
-    return map[grade] || grade
-  }
 
   return (
     <div style={{
@@ -73,7 +66,7 @@ export default function ResumeViewer({ user, onClose }: ResumeViewerProps) {
       <div
         onClick={e => e.stopPropagation()}
         style={{
-          background: '#F7F4ED',
+          background: '#F7F7F8',
           borderRadius: '20px 20px 0 0',
           width: '100%', maxWidth: 600,
           maxHeight: '92vh',
@@ -84,11 +77,11 @@ export default function ResumeViewer({ user, onClose }: ResumeViewerProps) {
         {/* 헤더 */}
         <div style={{
           position: 'sticky', top: 0,
-          background: '#F7F4ED', zIndex: 10,
+          background: '#F7F7F8', zIndex: 10,
           padding: '16px 20px 12px',
           display: 'flex', justifyContent: 'space-between',
           alignItems: 'center',
-          borderBottom: '1px solid #E8E4DC',
+          borderBottom: '1px solid #EAEBEC',
         }}>
           <span style={{ fontSize: 16, fontWeight: 700 }}>프로필 상세</span>
           <button onClick={onClose} style={{
@@ -135,8 +128,10 @@ export default function ResumeViewer({ user, onClose }: ResumeViewerProps) {
                 background: 'rgba(255,255,255,0.15)',
                 color: 'white', fontSize: 12, fontWeight: 600,
                 padding: '3px 10px', borderRadius: 99,
+                display: 'inline-flex', alignItems: 'center', gap: 4,
               }}>
-                {noteGradeLabel(user.noteGrade)}
+                <GradeIcon grade={user.noteGrade} size={13} />
+                {GRADE_LABEL[normalizeGrade(user.noteGrade)]}
               </span>
               {user.isVerified && (
                 <span style={{
@@ -145,7 +140,8 @@ export default function ResumeViewer({ user, onClose }: ResumeViewerProps) {
                   padding: '3px 10px', borderRadius: 99,
                   display: 'flex', alignItems: 'center', gap: 3,
                 }}>
-                  ✓ 인증
+                  <CheckIcon size={12} />
+                  인증
                 </span>
               )}
             </div>
@@ -158,7 +154,7 @@ export default function ResumeViewer({ user, onClose }: ResumeViewerProps) {
           <div style={{
             background: 'white', borderRadius: 14,
             padding: '18px', marginTop: 16,
-            border: '1px solid #E8E4DC',
+            border: '1px solid #EAEBEC',
           }}>
             <h3 style={{
               fontSize: 13, fontWeight: 700, color: '#888',
@@ -169,7 +165,7 @@ export default function ResumeViewer({ user, onClose }: ResumeViewerProps) {
               {user.isInstrumentsPublic && user.instruments?.length > 0 && (
                 <div style={{ display: 'flex', gap: 12 }}>
                   <div style={{
-                    width: 36, height: 36, background: '#F0EDE6',
+                    width: 36, height: 36, background: '#F4F4F5',
                     borderRadius: 9, display: 'flex',
                     alignItems: 'center', justifyContent: 'center', flexShrink: 0,
                   }}>
@@ -180,7 +176,7 @@ export default function ResumeViewer({ user, onClose }: ResumeViewerProps) {
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
                       {user.instruments.map((inst: string) => (
                         <span key={inst} style={{
-                          background: '#F0EDE6', color: '#1C1C1C',
+                          background: '#F4F4F5', color: '#1C1C1C',
                           fontSize: 13, fontWeight: 500,
                           padding: '3px 10px', borderRadius: 99,
                         }}>{inst}</span>
@@ -192,7 +188,7 @@ export default function ResumeViewer({ user, onClose }: ResumeViewerProps) {
               {user.isRegionPublic && user.region && (
                 <div style={{ display: 'flex', gap: 12 }}>
                   <div style={{
-                    width: 36, height: 36, background: '#F0EDE6',
+                    width: 36, height: 36, background: '#F4F4F5',
                     borderRadius: 9, display: 'flex',
                     alignItems: 'center', justifyContent: 'center', flexShrink: 0,
                   }}>
@@ -212,7 +208,7 @@ export default function ResumeViewer({ user, onClose }: ResumeViewerProps) {
             <div style={{
               background: 'white', borderRadius: 14,
               padding: '18px', marginTop: 12,
-              border: '1px solid #E8E4DC',
+              border: '1px solid #EAEBEC',
             }}>
               <h3 style={{
                 fontSize: 13, fontWeight: 700, color: '#888',
@@ -237,7 +233,7 @@ export default function ResumeViewer({ user, onClose }: ResumeViewerProps) {
             <div style={{
               background: 'white', borderRadius: 14,
               padding: '18px', marginTop: 12,
-              border: '1px solid #E8E4DC',
+              border: '1px solid #EAEBEC',
             }}>
               <h3 style={{
                 fontSize: 13, fontWeight: 700, color: '#888',
@@ -262,7 +258,7 @@ export default function ResumeViewer({ user, onClose }: ResumeViewerProps) {
             <div style={{
               background: 'white', borderRadius: 14,
               padding: '18px', marginTop: 12,
-              border: '1px solid #E8E4DC',
+              border: '1px solid #EAEBEC',
             }}>
               <h3 style={{
                 fontSize: 13, fontWeight: 700, color: '#888',
@@ -307,7 +303,7 @@ export default function ResumeViewer({ user, onClose }: ResumeViewerProps) {
               textAlign: 'center', padding: '40px 20px',
               color: '#9CA3AF',
             }}>
-              <User size={40} color="#E8E4DC" strokeWidth={1} />
+              <User size={40} color="#EAEBEC" strokeWidth={1} />
               <div style={{ fontSize: 14, marginTop: 12 }}>
                 아직 작성된 프로필 내용이 없어요
               </div>

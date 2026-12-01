@@ -9,14 +9,14 @@ import { useQuery } from '@tanstack/react-query';
 import apiClient from '@/lib/axios';
 import { useAuthStore } from '@/store/auth.store';
 import { User, Post } from '@/types';
-import NoteGradeBadge from '@/components/common/NoteGradeBadge';
-import PostCard from '@/components/common/PostCard';
 import AttachmentViewer from '@/components/common/AttachmentViewer';
 import dynamic from 'next/dynamic';
 const ResumeViewer = dynamic(() => import('@/components/common/ResumeViewer'), { ssr: false });
 import ReviewModal from '@/components/common/ReviewModal';
 import { extractYoutubeId, getYoutubeEmbedUrl, getYoutubeThumbnail } from '@/lib/youtube';
-import { Play, FileText, ChevronRight, Star, MessageSquare } from 'lucide-react';
+import { Play, FileText, ChevronRight, Star, Share, UserRound, Briefcase, Video } from 'lucide-react';
+import { CheckIcon, GradeIcon, GRADE_LABEL, normalizeGrade } from '@/components/common/Icons';
+import toast from 'react-hot-toast';
 
 function YoutubeIcon({ size = 16, color = '#FF0000' }: { size?: number; color?: string }) {
   return (
@@ -57,7 +57,7 @@ function VideoCard({ url }: { url: string }) {
   return (
     <div style={{
       borderRadius: 14, overflow: 'hidden',
-      border: '1px solid #E8E4DC',
+      border: '1px solid #EAEBEC',
       marginBottom: 12,
     }}>
       {playing ? (
@@ -162,10 +162,24 @@ export default function ProfilePage() {
   if (!user)
     return (
       <div className="flex flex-col items-center justify-center py-32 text-gray-400">
-        <span className="text-5xl mb-3">😢</span>
         <p>사용자를 찾을 수 없습니다.</p>
       </div>
     );
+
+  const u = user as any;
+  const gradeKey = normalizeGrade(user.noteGrade);
+  const showBio = u.isBioPublic !== false && !!user.bio;
+  const showCareer = !!u.isCareerPublic && !!u.career;
+  const showAttachmentCard = (u.isAttachmentPublic || isOwner || isRecruiter) && !!u.attachmentUrl;
+  const postHref = (p: Post) => (String(p.category).startsWith('PROMO_') ? `/promo/${p.id}` : `/jobs/${p.id}`);
+
+  const handleShare = async () => {
+    const url = window.location.href;
+    try {
+      if (navigator.share) await navigator.share({ title: `${user.nickname ?? '반모'} 프로필`, url });
+      else { await navigator.clipboard.writeText(url); toast.success('프로필 링크를 복사했어요'); }
+    } catch { /* 공유 취소 */ }
+  };
 
   return (
     <>
@@ -179,319 +193,305 @@ export default function ProfilePage() {
           onClose={() => setShowReviewModal(false)}
         />
       )}
+      {showAttachment && u.attachmentUrl && (
+        <AttachmentViewer
+          attachmentUrl={u.attachmentUrl}
+          attachmentName={u.attachmentName || '첨부파일'}
+          onClose={() => setShowAttachment(false)}
+        />
+      )}
+
       <SubHeader title="프로필" />
-      <div className="mx-auto max-w-2xl px-4 py-8 space-y-5">
+      <div style={{ background: '#FFFFFF', minHeight: '100vh' }}>
+        <div style={{ maxWidth: 640, margin: '0 auto', padding: '28px 20px 120px' }}>
 
-        {/* 프로필 카드 */}
-        <div style={{ borderRadius: 20, background: 'white', border: '1px solid #F3F4F6', boxShadow: '0 1px 6px rgba(0,0,0,0.06)', overflow: 'hidden' }}>
-          {/* 배너 */}
-          <div style={{ height: 80, background: 'linear-gradient(135deg, #1C1C1C, #4A52A0)' }} />
+          {/* ── 프로필 헤더 ── */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 20, marginBottom: 24 }}>
+            <div style={{
+              width: 88, height: 88, borderRadius: '50%', flexShrink: 0,
+              background: '#F4F4F5', overflow: 'hidden',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              border: '1px solid rgba(112,115,124,0.16)',
+            }}>
+              {user.profileImage ? (
+                <Image
+                  src={user.profileImage}
+                  alt={user.nickname ?? '프로필'}
+                  width={88} height={88}
+                  style={{ width: 88, height: 88, objectFit: 'cover', display: 'block' }}
+                />
+              ) : (
+                <span style={{ fontSize: 34, fontWeight: 700, color: '#989BA2' }}>
+                  {(user.nickname ?? '?')[0]}
+                </span>
+              )}
+            </div>
 
-          {/* 프로필 이미지 + 닉네임 + 버튼 */}
-          <div style={{ padding: '0 20px 20px' }}>
-            {/* 이미지 */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginTop: -36 }}>
-              <div style={{
-                width: 72, height: 72, borderRadius: '50%',
-                border: '3px solid white',
-                background: '#F0EDE6',
-                overflow: 'hidden',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                flexShrink: 0,
-                boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
-              }}>
-                {user.profileImage ? (
-                  <Image
-                    src={user.profileImage}
-                    alt={user.nickname ?? '프로필'}
-                    width={72} height={72}
-                    style={{ width: 72, height: 72, objectFit: 'cover', display: 'block' }}
-                  />
-                ) : (
-                  <span style={{ fontSize: 28, fontWeight: 700, color: '#1C1C1C' }}>
-                    {(user.nickname ?? '?')[0]}
+            <div style={{ minWidth: 0, flex: 1 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
+                <h1 style={{
+                  fontSize: 26, fontWeight: 700, letterSpacing: '-0.02em',
+                  color: '#171719', margin: 0, lineHeight: 1.25,
+                  whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
+                }}>
+                  {user.nickname ?? '익명'}
+                </h1>
+                {u.isVerified && (
+                  <span title="본인인증 완료" style={{
+                    width: 20, height: 20, borderRadius: '50%', flexShrink: 0,
+                    background: '#171719', color: '#FFFFFF',
+                    display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                  }}>
+                    <CheckIcon size={12} />
                   </span>
                 )}
               </div>
 
-              {/* 버튼 영역 */}
-              <div style={{ display: 'flex', gap: 6, marginTop: 44 }}>
-                <button onClick={() => setShowResume(true)} style={{
-                  display: 'flex', alignItems: 'center', gap: 4,
-                  padding: '7px 12px',
-                  background: '#1C1C1C', color: 'white',
-                  border: 'none', borderRadius: 8,
-                  fontSize: 12, fontWeight: 600,
-                  cursor: 'pointer', whiteSpace: 'nowrap',
-                }}>
-                  <FileText size={13} /> 이력서 보기
-                </button>
-                {isMyProfile && (
-                  <Link href="/profile/edit" style={{
-                    display: 'flex', alignItems: 'center',
-                    padding: '7px 12px',
-                    background: '#F7F4ED', color: '#1C1C1C',
-                    border: '1px solid #E8E4DC', borderRadius: 8,
-                    fontSize: 12, fontWeight: 600,
-                    textDecoration: 'none', whiteSpace: 'nowrap',
-                  }}>
-                    프로필 편집
-                  </Link>
-                )}
+              {/* 등급 */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 15, fontWeight: 600, color: '#171719', marginBottom: 6 }}>
+                <GradeIcon grade={gradeKey} size={18} />
+                {GRADE_LABEL[gradeKey]}
+              </div>
+
+              {/* 부가 정보 */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, color: '#70737C', flexWrap: 'wrap' }}>
+                {instruments.length > 0 && <span>{instruments.join(' · ')}</span>}
+                {instruments.length > 0 && user.region && <span style={{ color: '#C2C4C8' }}>|</span>}
+                {user.region && <span>{user.region}</span>}
+                {(instruments.length > 0 || user.region) && <span style={{ color: '#C2C4C8' }}>|</span>}
+                <span>신뢰점수 <b style={{ color: '#171719' }}>{user.trustScore.toFixed(1)}</b></span>
               </div>
             </div>
+          </div>
 
-            {/* 닉네임 + 인증 */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 10, marginBottom: 4 }}>
-              <h1 style={{ fontSize: 18, fontWeight: 700, color: '#1C1C1C', margin: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '60%' }}>
-                {user.nickname ?? '익명'}
-              </h1>
-              {(user as any).isVerified && (
-                <span style={{
-                  fontSize: 11, background: '#EAF6EF',
-                  color: '#5AAB7A', border: '1px solid #5AAB7A',
-                  borderRadius: 99, padding: '2px 8px', fontWeight: 700,
-                  whiteSpace: 'nowrap', flexShrink: 0,
-                }}>✓ 인증</span>
-              )}
-            </div>
+          {/* ── 버튼 ── */}
+          <div style={{ display: 'flex', gap: 8, marginBottom: 28 }}>
+            {isMyProfile ? (
+              <Link href="/profile/edit" style={outlineBtn}>프로필 편집</Link>
+            ) : (
+              <button onClick={() => setShowResume(true)} style={outlineBtn}>이력서 보기</button>
+            )}
+            {isMyProfile && (
+              <button onClick={() => setShowResume(true)} style={outlineBtn}>이력서 보기</button>
+            )}
+            <button onClick={handleShare} aria-label="프로필 공유" style={{ ...outlineBtn, flex: 'none', width: 48, padding: 0 }}>
+              <Share size={18} strokeWidth={1.8} />
+            </button>
+          </div>
 
-            {/* 등급 + 기본정보 한 줄 */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12, flexWrap: 'nowrap', overflow: 'hidden' }}>
-              <NoteGradeBadge grade={user.noteGrade} size="sm" />
-              {user.region && (
-                <span style={{ fontSize: 12, color: '#6B7280', whiteSpace: 'nowrap', flexShrink: 0 }}>📍 {user.region}</span>
-              )}
-              <span style={{ fontSize: 12, color: '#6B7280', whiteSpace: 'nowrap', flexShrink: 0 }}>
-                ⭐ {user.trustScore.toFixed(1)}
-              </span>
-            </div>
-
-            {/* 악기 태그 */}
-            {instruments.length > 0 && (
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 }}>
-                {instruments.map((inst) => (
-                  <span key={inst} style={{
-                    background: '#F0EDE6', color: '#1C1C1C',
-                    border: '1px solid #E8E4DC',
-                    borderRadius: 99, padding: '4px 10px',
-                    fontSize: 12, fontWeight: 500,
-                  }}>🎵 {inst}</span>
-                ))}
-              </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            {/* ── 소개 ── */}
+            {showBio ? (
+              <Section title="소개" action={isMyProfile ? <EditLink /> : null}>
+                <p style={{ fontSize: 14, color: '#37383C', lineHeight: 1.7, whiteSpace: 'pre-wrap', margin: 0 }}>{user.bio}</p>
+              </Section>
+            ) : isMyProfile && (
+              <PromptCard icon={<UserRound size={20} strokeWidth={1.8} />} title="소개 작성하기" sub="짧은 소개로 첫인상을 남겨보세요." />
             )}
 
-            {/* 자기소개 */}
-            {(user as any).isBioPublic !== false && user.bio && (
-              <p style={{
-                fontSize: 13, color: '#374151',
-                lineHeight: 1.7, whiteSpace: 'pre-wrap',
-                background: '#F7F4ED', borderRadius: 10,
-                padding: '10px 14px', margin: 0,
-              }}>
-                {user.bio}
+            {/* ── 이력 ── */}
+            {showCareer ? (
+              <Section title="이력" action={isMyProfile ? <EditLink /> : null}>
+                <p style={{ fontSize: 14, color: '#37383C', lineHeight: 1.7, whiteSpace: 'pre-wrap', margin: 0 }}>{u.career}</p>
+              </Section>
+            ) : isMyProfile && (
+              <PromptCard icon={<Briefcase size={20} strokeWidth={1.8} />} title="이력 추가하기" sub="경력과 수상 이력을 정리해보세요." />
+            )}
+
+            {/* ── 첨부파일 ── */}
+            {showAttachmentCard && (
+              <Section
+                title="첨부파일"
+                badge={!u.isAttachmentPublic ? '나만 보기' : undefined}
+              >
+                <button onClick={() => setShowAttachment(true)} style={{
+                  width: '100%', display: 'flex', alignItems: 'center', gap: 12,
+                  background: 'none', border: 'none', padding: 0, cursor: 'pointer', textAlign: 'left',
+                }}>
+                  <span style={{
+                    width: 44, height: 44, borderRadius: 12, flexShrink: 0,
+                    background: '#F4F4F5', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  }}>
+                    <FileText size={20} color="#171719" strokeWidth={1.6} />
+                  </span>
+                  <span style={{ flex: 1, minWidth: 0 }}>
+                    <span style={{ display: 'block', fontSize: 15, fontWeight: 600, color: '#171719', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      {u.attachmentName || '첨부파일'}
+                    </span>
+                    <span style={{ fontSize: 12, color: '#989BA2' }}>눌러서 보기</span>
+                  </span>
+                  <ChevronRight size={18} color="#C2C4C8" />
+                </button>
+              </Section>
+            )}
+
+            {/* ── 연주 영상 ── */}
+            {videos.length > 0 ? (
+              <Section title="연주 영상" count={videos.length} action={isMyProfile ? <EditLink /> : null}>
+                {videos.map((url: string, i: number) => <VideoCard key={i} url={url} />)}
+              </Section>
+            ) : isMyProfile && (
+              <PromptCard icon={<Video size={20} strokeWidth={1.8} />} title="연주 영상 추가하기" sub="유튜브 링크로 연주를 보여주세요." />
+            )}
+
+            {/* ── 비공개 안내 ── */}
+            {!isMyProfile && (u.isCareerPublic === false || u.isAttachmentPublic === false) && (
+              <p style={{ fontSize: 12, color: '#989BA2', textAlign: 'center', margin: '4px 0' }}>
+                일부 정보는 비공개로 설정되어 있어요
               </p>
             )}
-          </div>
-        </div>
 
-        {/* 이력사항 */}
-        {(user as any).isCareerPublic && (user as any).career && (
-          <div className="rounded-2xl bg-white border border-gray-100 shadow-sm p-5">
-            <h2 className="text-base font-bold text-gray-800 mb-3">📄 이력사항</h2>
-            <p className="text-sm text-gray-700 whitespace-pre-wrap leading-relaxed">{(user as any).career}</p>
-          </div>
-        )}
-
-        {/* 첨부파일 */}
-        {((user as any).isAttachmentPublic || isOwner || isRecruiter) && (user as any).attachmentUrl && (
-          <div style={{ marginBottom: 24 }}>
-            <h3 style={{
-              fontSize: 15, fontWeight: 700,
-              marginBottom: 12, color: '#1A1A1A',
-              display: 'flex', alignItems: 'center', gap: 6,
-            }}>
-              <FileText size={16} strokeWidth={1.8} />
-              첨부파일
-              {!(user as any).isAttachmentPublic && (
-                <span style={{
-                  fontSize: 11, color: '#D4A03A',
-                  background: '#FEF6E4', borderRadius: 4,
-                  padding: '2px 6px', fontWeight: 500,
-                }}>비공개</span>
-              )}
-            </h3>
-
-            <div
-              onClick={() => setShowAttachment(true)}
-              style={{
-                display: 'flex', alignItems: 'center', gap: 12,
-                padding: '14px 16px',
-                background: '#F7F4ED',
-                border: '1px solid #E8E4DC',
-                borderRadius: 12, cursor: 'pointer',
-                transition: 'background 0.15s',
-              }}>
-              <div style={{
-                width: 44, height: 44,
-                background: '#1C1C1C', borderRadius: 10,
-                display: 'flex', alignItems: 'center',
-                justifyContent: 'center', flexShrink: 0,
-              }}>
-                <FileText size={22} color="white" strokeWidth={1.5} />
-              </div>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{
-                  fontSize: 14, fontWeight: 600,
-                  color: '#1A1A1A', marginBottom: 2,
-                  overflow: 'hidden', textOverflow: 'ellipsis',
-                  whiteSpace: 'nowrap',
-                }}>
-                  {(user as any).attachmentName || '첨부파일'}
-                </div>
-                <div style={{ fontSize: 12, color: '#888' }}>
-                  탭해서 보기
-                </div>
-              </div>
-              <ChevronRight size={18} color="#9CA3AF" />
-            </div>
-          </div>
-        )}
-
-        {showAttachment && (user as any).attachmentUrl && (
-          <AttachmentViewer
-            attachmentUrl={(user as any).attachmentUrl}
-            attachmentName={(user as any).attachmentName || '첨부파일'}
-            onClose={() => setShowAttachment(false)}
-          />
-        )}
-
-        {/* 비공개 항목 안내 */}
-        {!isMyProfile && ((user as any).isCareerPublic === false || (user as any).isAttachmentPublic === false) && (
-          <div style={{
-            background: '#F7F4ED', borderRadius: 10,
-            padding: '10px 14px', fontSize: 12,
-            color: '#9CA3AF', textAlign: 'center',
-          }}>
-            🔒 일부 정보는 비공개 설정되어 있습니다
-          </div>
-        )}
-
-        {/* 연주 영상 */}
-        {user.videoUrls && user.videoUrls.length > 0 && (
-          <div style={{ marginBottom: 24 }}>
-            <h3 style={{
-              fontSize: 15, fontWeight: 700,
-              marginBottom: 12, color: '#1A1A1A',
-              display: 'flex', alignItems: 'center', gap: 6,
-            }}>
-              <YoutubeIcon size={16} color="#FF0000" />
-              연주 영상
-            </h3>
-            {user.videoUrls.map((url: string, i: number) => (
-              <VideoCard key={i} url={url} />
-            ))}
-          </div>
-        )}
-
-        {/* 후기 섹션 */}
-        <div className="rounded-2xl bg-white border border-gray-100 shadow-sm p-5">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-            <h2 className="text-base font-bold text-gray-800">
-              ⭐ 후기 {reviewsData ? `(${reviewsData.count})` : ''}
-              {reviewsData && reviewsData.count > 0 && (
-                <span style={{ fontSize: 13, fontWeight: 500, color: '#F59E0B', marginLeft: 6 }}>
-                  {reviewsData.avgRating.toFixed(1)}점
+            {/* ── 후기 ── */}
+            <Section
+              title="후기"
+              count={reviewsData?.count}
+              extra={reviewsData && reviewsData.count > 0 ? (
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 2, fontSize: 13, fontWeight: 600, color: '#171719' }}>
+                  <Star size={13} fill="#171719" strokeWidth={0} />{reviewsData.avgRating.toFixed(1)}
                 </span>
-              )}
-            </h2>
-            {!isMyProfile && me && (
-              <button
-                onClick={() => setShowReviewModal(true)}
-                style={{
-                  display: 'flex', alignItems: 'center', gap: 5,
-                  background: '#F7F4ED', border: '1px solid #E8E4DC',
-                  borderRadius: 8, padding: '6px 12px',
-                  fontSize: 12, fontWeight: 600,
-                  color: '#1C1C1C', cursor: 'pointer',
-                }}>
-                <MessageSquare size={13} strokeWidth={1.8} />
-                후기 남기기
-              </button>
-            )}
-          </div>
-          {!reviewsData || reviewsData.count === 0 ? (
-            <p className="text-sm text-gray-400 text-center py-4">아직 후기가 없습니다.</p>
-          ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              {reviewsData.reviews.slice(0, 5).map((review: any) => (
-                <div key={review.id} style={{
-                  background: '#F7F4ED', borderRadius: 12,
-                  padding: '12px 14px',
-                }}>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                      <div style={{
-                        width: 28, height: 28, borderRadius: '50%',
-                        background: '#E8E4DC', overflow: 'hidden',
-                        display: 'flex', alignItems: 'center', justifyContent: 'center',
-                        fontSize: 13, fontWeight: 700,
-                      }}>
-                        {review.reviewer?.profileImage
-                          ? <img src={review.reviewer.profileImage} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                          : (review.reviewer?.nickname ?? '?')[0]
-                        }
+              ) : undefined}
+              action={!isMyProfile && me ? (
+                <button onClick={() => setShowReviewModal(true)} style={textBtn}>후기 남기기</button>
+              ) : null}
+            >
+              {!reviewsData || reviewsData.count === 0 ? (
+                <p style={{ fontSize: 14, color: '#989BA2', margin: 0 }}>아직 받은 후기가 없어요.</p>
+              ) : (
+                <div>
+                  {reviewsData.reviews.slice(0, 5).map((review: any, i: number) => (
+                    <div key={review.id} style={{ padding: '14px 0', borderTop: i === 0 ? 'none' : '1px solid #F4F4F5' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                          <div style={{
+                            width: 28, height: 28, borderRadius: '50%', background: '#F4F4F5', overflow: 'hidden',
+                            display: 'flex', alignItems: 'center', justifyContent: 'center',
+                            fontSize: 12, fontWeight: 700, color: '#989BA2',
+                          }}>
+                            {review.reviewer?.profileImage
+                              // eslint-disable-next-line @next/next/no-img-element
+                              ? <img src={review.reviewer.profileImage} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                              : (review.reviewer?.nickname ?? '?')[0]}
+                          </div>
+                          <span style={{ fontSize: 14, fontWeight: 600, color: '#171719' }}>{review.reviewer?.nickname ?? '익명'}</span>
+                        </div>
+                        <div style={{ display: 'flex', gap: 1 }}>
+                          {[1, 2, 3, 4, 5].map(n => (
+                            <Star key={n} size={12} fill={review.rating >= n ? '#171719' : '#E1E2E4'} strokeWidth={0} />
+                          ))}
+                        </div>
                       </div>
-                      <span style={{ fontSize: 13, fontWeight: 600 }}>{review.reviewer?.nickname ?? '익명'}</span>
+                      {review.content && <p style={{ fontSize: 14, color: '#37383C', lineHeight: 1.6, margin: 0 }}>{review.content}</p>}
+                      <p style={{ fontSize: 12, color: '#989BA2', margin: '4px 0 0' }}>{new Date(review.createdAt).toLocaleDateString('ko-KR')}</p>
                     </div>
-                    <div style={{ display: 'flex', gap: 2 }}>
-                      {[1,2,3,4,5].map(n => (
-                        <Star key={n} size={12} fill={review.rating >= n ? '#FBBF24' : 'none'} color={review.rating >= n ? '#FBBF24' : '#D1D5DB'} strokeWidth={1.5} />
-                      ))}
-                    </div>
-                  </div>
-                  {review.content && (
-                    <p style={{ fontSize: 13, color: '#555', lineHeight: 1.6, margin: 0 }}>{review.content}</p>
-                  )}
-                  <p style={{ fontSize: 11, color: '#9CA3AF', marginTop: 4 }}>
-                    {new Date(review.createdAt).toLocaleDateString('ko-KR')}
-                  </p>
+                  ))}
                 </div>
-              ))}
-            </div>
-          )}
-        </div>
+              )}
+            </Section>
 
-        {/* 작성한 공고 */}
-        <div className="rounded-2xl bg-white border border-gray-100 shadow-sm p-5">
-          <h2 className="text-base font-bold text-gray-800 mb-4">
-            📋 작성한 공고 {postsData ? `(${postsData.total})` : ''}
-          </h2>
-          {postsData?.items.length === 0 ? (
-            <p className="text-sm text-gray-400 text-center py-6">
-              작성한 공고가 없습니다.
-            </p>
-          ) : (
-            <div className="flex flex-col gap-2">
-              {postsData?.items.map((post) => (
-                <Link key={post.id} href={`/jobs/${post.id}`}>
-                  <PostCard
-                    title={post.title}
-                    category={post.category}
-                    region={post.region ?? ''}
-                    pay={
-                      post.payType === 'NEGOTIABLE'
-                        ? '협의'
-                        : `${(post.payMin / 10000).toFixed(0)}만원~`
-                    }
-                    isPremium={post.isPremium}
-                  />
-                </Link>
-              ))}
-            </div>
-          )}
+            {/* ── 작성한 글 ── */}
+            <Section title="작성한 글" count={postsData?.total}>
+              {!postsData || postsData.items.length === 0 ? (
+                <p style={{ fontSize: 14, color: '#989BA2', margin: 0 }}>아직 작성한 글이 없어요.</p>
+              ) : (
+                <div>
+                  {postsData.items.map((post, i) => (
+                    <Link key={post.id} href={postHref(post)} style={{
+                      display: 'flex', alignItems: 'center', gap: 12, padding: '14px 0',
+                      borderTop: i === 0 ? 'none' : '1px solid #F4F4F5', textDecoration: 'none',
+                    }}>
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div style={{ fontSize: 12, color: '#70737C', marginBottom: 4 }}>
+                          {CATEGORY_LABEL[post.category] ?? post.category}{post.region ? ` · ${post.region}` : ''}
+                        </div>
+                        <div style={{ fontSize: 15, fontWeight: 600, color: '#171719', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                          {post.title}
+                        </div>
+                      </div>
+                      <ChevronRight size={18} color="#C2C4C8" />
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </Section>
+          </div>
         </div>
       </div>
     </>
+  );
+}
+
+// ── 화이트 톤 공용 UI ──
+
+const outlineBtn: React.CSSProperties = {
+  flex: 1, height: 48,
+  display: 'flex', alignItems: 'center', justifyContent: 'center',
+  background: '#FFFFFF', color: '#171719',
+  border: '1px solid rgba(112,115,124,0.22)', borderRadius: 12,
+  fontSize: 15, fontWeight: 600, cursor: 'pointer', textDecoration: 'none',
+};
+
+const textBtn: React.CSSProperties = {
+  background: 'none', border: 'none', padding: 0, cursor: 'pointer',
+  fontSize: 13, fontWeight: 500, color: '#70737C',
+};
+
+const CATEGORY_LABEL: Record<string, string> = {
+  JOB_OFFER: '반주자 구함', JOB_SEEK: '반주 할게요',
+  LESSON_OFFER: '레슨 구함', LESSON_SEEK: '레슨 할게요',
+  PERFORMANCE: '공연도우미', AFTERSCHOOL: '방과후 교사', ETC: '기타',
+  PROMO_CONCERT: '공연/연주회', PROMO_SPACE: '연습실', PROMO_CONTEST: '콩쿨',
+  TRADE_LESSON: '레슨 양도', TRADE_SPACE: '연습실 양도', TRADE_TICKET: '티켓 양도', TRADE_INSTRUMENT: '중고 악기',
+};
+
+function Section({ title, count, badge, extra, action, children }: {
+  title: string;
+  count?: number;
+  badge?: string;
+  extra?: React.ReactNode;
+  action?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    <section style={{ border: '1px solid rgba(112,115,124,0.16)', borderRadius: 16, padding: '18px 20px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
+        <h2 style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 16, fontWeight: 700, color: '#171719', margin: 0 }}>
+          {title}
+          {count !== undefined && count > 0 && <span style={{ fontWeight: 600, color: '#989BA2' }}>{count}</span>}
+          {badge && (
+            <span style={{ fontSize: 11, fontWeight: 600, color: '#70737C', background: '#F4F4F5', borderRadius: 6, padding: '2px 6px' }}>{badge}</span>
+          )}
+          {extra}
+        </h2>
+        {action}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function EditLink() {
+  return <Link href="/profile/edit" style={{ ...textBtn, textDecoration: 'none' }}>편집</Link>;
+}
+
+function PromptCard({ icon, title, sub }: { icon: React.ReactNode; title: string; sub: string }) {
+  return (
+    <Link href="/profile/edit" style={{
+      display: 'flex', alignItems: 'center', gap: 14,
+      border: '1px solid rgba(112,115,124,0.16)', borderRadius: 16, padding: '18px 20px',
+      textDecoration: 'none',
+    }}>
+      <span style={{
+        width: 40, height: 40, borderRadius: 10, flexShrink: 0,
+        border: '1px solid rgba(112,115,124,0.16)', color: '#171719',
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+      }}>
+        {icon}
+      </span>
+      <span style={{ flex: 1, minWidth: 0 }}>
+        <span style={{ display: 'block', fontSize: 15, fontWeight: 700, color: '#171719', marginBottom: 2 }}>{title}</span>
+        <span style={{ fontSize: 13, color: '#989BA2' }}>{sub}</span>
+      </span>
+      <ChevronRight size={20} color="#C2C4C8" />
+    </Link>
   );
 }

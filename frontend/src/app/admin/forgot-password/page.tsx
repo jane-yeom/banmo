@@ -69,7 +69,7 @@ export default function ForgotPasswordPage() {
             color: '#5AAB7A', fontSize: 14,
             textAlign: 'center', lineHeight: 1.6,
           }}>
-            ✅ 이메일을 확인해주세요<br />
+            이메일을 확인해주세요<br />
             <span style={{ fontSize: 12, color: '#4A8A6A' }}>
               링크는 30분 후 만료됩니다
             </span>
@@ -82,7 +82,7 @@ export default function ForgotPasswordPage() {
                 borderRadius: 8, padding: '10px 14px',
                 color: '#FCA5A5', fontSize: 13, marginBottom: 16,
               }}>
-                ⚠️ {error}
+                {error}
               </div>
             )}
             <div style={{ marginBottom: 20 }}>

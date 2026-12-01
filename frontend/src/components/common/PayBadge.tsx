@@ -25,7 +25,7 @@ export default function PayBadge({ payType, payMin, payMax }: PayBadgeProps) {
 
   const colorClass = isLow
     ? 'bg-red-50 text-red-600 border border-red-200'
-    : 'bg-[#F7F4ED] text-[#1C1C1C] border border-[#ECEAE4]';
+    : 'bg-[#F7F7F8] text-[#1C1C1C] border border-[#EAEBEC]';
 
   return (
     <span className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-sm font-semibold ${colorClass}`}>
@@ -38,7 +38,6 @@ export default function PayBadge({ payType, payMin, payMax }: PayBadgeProps) {
           {payMax && payMax !== payMin && ` ~ ${formatWon(payMax)}`}
         </span>
       )}
-      {isLow && <span className="text-xs">⚠️</span>}
     </span>
   );
 }

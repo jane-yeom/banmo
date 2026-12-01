@@ -125,7 +125,7 @@ function BoardContent() {
                 onClick={() => setSortBy(sort.key as any)}
                 style={{
                   padding: '6px 14px', borderRadius: 99,
-                  border: `1px solid ${sortBy === sort.key ? '#1C1C1C' : '#E8E4DC'}`,
+                  border: `1px solid ${sortBy === sort.key ? '#1C1C1C' : '#EAEBEC'}`,
                   background: sortBy === sort.key ? '#1C1C1C' : 'white',
                   color: sortBy === sort.key ? 'white' : '#555',
                   fontSize: 13, fontWeight: sortBy === sort.key ? 600 : 400,
@@ -140,7 +140,7 @@ function BoardContent() {
           {popularTags.length > 0 && (
             <div>
               <div style={{ fontSize: 12, color: '#9CA3AF', marginBottom: 8, fontWeight: 600 }}>
-                🔥 인기 태그
+                인기 태그
               </div>
               <div style={{
                 display: 'flex', gap: 6, overflowX: 'auto',
@@ -150,7 +150,7 @@ function BoardContent() {
                   onClick={() => setSelectedTag(null)}
                   style={{
                     padding: '5px 12px', borderRadius: 99, flexShrink: 0,
-                    border: `1px solid ${!selectedTag ? '#1C1C1C' : '#E8E4DC'}`,
+                    border: `1px solid ${!selectedTag ? '#1C1C1C' : '#EAEBEC'}`,
                     background: !selectedTag ? '#1C1C1C' : 'white',
                     color: !selectedTag ? 'white' : '#555',
                     fontSize: 12, cursor: 'pointer', fontWeight: !selectedTag ? 600 : 400,
@@ -162,7 +162,7 @@ function BoardContent() {
                     onClick={() => setSelectedTag(selectedTag === tag.name ? null : tag.name)}
                     style={{
                       padding: '5px 12px', borderRadius: 99, flexShrink: 0,
-                      border: `1px solid ${selectedTag === tag.name ? '#1C1C1C' : '#E8E4DC'}`,
+                      border: `1px solid ${selectedTag === tag.name ? '#1C1C1C' : '#EAEBEC'}`,
                       background: selectedTag === tag.name ? '#1C1C1C' : 'white',
                       color: selectedTag === tag.name ? 'white' : '#555',
                       fontSize: 12, cursor: 'pointer',
@@ -207,14 +207,13 @@ function BoardContent() {
             <div className="flex flex-col">
               {Array.from({ length: 8 }).map((_, i) => (
                 <div key={i} style={{ padding: '14px 16px', borderBottom: '1px solid #F3F4F6' }}>
-                  <div style={{ height: 12, width: '60%', background: '#F7F4ED', borderRadius: 6, marginBottom: 8, animation: 'pulse 1.5s infinite' }} />
-                  <div style={{ height: 10, width: '35%', background: '#F7F4ED', borderRadius: 6, animation: 'pulse 1.5s infinite' }} />
+                  <div style={{ height: 12, width: '60%', background: '#F7F7F8', borderRadius: 6, marginBottom: 8, animation: 'pulse 1.5s infinite' }} />
+                  <div style={{ height: 10, width: '35%', background: '#F7F7F8', borderRadius: 6, animation: 'pulse 1.5s infinite' }} />
                 </div>
               ))}
             </div>
           ) : filtered.length === 0 ? (
             <EmptyState
-              icon="✏️"
               title="게시글이 없어요"
               sub="첫 번째 글을 작성해보세요!"
               href={`/board/write?type=${tab}`}

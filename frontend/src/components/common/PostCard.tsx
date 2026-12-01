@@ -1,3 +1,4 @@
+import { GradeIcon, GRADE_LABEL, normalizeGrade } from '@/components/common/Icons';
 const CATEGORY_LABEL: Record<string, string> = {
   JOB_OFFER: '반주자 구함', JOB_SEEK: '반주 지원',
   LESSON_OFFER: '레슨 구함', LESSON_SEEK: '레슨 지원',
@@ -6,10 +7,6 @@ const CATEGORY_LABEL: Record<string, string> = {
   PROMO_CONCERT: '공연/연주회', PROMO_SPACE: '연습실', PROMO_CONTEST: '콩쿨',
   TRADE_LESSON: '레슨양도', TRADE_SPACE: '연습실양도',
   TRADE_TICKET: '티켓양도', TRADE_INSTRUMENT: '중고악기',
-};
-
-const NOTE_GRADE_LABEL: Record<string, string> = {
-  NONE: '', BASIC: '♩초급', INTERMEDIATE: '♪중급', ADVANCED: '♫고급', PROFESSIONAL: '♬전문',
 };
 
 interface PostCardProps {
@@ -28,7 +25,7 @@ export default function PostCard({
   region,
   pay,
   noteGrade,
-  categoryColor = 'bg-[#ECEAE4] text-[#1C1C1C]',
+  categoryColor = 'bg-[#EAEBEC] text-[#1C1C1C]',
   isPremium = false,
 }: PostCardProps) {
   const categoryLabel = CATEGORY_LABEL[category] ?? category;
@@ -39,15 +36,15 @@ export default function PostCard({
     }`}>
       {isPremium && (
         <span className="absolute -top-2.5 right-3 rounded-full bg-amber-400 px-2 py-0.5 text-xs font-bold text-white shadow-sm">
-          👑 프리미엄
+          프리미엄
         </span>
       )}
       <div className="flex items-start justify-between gap-2 mb-2">
         <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-medium ${categoryColor}`}>
           {categoryLabel}
         </span>
-        {noteGrade && noteGrade !== 'NONE' && NOTE_GRADE_LABEL[noteGrade] && (
-          <span className="text-xs text-amber-600 font-medium">{NOTE_GRADE_LABEL[noteGrade]}</span>
+        {noteGrade && normalizeGrade(noteGrade) !== 'SIXTEENTH' && (
+          <span className="inline-flex items-center gap-1 text-xs text-amber-600 font-medium"><GradeIcon grade={noteGrade} size={12} />{GRADE_LABEL[normalizeGrade(noteGrade)]}</span>
         )}
       </div>
       <h3 className="text-sm font-semibold text-gray-900 line-clamp-2 mb-2 transition-colors">

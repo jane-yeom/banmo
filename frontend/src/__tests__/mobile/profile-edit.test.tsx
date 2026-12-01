@@ -101,7 +101,7 @@ describe('프로필 편집 페이지 (모바일)', () => {
 
   it('로드 후 닉네임 입력 필드가 있다', () => {
     render(<ProfileEditPage />)
-    expect(screen.getByPlaceholderText('닉네임 입력')).toBeInTheDocument()
+    expect(screen.getByLabelText('닉네임')).toBeInTheDocument()
   })
 
   it('저장하기 버튼이 있다', () => {
@@ -138,7 +138,7 @@ describe('프로필 편집 페이지 (모바일)', () => {
     const piano = screen.getByText('피아노')
     fireEvent.click(piano)
     // 선택 후 배경색이 변경됨 (inline style)
-    expect(piano.closest('button')).toHaveStyle({ background: '#F0EDE6' })
+    expect(piano.closest('button')).toHaveStyle({ background: '#F4F4F5' })
   })
 
   // ── 핵심 버그 수정 검증 ──────────────────────────────────────────────────────

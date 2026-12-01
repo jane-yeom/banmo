@@ -44,7 +44,7 @@ function NotifRow({
     <div style={{
       display: 'flex', alignItems: 'center',
       gap: 12, padding: '14px 0',
-      borderBottom: '0.5px solid #F7F4ED',
+      borderBottom: '0.5px solid #F7F7F8',
     }}>
       <div style={{
         width: 40, height: 40,
@@ -66,7 +66,7 @@ function NotifRow({
         onClick={onChange}
         style={{
           width: 44, height: 24,
-          background: value ? '#1C1C1C' : '#E8E4DC',
+          background: value ? '#1C1C1C' : '#EAEBEC',
           borderRadius: 12, position: 'relative',
           cursor: 'pointer', transition: 'background 0.2s',
           flexShrink: 0,
@@ -131,7 +131,7 @@ export default function NotificationSettingsPage() {
       <div style={{ maxWidth: 512, margin: '0 auto', padding: '8px 16px 40px' }}>
         {/* 푸시알림 권한 요청 버튼 */}
         <div style={{
-          background: '#F0EDE6', borderRadius: 14, padding: '14px 16px',
+          background: '#F4F4F5', borderRadius: 14, padding: '14px 16px',
           marginBottom: 16, marginTop: 12,
           display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12,
         }}>
@@ -174,12 +174,12 @@ export default function NotificationSettingsPage() {
               value={settings.chatMessage} onChange={() => toggle('chatMessage')}
             />
             <NotifRow
-              icon={<IconNewApplicant />} bg="#F0EDE6"
+              icon={<IconNewApplicant />} bg="#F4F4F5"
               title="새 지원자" sub="내 공고에 지원자가 생겼을 때"
               value={settings.application} onChange={() => toggle('application')}
             />
             <NotifRow
-              icon={<IconResult />} bg="#F0EDE6"
+              icon={<IconResult />} bg="#F4F4F5"
               title="지원 결과" sub="지원한 공고의 합/불합격 결과"
               value={settings.applicationStatus} onChange={() => toggle('applicationStatus')}
             />
@@ -194,7 +194,7 @@ export default function NotificationSettingsPage() {
               value={settings.comment} onChange={() => toggle('comment')}
             />
             <NotifRow
-              icon={<IconFavorite />} bg="#F0EDE6"
+              icon={<IconFavorite />} bg="#F4F4F5"
               title="찜한 공고 업데이트" sub="찜한 공고가 수정됐을 때"
               value={settings.favoritePost} onChange={() => toggle('favoritePost')}
             />

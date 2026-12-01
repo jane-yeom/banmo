@@ -38,7 +38,7 @@ function PromoCard({ post }: { post: Post }) {
           )}
           {isPremium && (
             <span className="absolute top-2 left-2 rounded-full bg-amber-400 px-2 py-0.5 text-xs font-bold text-white shadow">
-              👑 프리미엄
+              프리미엄
             </span>
           )}
         </div>

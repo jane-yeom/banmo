@@ -62,7 +62,7 @@ function ResetContent() {
             background: '#3D1515', border: '1px solid #EF4444',
             borderRadius: 8, padding: '10px 14px',
             color: '#FCA5A5', fontSize: 13, marginBottom: 16,
-          }}>⚠️ {error}</div>
+          }}>{error}</div>
         )}
         <div style={{ marginBottom: 14 }}>
           <label style={{ color: '#9CA3AF', fontSize: 12, fontWeight: 600, display: 'block', marginBottom: 6 }}>

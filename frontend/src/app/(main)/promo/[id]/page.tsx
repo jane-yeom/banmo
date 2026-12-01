@@ -66,7 +66,6 @@ export default function PromoDetailPage() {
   if (!post) {
     return (
       <div className="flex flex-col items-center justify-center py-32 text-gray-400">
-        <span className="text-5xl mb-3">😢</span>
         <p>게시글을 찾을 수 없습니다.</p>
         <Link href="/promo" className="mt-4 text-pink-600 hover:underline">목록으로</Link>
       </div>
@@ -97,8 +96,8 @@ export default function PromoDetailPage() {
         {post.category === 'PROMO_CONCERT' && eventDateAt && (
           <div style={{
             display: 'inline-flex', alignItems: 'center', gap: 6,
-            background: isEventPast ? '#F7F4ED' : '#F0EDE6',
-            border: `1px solid ${isEventPast ? '#E8E4DC' : '#1C1C1C'}`,
+            background: isEventPast ? '#F7F7F8' : '#F4F4F5',
+            border: `1px solid ${isEventPast ? '#EAEBEC' : '#1C1C1C'}`,
             borderRadius: 99, padding: '6px 14px', marginBottom: 12,
           }}>
             <Calendar size={13} strokeWidth={1.8}
@@ -119,7 +118,7 @@ export default function PromoDetailPage() {
           </span>
           {post.isPremium && (
             <span className="rounded-full bg-amber-400 px-3 py-1 text-sm font-bold text-white">
-              👑 프리미엄
+              프리미엄
             </span>
           )}
           <span className={`ml-auto rounded-full px-3 py-1 text-xs font-medium ${

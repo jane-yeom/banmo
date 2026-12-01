@@ -44,7 +44,7 @@ export default function ReviewModal({ revieweeId, revieweeName, postId, onClose,
         onClick={e => e.stopPropagation()}
         style={{
           width: '100%', maxWidth: 480,
-          background: '#F7F4ED',
+          background: '#F7F7F8',
           borderRadius: '20px 20px 0 0',
           padding: '24px 20px 40px',
         }}>
@@ -95,7 +95,7 @@ export default function ReviewModal({ revieweeId, revieweeName, postId, onClose,
           maxLength={300}
           style={{
             width: '100%', minHeight: 100,
-            border: '1px solid #E8E4DC',
+            border: '1px solid #EAEBEC',
             borderRadius: 12, padding: '12px 14px',
             fontSize: 14, resize: 'none',
             background: 'white', boxSizing: 'border-box',

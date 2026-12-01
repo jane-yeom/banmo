@@ -24,7 +24,6 @@ export default function GlobalError({
           padding: '20px', textAlign: 'center',
           fontFamily: 'sans-serif',
         }}>
-          <div style={{ fontSize: 64, marginBottom: 16 }}>😢</div>
           <h1 style={{
             fontSize: 22, fontWeight: 700,
             color: '#1A1A1A', margin: '0 0 10px',

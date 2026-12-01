@@ -50,7 +50,6 @@ export default function AdminDashboard() {
           sub: `오늘 +${stats.users.today}`,
           color: '#3B82F6',
           bg: '#EFF6FF',
-          icon: '👥',
           href: '/admin/users',
         },
         {
@@ -59,7 +58,6 @@ export default function AdminDashboard() {
           sub: `오늘 +${stats.posts.today}`,
           color: '#10B981',
           bg: '#ECFDF5',
-          icon: '📋',
           href: '/admin/posts',
         },
         {
@@ -68,7 +66,6 @@ export default function AdminDashboard() {
           sub: `전체 ${stats.reports.total}건`,
           color: '#EF4444',
           bg: '#FEF2F2',
-          icon: '🚨',
           href: '/admin/reports',
         },
         {
@@ -77,7 +74,6 @@ export default function AdminDashboard() {
           sub: `전체 ${stats.qna.total}건`,
           color: '#F97316',
           bg: '#FFF7ED',
-          icon: '💬',
           href: '/admin/qna',
         },
         {
@@ -86,7 +82,6 @@ export default function AdminDashboard() {
           sub: `전체 ${stats.payments.totalAmount.toLocaleString()}원`,
           color: '#7C3AED',
           bg: '#F5F3FF',
-          icon: '💳',
           href: '/admin/payments',
         },
         {
@@ -95,7 +90,6 @@ export default function AdminDashboard() {
           sub: '정지 처리된 계정',
           color: '#6B7280',
           bg: '#F9FAFB',
-          icon: '🚫',
           href: '/admin/users?isBanned=true',
         },
       ]
@@ -118,7 +112,6 @@ export default function AdminDashboard() {
               >
                 <div className="flex items-start justify-between mb-3">
                   <p className="text-sm font-medium text-gray-500">{card.label}</p>
-                  <span className="text-2xl">{card.icon}</span>
                 </div>
                 <p className="text-3xl font-bold" style={{ color: card.color }}>
                   {card.value}

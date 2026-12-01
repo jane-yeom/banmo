@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Bell } from 'lucide-react';
 import { useNotificationStore, AppNotification } from '@/store/notification.store';
-import { useMarkAsRead, useMarkAllAsRead, TYPE_ICON } from '@/hooks/useNotifications';
+import { useMarkAsRead, useMarkAllAsRead } from '@/hooks/useNotifications';
 
 function formatTime(dateStr: string): string {
   const d = new Date(dateStr);
@@ -21,7 +21,6 @@ function formatTime(dateStr: string): string {
 function NotificationItem({ notification, onClose }: { notification: AppNotification; onClose: () => void }) {
   const router = useRouter();
   const markAsRead = useMarkAsRead();
-  const icon = TYPE_ICON[notification.type] ?? '🔔';
 
   const handleClick = () => {
     if (!notification.isRead) {
@@ -40,7 +39,6 @@ function NotificationItem({ notification, onClose }: { notification: AppNotifica
         !notification.isRead ? 'bg-indigo-50' : ''
       }`}
     >
-      <span className="flex-shrink-0 text-xl leading-none mt-0.5">{icon}</span>
       <div className="flex-1 min-w-0">
         <p className={`text-sm leading-snug ${!notification.isRead ? 'font-semibold text-gray-900' : 'font-medium text-gray-700'}`}>
           {notification.title}
@@ -101,7 +99,7 @@ export default function NotificationBell() {
           size={22}
           strokeWidth={1.8}
           color={unreadCount > 0 ? '#1C1C1C' : '#9CA3AF'}
-          fill={unreadCount > 0 ? '#F0EDE6' : 'none'}
+          fill={unreadCount > 0 ? '#F4F4F5' : 'none'}
         />
         {unreadCount > 0 && (
           <div style={{

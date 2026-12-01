@@ -9,7 +9,6 @@ const FAQ_CATEGORIES = [
   {
     key: 'usage',
     label: '이용방법',
-    icon: '📖',
     items: [
       { q: '반모는 어떤 서비스인가요?', a: '반주자와 연주자를 연결하는 매칭 플랫폼입니다. 반주자 구인·구직, 레슨, 공연 홍보, 연습실 대여, 중고악기 거래까지 음악 활동에 필요한 모든 것을 한 곳에서 해결할 수 있습니다.' },
       { q: '회원가입은 어떻게 하나요?', a: '이메일 또는 카카오 계정으로 간편하게 가입할 수 있습니다. 우측 상단의 로그인 버튼을 클릭하여 가입해주세요.' },
@@ -21,7 +20,6 @@ const FAQ_CATEGORIES = [
   {
     key: 'pay',
     label: '페이관련',
-    icon: '💰',
     items: [
       { q: '최저 페이 기준이 있나요?', a: '시급 기준 최저시급(10,030원) 이하 공고는 등록이 제한됩니다. 반주자의 정당한 처우를 위해 시행하는 정책입니다.' },
       { q: '페이는 어떻게 결정하나요?', a: '공고 작성자와 지원자가 채팅으로 직접 협의할 수 있습니다. 공고에 희망 페이 범위를 명시하는 것을 권장합니다.' },
@@ -33,7 +31,6 @@ const FAQ_CATEGORIES = [
   {
     key: 'account',
     label: '계정관련',
-    icon: '👤',
     items: [
       { q: '비밀번호를 잊어버렸어요', a: '현재 비밀번호 찾기 기능을 준비 중입니다. 문의하기로 접수하시면 도움드리겠습니다.' },
       { q: '회원탈퇴는 어떻게 하나요?', a: '마이페이지 > 계정설정에서 회원탈퇴를 진행할 수 있습니다. 탈퇴 후에는 계정 복구가 불가능하니 신중하게 결정해주세요.' },
@@ -45,7 +42,6 @@ const FAQ_CATEGORIES = [
   {
     key: 'report',
     label: '신고관련',
-    icon: '🚨',
     items: [
       { q: '허위 공고를 신고하려면?', a: '공고 상세페이지 우측 상단의 신고 버튼을 클릭하세요. 신고 사유를 선택하고 내용을 입력하면 관리자가 검토합니다.' },
       { q: '반주비를 받지 못했어요', a: '문의하기로 접수해주시면 처리해드립니다. 거래 내역과 관련 증거를 함께 첨부해주시면 빠른 처리에 도움이 됩니다.' },
@@ -68,7 +64,7 @@ export default function SupportQnaPage() {
       <SubHeader title="자주 묻는 질문" />
 
       <div className="mx-auto max-w-3xl px-4 py-8">
-        <h1 className="text-2xl font-bold text-gray-900 mb-6">📋 자주 묻는 질문</h1>
+        <h1 className="text-2xl font-bold text-gray-900 mb-6">자주 묻는 질문</h1>
 
         {/* 카테고리 탭 */}
         <div className="flex gap-2 overflow-x-auto mb-6 scrollbar-none">
@@ -82,7 +78,6 @@ export default function SupportQnaPage() {
                   : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50'
               }`}
             >
-              <span>{cat.icon}</span>
               {cat.label}
             </button>
           ))}

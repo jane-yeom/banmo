@@ -33,7 +33,7 @@ export default function LoginPage() {
       display: 'flex', flexDirection: 'column',
       alignItems: 'center', justifyContent: 'center',
       minHeight: '100vh',
-      background: 'linear-gradient(160deg, #F7F4ED, #F0EDE6, #F7F4ED)',
+      background: '#FFFFFF',
       padding: '20px',
     }}>
       <div style={{
@@ -41,7 +41,7 @@ export default function LoginPage() {
         padding: '48px 32px', width: '100%', maxWidth: 380,
         textAlign: 'center',
         boxShadow: '0 8px 40px rgba(0,0,0,0.08)',
-        border: '0.5px solid #E8E4DC',
+        border: '0.5px solid #EAEBEC',
       }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/banmo-logo.png" alt="반모"
