@@ -1,12 +1,13 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { ReactNode, useEffect, useState } from 'react';
 import { Toast as ToastType, ToastType as TType } from '@/hooks/useToast';
+import { CheckIcon, CloseIcon } from '@/components/common/Icons';
 
-const STYLES: Record<TType, { bg: string; icon: string }> = {
-  success: { bg: 'bg-green-500', icon: '✓' },
-  error:   { bg: 'bg-red-500',   icon: '✕' },
-  info:    { bg: 'bg-blue-500',  icon: 'ℹ' },
+const STYLES: Record<TType, { bg: string; icon: ReactNode }> = {
+  success: { bg: 'bg-green-500', icon: <CheckIcon size={12} /> },
+  error:   { bg: 'bg-red-500',   icon: <CloseIcon size={12} /> },
+  info:    { bg: 'bg-blue-500',  icon: 'i' },
 };
 
 function ToastItem({
@@ -41,7 +42,7 @@ function ToastItem({
         onClick={() => onDismiss(toast.id)}
         className="ml-2 flex-shrink-0 text-white/70 hover:text-white text-xs"
       >
-        ✕
+        <CloseIcon size={12} />
       </button>
     </div>
   );

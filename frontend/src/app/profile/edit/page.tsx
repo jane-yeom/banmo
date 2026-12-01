@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/store/auth.store';
 import api from '@/lib/axios';
 import SubHeader from '@/components/layout/SubHeader';
-import { Eye, EyeOff, Upload, X, FileText, Plus, ExternalLink, User, AlertTriangle, Lock, CheckCircle, Info, ClipboardList } from 'lucide-react';
+import { Eye, EyeOff, X, FileText, Plus, User, AlertTriangle, Lock, Info, Camera, Music, MapPin, Megaphone, ChevronDown } from 'lucide-react';
 import InstrumentSelect from '@/components/common/InstrumentSelect';
 import { extractYoutubeId, getYoutubeThumbnail, isValidYoutubeUrl } from '@/lib/youtube';
 
@@ -21,30 +21,6 @@ const REGIONS = [
   '광주', '대전', '울산', '세종', '강원',
   '충북', '충남', '전북', '전남', '경북', '경남', '제주',
 ];
-
-function VisibilityToggle({
-  value, onChange,
-}: { value: boolean; onChange: (v: boolean) => void }) {
-  return (
-    <button
-      type="button"
-      onClick={() => onChange(!value)}
-      style={{
-        display: 'flex', alignItems: 'center', gap: 4,
-        background: value ? '#F0EDE6' : '#F7F4ED',
-        border: `1px solid ${value ? '#1C1C1C' : '#E8E4DC'}`,
-        borderRadius: 99, padding: '4px 10px',
-        cursor: 'pointer', fontSize: 12,
-        color: value ? '#000000' : '#9CA3AF',
-        fontWeight: 600, flexShrink: 0,
-      }}
-    >
-      {value
-        ? <><Eye size={12} strokeWidth={2} /> 공개</>
-        : <><EyeOff size={12} strokeWidth={2} /> 비공개</>}
-    </button>
-  );
-}
 
 export default function ProfileEditPage() {
   const router = useRouter();
@@ -235,426 +211,394 @@ export default function ProfileEditPage() {
   if (!user) return null;
 
   return (
-    <div style={{ maxWidth: 600, margin: '0 auto', background: 'white', minHeight: '100vh' }}>
-      <SubHeader
-        title="프로필 편집"
-        rightElement={
+    <div style={{ maxWidth: 640, margin: '0 auto', background: '#FFFFFF', minHeight: '100vh' }}>
+      <SubHeader title="프로필 편집" />
+
+      <div style={{ padding: '28px 20px 140px' }}>
+
+        {/* ── 사진 + 닉네임 ── */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 18, marginBottom: 12 }}>
           <button
             type="button"
-            onClick={handleSave}
-            disabled={saving}
-            style={{
-              padding: '8px 18px',
-              background: saving ? '#ccc' : '#1C1C1C',
-              color: 'white', border: 'none',
-              borderRadius: 99, fontSize: 14,
-              fontWeight: 700, cursor: saving ? 'not-allowed' : 'pointer',
-            }}
-          >
-            {saving ? '저장 중...' : '저장'}
-          </button>
-        }
-      />
-
-      <div style={{ padding: '24px 16px 100px', display: 'flex', flexDirection: 'column', gap: 28 }}>
-
-        {/* 프로필 이미지 */}
-        <div style={{ textAlign: 'center' }}>
-          <div
             onClick={() => fileRef.current?.click()}
+            aria-label="프로필 사진 변경"
             style={{
-              width: 90, height: 90, borderRadius: '50%',
-              margin: '0 auto 10px',
-              background: form.profileImage ? 'transparent' : '#F0EDE6',
-              cursor: 'pointer', overflow: 'hidden',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              border: '3px solid #1C1C1C', position: 'relative',
+              position: 'relative', width: 76, height: 76, borderRadius: '50%', flexShrink: 0,
+              background: '#F4F4F5', border: '1px solid rgba(112,115,124,0.16)', padding: 0,
+              cursor: 'pointer',
             }}
           >
-            {form.profileImage
-              ? (
+            <span style={{ position: 'absolute', inset: 0, borderRadius: '50%', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              {form.profileImage
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={form.profileImage} alt="프로필" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-              )
-              : <User size={36} color="#1C1C1C" />}
-            {uploading && (
-              <div style={{
-                position: 'absolute', inset: 0,
-                background: 'rgba(0,0,0,0.4)',
-                display: 'flex', alignItems: 'center',
-                justifyContent: 'center', color: 'white', fontSize: 12,
-              }}>업로드 중...</div>
-            )}
-          </div>
-          <input ref={fileRef} type="file" accept="image/*" onChange={handleImageChange} style={{ display: 'none' }} />
-          <button type="button" onClick={() => fileRef.current?.click()} style={{
-            background: 'none', border: 'none',
-            color: '#1C1C1C', fontSize: 13,
-            fontWeight: 600, cursor: 'pointer',
-          }}>
-            사진 변경
+                ? <img src={form.profileImage} alt="프로필" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                : <User size={32} color="#C2C4C8" />}
+              {uploading && (
+                <span style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.45)', color: 'white', fontSize: 11, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  업로드 중
+                </span>
+              )}
+            </span>
+            <span style={{
+              position: 'absolute', right: -2, bottom: -2, width: 26, height: 26, borderRadius: '50%',
+              background: '#FFFFFF', border: '1px solid rgba(112,115,124,0.22)',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+            }}>
+              <Camera size={14} color="#171719" strokeWidth={1.8} />
+            </span>
           </button>
+          <input ref={fileRef} type="file" accept="image/*" onChange={handleImageChange} style={{ display: 'none' }} />
+
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <input
+              value={form.nickname}
+              onChange={e => setForm(p => ({ ...p, nickname: e.target.value }))}
+              placeholder="닉네임"
+              maxLength={20}
+              aria-label="닉네임"
+              style={{
+                width: '100%', border: 'none', outline: 'none', padding: '4px 0',
+                fontSize: 26, fontWeight: 700, letterSpacing: '-0.02em', color: '#171719',
+                background: 'transparent', boxSizing: 'border-box',
+                borderBottom: '1.5px solid rgba(112,115,124,0.22)',
+              }}
+            />
+            <p style={{ fontSize: 13, color: '#989BA2', margin: '6px 0 0' }}>
+              2~20자로 입력해 주세요
+            </p>
+          </div>
         </div>
 
-        {/* 메인 노출 설정 */}
-        <div style={{
-          background: form.isProfilePublic ? '#F0EDE6' : '#F7F4ED',
-          border: `1.5px solid ${form.isProfilePublic ? '#1C1C1C' : '#E8E4DC'}`,
-          borderRadius: 14, padding: '16px',
-          display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12,
-        }}>
-          <div>
-            <div style={{ fontSize: 14, fontWeight: 700, color: '#1C1C1C', marginBottom: 4 }}>
-              메인 페이지 노출
+        {/* ── 메인 노출 ── */}
+        <Block>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+            <IconBox><Megaphone size={18} strokeWidth={1.8} /></IconBox>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ fontSize: 16, fontWeight: 700, color: '#171719' }}>홈 화면에 프로필 노출</div>
+              <div style={{ fontSize: 13, color: '#989BA2', marginTop: 2 }}>켜두면 홈의 &lsquo;프로필&rsquo; 섹션에 소개돼요</div>
             </div>
-            <div style={{ fontSize: 12, color: '#6B7280', lineHeight: 1.5 }}>
-              공개로 설정하면 메인에 프로필이 노출됩니다.{'\n'}자기소개와 악기가 공개 상태일 때 효과적입니다.
+            <Switch value={form.isProfilePublic} onChange={v => setForm(p => ({ ...p, isProfilePublic: v }))} label="홈 화면에 프로필 노출" />
+          </div>
+        </Block>
+
+        {/* ── 기본 정보 ── */}
+        <Block>
+          <BlockTitle title="기본 정보" desc="반주 요청을 받을 악기와 지역을 알려주세요." />
+
+          <FieldRow icon={<Music size={18} strokeWidth={1.8} />} label="악기"
+            right={<Visibility value={form.isInstrumentsPublic} onChange={v => setForm(p => ({ ...p, isInstrumentsPublic: v }))} />}>
+            <InstrumentSelect
+              value={form.instruments}
+              onChange={instruments => setForm(p => ({ ...p, instruments }))}
+            />
+          </FieldRow>
+
+          <FieldRow icon={<MapPin size={18} strokeWidth={1.8} />} label="활동 지역"
+            right={<Visibility value={form.isRegionPublic} onChange={v => setForm(p => ({ ...p, isRegionPublic: v }))} />}>
+            <div style={{ position: 'relative' }}>
+              <select
+                value={form.region}
+                onChange={e => setForm(p => ({ ...p, region: e.target.value }))}
+                style={{
+                  width: '100%', appearance: 'none', WebkitAppearance: 'none',
+                  padding: '13px 40px 13px 14px', borderRadius: 12,
+                  border: '1px solid rgba(112,115,124,0.22)', background: '#FFFFFF',
+                  fontSize: 15, color: form.region ? '#171719' : '#989BA2', outline: 'none',
+                }}
+              >
+                <option value="">지역을 선택해 주세요</option>
+                {REGIONS.map(r => <option key={r} value={r}>{r}</option>)}
+              </select>
+              <ChevronDown size={18} color="#989BA2" style={{ position: 'absolute', right: 14, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
             </div>
-          </div>
-          <VisibilityToggle
-            value={form.isProfilePublic}
-            onChange={v => setForm(p => ({ ...p, isProfilePublic: v }))}
+          </FieldRow>
+        </Block>
+
+        {/* ── 간단 소개 ── */}
+        <Block>
+          <BlockTitle
+            title="간단 소개"
+            desc="전공, 반주 경력, 자신 있는 분야를 2~3문장으로 소개해 보세요."
+            right={<Visibility value={form.isBioPublic} onChange={v => setForm(p => ({ ...p, isBioPublic: v }))} />}
           />
-        </div>
-
-        {/* 닉네임 */}
-        <div>
-          <label style={{ fontSize: 13, fontWeight: 700, color: '#444', display: 'block', marginBottom: 8 }}>
-            닉네임 <span style={{ color: '#1C1C1C' }}>*</span>
-          </label>
-          <input
-            value={form.nickname}
-            onChange={e => setForm(p => ({ ...p, nickname: e.target.value }))}
-            placeholder="닉네임 입력"
-            maxLength={20}
-            style={{
-              width: '100%', padding: '12px 14px',
-              border: '1.5px solid #E8E4DC', borderRadius: 12,
-              fontSize: 15, outline: 'none', boxSizing: 'border-box',
-            }}
-          />
-          <p style={{ fontSize: 11, color: '#9CA3AF', marginTop: 4 }}>
-            카카오 계정 원본 정보는 보존됩니다
-          </p>
-        </div>
-
-        {/* 악기 */}
-        <div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-            <label style={{ fontSize: 13, fontWeight: 700, color: '#444' }}>악기</label>
-            <VisibilityToggle
-              value={form.isInstrumentsPublic}
-              onChange={v => setForm(p => ({ ...p, isInstrumentsPublic: v }))}
-            />
-          </div>
-          <InstrumentSelect
-            value={form.instruments}
-            onChange={instruments => setForm(p => ({ ...p, instruments }))}
-          />
-        </div>
-
-        {/* 활동 지역 */}
-        <div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-            <label style={{ fontSize: 13, fontWeight: 700, color: '#444' }}>활동 지역</label>
-            <VisibilityToggle
-              value={form.isRegionPublic}
-              onChange={v => setForm(p => ({ ...p, isRegionPublic: v }))}
-            />
-          </div>
-          <select
-            value={form.region}
-            onChange={e => setForm(p => ({ ...p, region: e.target.value }))}
-            style={{
-              width: '100%', padding: '12px 14px',
-              border: '1.5px solid #E8E4DC', borderRadius: 12,
-              fontSize: 15, background: 'white',
-              outline: 'none', boxSizing: 'border-box',
-            }}
-          >
-            <option value="">지역 선택</option>
-            {REGIONS.map(r => <option key={r} value={r}>{r}</option>)}
-          </select>
-        </div>
-
-        {/* 자기소개 */}
-        <div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-            <label style={{ fontSize: 13, fontWeight: 700, color: '#444' }}>
-              자기소개
-              <span style={{ fontSize: 11, color: '#9CA3AF', fontWeight: 400, marginLeft: 6 }}>간략하게</span>
-            </label>
-            <VisibilityToggle
-              value={form.isBioPublic}
-              onChange={v => setForm(p => ({ ...p, isBioPublic: v }))}
-            />
-          </div>
           <textarea
             value={form.bio}
             onChange={e => setForm(p => ({ ...p, bio: e.target.value }))}
-            placeholder={`간단한 자기소개를 입력해주세요\n예) 음대 피아노과 졸업, 반주 경력 5년입니다.`}
+            placeholder="예) 음대 피아노과를 졸업하고 성악·기악 반주를 5년째 하고 있어요. 입시와 콩쿨 반주를 주로 맡고 있습니다."
             maxLength={200}
-            rows={6}
-            style={{
-              width: '100%', padding: '14px',
-              border: '1.5px solid #E8E4DC', borderRadius: 12,
-              fontSize: 14, outline: 'none',
-              resize: 'none', boxSizing: 'border-box',
-              lineHeight: 1.7, minHeight: 120,
-            }}
+            rows={4}
+            style={plainArea}
           />
-          <div style={{ textAlign: 'right', fontSize: 11, color: '#9CA3AF', marginTop: 4 }}>
-            {form.bio.length}/200
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 8 }}>
+            <Hint isPublic={form.isBioPublic} />
+            <span style={{ fontSize: 12, color: '#989BA2' }}>{form.bio.length}/200</span>
           </div>
-          {!form.isBioPublic && (
-            <p style={{ fontSize: 11, color: '#D4A03A', marginTop: 4, display: 'flex', alignItems: 'center', gap: 4 }}>
-              <Lock size={11} strokeWidth={2} /> 비공개 설정 시 다른 사람에게 보이지 않지만, 공고 지원 시 채용자에게는 공개됩니다
-            </p>
-          )}
-        </div>
+        </Block>
 
-        {/* 이력사항 */}
-        <div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-            <label style={{ fontSize: 13, fontWeight: 700, color: '#444' }}>
-              이력사항
-              <span style={{ fontSize: 11, color: '#9CA3AF', fontWeight: 400, marginLeft: 6 }}>경력, 학력, 수상 이력 등</span>
-            </label>
-            <VisibilityToggle
-              value={form.isCareerPublic}
-              onChange={v => setForm(p => ({ ...p, isCareerPublic: v }))}
-            />
-          </div>
+        {/* ── 이력 ── */}
+        <Block>
+          <BlockTitle
+            title="이력"
+            desc="학력, 반주·레슨 경력, 수상 이력을 최근 순으로 적어 주세요."
+            right={<Visibility value={form.isCareerPublic} onChange={v => setForm(p => ({ ...p, isCareerPublic: v }))} />}
+          />
           <textarea
             value={form.career}
             onChange={e => setForm(p => ({ ...p, career: e.target.value }))}
-            placeholder={`이력사항을 자세히 입력해주세요\n\n예)\n학력\n- 서울대학교 음악대학 피아노과 졸업 (2020)\n\n경력\n- OO 합창단 반주 (2020~현재)\n- OO 음악학원 강사 (2021~2023)\n\n수상\n- 제○회 한국음악협회 콩쿠르 입상 (2019)`}
+            placeholder={`학력\n- OO대학교 음악대학 피아노과 졸업 (2020)\n\n경력\n- OO 합창단 반주 (2020 ~ 현재)\n- OO 음악학원 강사 (2021 ~ 2023)\n\n수상\n- 제○회 OO 콩쿨 입상 (2019)`}
             rows={10}
-            style={{
-              width: '100%', padding: '14px',
-              border: '1.5px solid #E8E4DC', borderRadius: 12,
-              fontSize: 14, outline: 'none',
-              resize: 'vertical', boxSizing: 'border-box',
-              lineHeight: 1.8, minHeight: 200,
-            }}
+            style={{ ...plainArea, minHeight: 220, resize: 'vertical' }}
           />
-          <p style={{ fontSize: 11, color: '#9CA3AF', marginTop: 4, display: 'flex', alignItems: 'center', gap: 4 }}>
-            {form.isCareerPublic
-              ? <><CheckCircle size={11} strokeWidth={2} color="#5AAB7A" /> 프로필에 공개됩니다</>
-              : <><Lock size={11} strokeWidth={2} /> 기본 비공개. 공고 지원 시 채용자에게만 공개됩니다</>}
-          </p>
-        </div>
+          <div style={{ marginTop: 8 }}><Hint isPublic={form.isCareerPublic} /></div>
+        </Block>
 
-        {/* 첨부파일 */}
-        <div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-            <label style={{ fontSize: 13, fontWeight: 700, color: '#444' }}>
-              첨부파일
-              <span style={{ fontSize: 11, color: '#9CA3AF', fontWeight: 400, marginLeft: 6 }}>포트폴리오, 졸업증명서 등</span>
-            </label>
-            <VisibilityToggle
-              value={form.isAttachmentPublic}
-              onChange={v => setForm(p => ({ ...p, isAttachmentPublic: v }))}
-            />
-          </div>
-
+        {/* ── 첨부파일 ── */}
+        <Block>
+          <BlockTitle
+            title="첨부파일"
+            desc="포트폴리오, 졸업증명서 등 PDF·이미지 파일 (최대 10MB)"
+            right={<Visibility value={form.isAttachmentPublic} onChange={v => setForm(p => ({ ...p, isAttachmentPublic: v }))} />}
+          />
           {form.attachmentUrl ? (
-            <div style={{
-              display: 'flex', alignItems: 'center', gap: 10,
-              padding: '12px 14px',
-              background: '#F7F4ED', borderRadius: 12,
-              border: '1.5px solid #E8E4DC',
-            }}>
-              <FileText size={20} color="#1C1C1C" strokeWidth={1.8} />
-              <span style={{ flex: 1, fontSize: 13, color: '#444', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <IconBox><FileText size={18} strokeWidth={1.8} /></IconBox>
+              <span style={{ flex: 1, minWidth: 0, fontSize: 15, fontWeight: 600, color: '#171719', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 {form.attachmentName || '첨부파일'}
               </span>
-              <button
-                type="button"
+              <button type="button" aria-label="첨부파일 삭제"
                 onClick={() => setForm(p => ({ ...p, attachmentUrl: '', attachmentName: '' }))}
-                style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 2 }}
-              >
-                <X size={16} color="#9CA3AF" />
+                style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 4, display: 'flex' }}>
+                <X size={18} color="#989BA2" />
               </button>
             </div>
           ) : (
-            <div
-              onClick={() => attachRef.current?.click()}
-              style={{
-                border: '1.5px dashed #E8E4DC', borderRadius: 12,
-                padding: '28px 20px', textAlign: 'center',
-                cursor: 'pointer', background: '#FAFAFA',
-                minHeight: 100, display: 'flex',
-                flexDirection: 'column', alignItems: 'center',
-                justifyContent: 'center', gap: 8,
-              }}
-            >
-              {attachUploading ? (
-                <p style={{ fontSize: 13, color: '#9CA3AF' }}>업로드 중...</p>
-              ) : (
-                <>
-                  <Upload size={24} color="#9CA3AF" strokeWidth={1.5} />
-                  <p style={{ fontSize: 13, color: '#9CA3AF', margin: 0 }}>파일을 탭해서 업로드하세요</p>
-                  <p style={{ fontSize: 11, color: '#DDDDDD', margin: 0 }}>PDF, 이미지 등 최대 10MB</p>
-                </>
-              )}
-            </div>
+            <AddButton onClick={() => attachRef.current?.click()} disabled={attachUploading}>
+              {attachUploading ? '업로드 중...' : '파일 추가'}
+            </AddButton>
           )}
-          <input
-            ref={attachRef}
-            type="file"
-            accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
-            onChange={handleAttachChange}
-            style={{ display: 'none' }}
+          <input ref={attachRef} type="file" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" onChange={handleAttachChange} style={{ display: 'none' }} />
+          <div style={{ marginTop: 10 }}><Hint isPublic={form.isAttachmentPublic} /></div>
+        </Block>
+
+        {/* ── 연주 영상 ── */}
+        <Block>
+          <BlockTitle
+            title="연주 영상"
+            desc="유튜브 링크로 연주를 보여주세요. 링크 공개 영상도 등록할 수 있어요."
+            right={<span style={{ fontSize: 13, color: '#989BA2' }}>{videoUrls.length}/5</span>}
           />
-          <p style={{ fontSize: 11, color: '#9CA3AF', marginTop: 6, display: 'flex', alignItems: 'center', gap: 4 }}>
-            {form.isAttachmentPublic
-              ? <><CheckCircle size={11} strokeWidth={2} color="#5AAB7A" /> 프로필에 공개됩니다</>
-              : <><Lock size={11} strokeWidth={2} /> 기본 비공개. 공고 지원 시 채용자에게만 공개됩니다</>}
-          </p>
-        </div>
 
-        {/* 연주 영상 */}
-        <div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-            <label style={{ fontSize: 13, fontWeight: 700, color: '#444' }}>
-              연주 영상
-              <span style={{ fontSize: 11, color: '#9CA3AF', fontWeight: 400, marginLeft: 6 }}>
-                유튜브 링크 (최대 5개)
-              </span>
-            </label>
-            <span style={{ fontSize: 11, color: '#9CA3AF' }}>{videoUrls.length}/5</span>
-          </div>
-
-          {/* URL 입력 */}
-          <div style={{ display: 'flex', gap: 8, marginBottom: 10 }}>
-            <div style={{
-              flex: 1, display: 'flex', alignItems: 'center', gap: 8,
-              border: '1.5px solid #E8E4DC', borderRadius: 12,
-              padding: '0 12px', background: 'white',
-            }}>
-              <YoutubeIcon size={18} />
-              <input
-                value={videoInput}
-                onChange={e => { setVideoInput(e.target.value); setVideoError(''); }}
-                onKeyDown={e => e.key === 'Enter' && handleAddVideo()}
-                placeholder="유튜브 링크를 붙여넣으세요"
-                style={{
-                  flex: 1, border: 'none', outline: 'none',
-                  fontSize: 14, padding: '12px 0', background: 'transparent',
-                }}
-              />
-            </div>
-            <button
-              type="button"
-              onClick={handleAddVideo}
-              style={{
-                width: 44, height: 44, borderRadius: 12,
-                background: '#1C1C1C', border: 'none',
-                cursor: 'pointer', display: 'flex',
-                alignItems: 'center', justifyContent: 'center', flexShrink: 0,
-              }}>
-              <Plus size={20} color="white" strokeWidth={2.5} />
-            </button>
-          </div>
-
-          {/* 에러 메시지 */}
-          {videoError && (
-            <p style={{ fontSize: 12, color: '#EF4444', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 4 }}>
-              <AlertTriangle size={13} strokeWidth={1.8} /> {videoError}
-            </p>
-          )}
-
-          {/* 안내 문구 */}
-          <div style={{
-            background: '#F7F4ED', borderRadius: 10,
-            padding: '10px 12px', marginBottom: 12,
-            fontSize: 12, color: '#6B7280', lineHeight: 1.6,
-            display: 'flex', alignItems: 'flex-start', gap: 6,
-          }}>
-            <Info size={13} strokeWidth={1.8} color="#9CA3AF" style={{ flexShrink: 0, marginTop: 2 }} />
-            <span>유튜브에 <strong>비공개</strong>로 올린 영상도 링크만 있으면 등록 가능해요.<br />
-            일반 공개 또는 링크 공개로 설정된 영상을 추천드려요.</span>
-          </div>
-
-          {/* 등록된 영상 목록 */}
           {videoUrls.length > 0 && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 14 }}>
               {videoUrls.map((url, i) => {
                 const videoId = extractYoutubeId(url);
                 return (
-                  <div key={i} style={{
-                    display: 'flex', alignItems: 'center', gap: 10,
-                    background: 'white', borderRadius: 12,
-                    border: '1px solid #E8E4DC', padding: '8px',
-                  }}>
+                  <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                     {videoId ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={getYoutubeThumbnail(videoId)}
-                        alt="썸네일"
-                        style={{
-                          width: 80, height: 54, borderRadius: 8,
-                          objectFit: 'cover', flexShrink: 0, background: '#F7F4ED',
-                        }}
-                      />
+                      <img src={getYoutubeThumbnail(videoId)} alt="" style={{ width: 88, height: 50, borderRadius: 8, objectFit: 'cover', flexShrink: 0, background: '#F4F4F5' }} />
                     ) : (
-                      <div style={{
-                        width: 80, height: 54, borderRadius: 8,
-                        background: '#F7F4ED', flexShrink: 0,
-                        display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      }}>
+                      <span style={{ width: 88, height: 50, borderRadius: 8, background: '#F4F4F5', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                         <YoutubeIcon size={20} />
-                      </div>
+                      </span>
                     )}
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <p style={{
-                        fontSize: 12, color: '#444',
-                        overflow: 'hidden', textOverflow: 'ellipsis',
-                        whiteSpace: 'nowrap', margin: 0,
-                      }}>
-                        {url}
-                      </p>
-                      <a href={url} target="_blank" rel="noopener noreferrer"
-                        style={{
-                          fontSize: 11, color: '#1C1C1C',
-                          display: 'flex', alignItems: 'center', gap: 3,
-                          textDecoration: 'none', marginTop: 3,
-                        }}>
-                        <ExternalLink size={10} /> 열어보기
-                      </a>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveVideo(url)}
-                      style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 4, flexShrink: 0 }}>
-                      <X size={18} color="#9CA3AF" />
+                    <a href={url} target="_blank" rel="noopener noreferrer" style={{ flex: 1, minWidth: 0, fontSize: 13, color: '#37383C', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', textDecoration: 'none' }}>
+                      {url}
+                    </a>
+                    <button type="button" aria-label="영상 삭제" onClick={() => handleRemoveVideo(url)}
+                      style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 4, display: 'flex', flexShrink: 0 }}>
+                      <X size={18} color="#989BA2" />
                     </button>
                   </div>
                 );
               })}
             </div>
           )}
-        </div>
 
-        {/* 공개 안내 박스 */}
+          {videoUrls.length < 5 && (
+            <div style={{
+              display: 'flex', alignItems: 'center', gap: 10,
+              border: `1px solid ${videoError ? '#FF4242' : 'rgba(112,115,124,0.22)'}`, borderRadius: 12,
+              padding: '0 6px 0 14px',
+            }}>
+              <YoutubeIcon size={18} />
+              <input
+                value={videoInput}
+                onChange={e => { setVideoInput(e.target.value); setVideoError(''); }}
+                onKeyDown={e => e.key === 'Enter' && handleAddVideo()}
+                placeholder="https://youtu.be/..."
+                aria-label="유튜브 링크"
+                style={{ flex: 1, minWidth: 0, border: 'none', outline: 'none', fontSize: 15, padding: '13px 0', background: 'transparent' }}
+              />
+              <button type="button" onClick={handleAddVideo} style={{
+                background: 'none', border: 'none', cursor: 'pointer', padding: '8px 10px',
+                fontSize: 14, fontWeight: 700, color: '#171719',
+              }}>
+                추가
+              </button>
+            </div>
+          )}
+          {videoError && (
+            <p style={{ fontSize: 13, color: '#FF4242', margin: '8px 0 0', display: 'flex', alignItems: 'center', gap: 4 }}>
+              <AlertTriangle size={13} strokeWidth={1.8} /> {videoError}
+            </p>
+          )}
+        </Block>
+
+        {/* ── 공개 정책 안내 ── */}
         <div style={{
-          background: '#FEF6E4', borderRadius: 12,
-          padding: '14px 16px',
-          border: '1px solid #F5D99A',
+          marginTop: 28, background: '#F7F7F8', borderRadius: 12, padding: '14px 16px',
+          display: 'flex', gap: 10, alignItems: 'flex-start',
         }}>
-          <div style={{ fontSize: 13, fontWeight: 700, color: '#B7770D', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
-            <ClipboardList size={14} strokeWidth={1.8} color="#B7770D" /> 지원 시 공개 정책
-          </div>
-          <p style={{ fontSize: 12, color: '#8B6914', lineHeight: 1.6, margin: 0 }}>
-            비공개로 설정한 항목도 공고에 지원할 때는
-            채용 담당자에게 <strong>모든 정보가 공개</strong>됩니다.
-            이력사항과 첨부파일을 충실히 작성해두면
-            채용 가능성이 높아져요!
+          <Info size={16} color="#70737C" strokeWidth={1.8} style={{ flexShrink: 0, marginTop: 2 }} />
+          <p style={{ fontSize: 13, color: '#70737C', lineHeight: 1.6, margin: 0 }}>
+            비공개 항목도 공고에 <b style={{ color: '#37383C' }}>지원할 때는 채용 담당자에게 공개</b>돼요.
+            이력과 첨부파일을 채워두면 채용 가능성이 높아져요.
           </p>
         </div>
+      </div>
 
+      {/* ── 하단 저장 버튼 ── */}
+      <div style={{
+        position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 40,
+        background: '#FFFFFF', borderTop: '1px solid rgba(112,115,124,0.16)',
+        padding: '12px 20px calc(12px + env(safe-area-inset-bottom))',
+      }}>
+        <button
+          type="button"
+          onClick={handleSave}
+          disabled={saving}
+          style={{
+            display: 'block', width: '100%', maxWidth: 600, margin: '0 auto', height: 52,
+            borderRadius: 12, border: 'none',
+            background: saving ? '#F4F4F5' : '#EAEBEC', color: '#171719',
+            fontSize: 16, fontWeight: 700, cursor: saving ? 'not-allowed' : 'pointer',
+          }}
+        >
+          {saving ? '저장 중...' : '저장하기'}
+        </button>
       </div>
     </div>
+  );
+}
+
+// ── 이력서형 편집 UI ──
+
+const plainArea: React.CSSProperties = {
+  width: '100%', boxSizing: 'border-box',
+  border: '1px solid rgba(112,115,124,0.22)', borderRadius: 12,
+  padding: '14px 16px', outline: 'none', resize: 'none',
+  fontSize: 15, lineHeight: 1.7, color: '#171719', fontFamily: 'inherit',
+};
+
+function Block({ children }: { children: React.ReactNode }) {
+  return (
+    <section style={{ padding: '28px 0', borderBottom: '1px solid #F4F4F5' }}>
+      {children}
+    </section>
+  );
+}
+
+function BlockTitle({ title, desc, right }: { title: string; desc?: string; right?: React.ReactNode }) {
+  return (
+    <div style={{ marginBottom: 16 }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+        <h2 style={{ fontSize: 20, fontWeight: 700, letterSpacing: '-0.01em', color: '#171719', margin: 0 }}>{title}</h2>
+        {right}
+      </div>
+      {desc && <p style={{ fontSize: 14, color: '#989BA2', lineHeight: 1.5, margin: '6px 0 0' }}>{desc}</p>}
+    </div>
+  );
+}
+
+function FieldRow({ icon, label, right, children }: { icon: React.ReactNode; label: string; right?: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <div style={{ marginTop: 18 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
+        <span style={{ color: '#171719', display: 'flex' }}>{icon}</span>
+        <span style={{ flex: 1, fontSize: 15, fontWeight: 600, color: '#171719' }}>{label}</span>
+        {right}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function IconBox({ children }: { children: React.ReactNode }) {
+  return (
+    <span style={{
+      width: 40, height: 40, borderRadius: 10, flexShrink: 0, color: '#171719',
+      border: '1px solid rgba(112,115,124,0.16)',
+      display: 'flex', alignItems: 'center', justifyContent: 'center',
+    }}>
+      {children}
+    </span>
+  );
+}
+
+function Visibility({ value, onChange }: { value: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <button
+      type="button"
+      onClick={() => onChange(!value)}
+      aria-pressed={value}
+      style={{
+        display: 'flex', alignItems: 'center', gap: 4, flexShrink: 0,
+        background: 'none', border: 'none', padding: '4px 0', cursor: 'pointer',
+        fontSize: 13, fontWeight: 500, color: value ? '#37383C' : '#989BA2',
+      }}
+    >
+      {value ? <Eye size={16} strokeWidth={1.8} /> : <EyeOff size={16} strokeWidth={1.8} />}
+      {value ? '공개' : '비공개'}
+    </button>
+  );
+}
+
+function Hint({ isPublic }: { isPublic: boolean }) {
+  return (
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12, color: '#989BA2' }}>
+      {isPublic
+        ? <><Eye size={12} strokeWidth={1.8} /> 프로필에 공개돼요</>
+        : <><Lock size={12} strokeWidth={1.8} /> 지원한 공고의 채용 담당자에게만 보여요</>}
+    </span>
+  );
+}
+
+function Switch({ value, onChange, label }: { value: boolean; onChange: (v: boolean) => void; label: string }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={value}
+      aria-label={label}
+      onClick={() => onChange(!value)}
+      style={{
+        position: 'relative', width: 48, height: 28, borderRadius: 99, flexShrink: 0,
+        border: 'none', cursor: 'pointer', padding: 0,
+        background: value ? '#171719' : '#E1E2E4', transition: 'background 0.2s',
+      }}
+    >
+      <span style={{
+        position: 'absolute', top: 3, left: value ? 23 : 3, width: 22, height: 22, borderRadius: '50%',
+        background: '#FFFFFF', boxShadow: '0 1px 3px rgba(0,0,0,0.2)', transition: 'left 0.2s',
+      }} />
+    </button>
+  );
+}
+
+function AddButton({ onClick, disabled, children }: { onClick: () => void; disabled?: boolean; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      style={{
+        display: 'inline-flex', alignItems: 'center', gap: 6,
+        background: 'none', border: 'none', padding: '6px 0', cursor: disabled ? 'default' : 'pointer',
+        fontSize: 15, fontWeight: 600, color: disabled ? '#989BA2' : '#171719',
+      }}
+    >
+      <Plus size={18} strokeWidth={2} /> {children}
+    </button>
   );
 }

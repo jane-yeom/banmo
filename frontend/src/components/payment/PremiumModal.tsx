@@ -6,6 +6,7 @@
 
 import { useState } from 'react';
 import apiClient from '@/lib/axios';
+import { CheckIcon, CloseIcon } from '@/components/common/Icons';
 
 // 카카오 SDK처럼 layout.tsx에서 로드
 // <Script src="https://js.tosspayments.com/v1/payment" strategy="afterInteractive" />
@@ -91,22 +92,22 @@ export default function PremiumModal({ postId, postTitle, onClose, onSuccess }: 
         <div className="rounded-t-2xl px-6 py-5 text-white" style={{ background: '#1C1C1C' }}>
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs mb-1" style={{ color: '#ECEAE4' }}>상위노출 신청</p>
-              <h2 className="text-lg font-bold">👑 프리미엄 공고</h2>
+              <p className="text-xs mb-1" style={{ color: '#EAEBEC' }}>상위노출 신청</p>
+              <h2 className="text-lg font-bold">프리미엄 공고</h2>
             </div>
-            <button onClick={onClose} className="text-white/70 hover:text-white text-xl">✕</button>
+            <button onClick={onClose} className="text-white/70 hover:text-white"><CloseIcon size={20} /></button>
           </div>
-          <p className="mt-2 text-sm truncate" style={{ color: '#ECEAE4' }}>📋 {postTitle}</p>
+          <p className="mt-2 text-sm truncate" style={{ color: '#EAEBEC' }}>{postTitle}</p>
         </div>
 
         <div className="p-6">
           {/* 혜택 안내 */}
           <div className="mb-5 rounded-xl bg-amber-50 border border-amber-100 p-4">
-            <p className="text-sm font-semibold text-amber-800 mb-2">👑 프리미엄 혜택</p>
+            <p className="text-sm font-semibold text-amber-800 mb-2">프리미엄 혜택</p>
             <ul className="space-y-1 text-xs text-amber-700">
-              <li>✓ 검색 결과 최상단 고정 노출</li>
-              <li>✓ 왕관 배지로 신뢰도 강조</li>
-              <li>✓ 지원자 수 최대 3배 증가 효과</li>
+              <li className="flex items-center gap-1"><CheckIcon size={12} />검색 결과 최상단 고정 노출</li>
+              <li className="flex items-center gap-1"><CheckIcon size={12} />왕관 배지로 신뢰도 강조</li>
+              <li className="flex items-center gap-1"><CheckIcon size={12} />지원자 수 최대 3배 증가 효과</li>
             </ul>
           </div>
 
@@ -117,7 +118,7 @@ export default function PremiumModal({ postId, postTitle, onClose, onSuccess }: 
                 key={p.type}
                 className={`flex cursor-pointer items-center gap-4 rounded-xl border-2 p-4 transition-all ${
                   selected === p.type
-                    ? 'border-[#1C1C1C] bg-[#F7F4ED]'
+                    ? 'border-[#1C1C1C] bg-[#F7F7F8]'
                     : 'border-gray-200 hover:border-[#1C1C1C]'
                 }`}
               >
@@ -141,7 +142,7 @@ export default function PremiumModal({ postId, postTitle, onClose, onSuccess }: 
                     <span className="font-semibold text-gray-900">{p.label}</span>
                     <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${
                       p.badge === '추천'
-                        ? 'bg-[#ECEAE4] text-[#1C1C1C]'
+                        ? 'bg-[#EAEBEC] text-[#1C1C1C]'
                         : p.badge === '최고가성비'
                         ? 'bg-green-100 text-green-700'
                         : 'bg-gray-100 text-gray-500'
@@ -168,7 +169,7 @@ export default function PremiumModal({ postId, postTitle, onClose, onSuccess }: 
           <button
             onClick={handlePayment}
             disabled={loading}
-            className="w-full rounded-xl py-4 text-base font-bold text-white transition-colors disabled:opacity-60" style={{ background: '#1C1C1C' }}
+            className="w-full rounded-xl py-4 text-base font-bold text-[#171719] transition-colors disabled:opacity-60" style={{ background: '#EAEBEC' }}
           >
             {loading
               ? '결제창 로딩 중...'

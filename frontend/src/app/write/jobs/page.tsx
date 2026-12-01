@@ -176,8 +176,8 @@ function WriteJobsContent() {
               disabled={saving}
               style={{
                 padding: '8px 18px',
-                background: saving ? '#ccc' : '#1C1C1C',
-                color: 'white', border: 'none',
+                background: saving ? '#F4F4F5' : '#EAEBEC',
+                color: '#171719', border: 'none',
                 borderRadius: 99, fontSize: 14,
                 fontWeight: 700, cursor: saving ? 'not-allowed' : 'pointer',
               }}>
@@ -203,7 +203,7 @@ function WriteJobsContent() {
                 setForm(p => ({ ...p, category: defaultCat }));
               }} style={{
                 flex: 1, padding: '12px 8px', borderRadius: 12,
-                border: `2px solid ${topType === t.value ? '#1C1C1C' : '#E8E4DC'}`,
+                border: `2px solid ${topType === t.value ? '#1C1C1C' : '#EAEBEC'}`,
                 background: topType === t.value ? '#1C1C1C' : 'white',
                 color: topType === t.value ? 'white' : '#6B7280',
                 fontSize: 15, fontWeight: 700, cursor: 'pointer',
@@ -220,8 +220,8 @@ function WriteJobsContent() {
               <button key={c.value} onClick={() => setForm(p => ({ ...p, category: c.value }))}
                 style={{
                   padding: '8px 14px', borderRadius: 99,
-                  border: `1.5px solid ${form.category === c.value ? '#1C1C1C' : '#E8E4DC'}`,
-                  background: form.category === c.value ? '#F0EDE6' : 'white',
+                  border: `1.5px solid ${form.category === c.value ? '#1C1C1C' : '#EAEBEC'}`,
+                  background: form.category === c.value ? '#F4F4F5' : 'white',
                   color: form.category === c.value ? '#000000' : '#666',
                   fontSize: 13, fontWeight: form.category === c.value ? 700 : 400,
                   cursor: 'pointer', transition: 'all 0.15s',
@@ -233,7 +233,7 @@ function WriteJobsContent() {
           {guide && (
             <div style={{
               marginTop: 10, padding: '10px 12px',
-              background: '#F7F4ED', borderRadius: 8,
+              background: '#F7F7F8', borderRadius: 8,
               fontSize: 12, color: '#6B7280', lineHeight: 1.5,
               borderLeft: '3px solid #1C1C1C',
               display: 'flex', alignItems: 'flex-start', gap: 6,
@@ -256,7 +256,7 @@ function WriteJobsContent() {
             maxLength={50}
             style={{
               width: '100%', padding: '12px 14px',
-              border: '1.5px solid #E8E4DC', borderRadius: 12,
+              border: '1.5px solid #EAEBEC', borderRadius: 12,
               fontSize: 15, outline: 'none', boxSizing: 'border-box',
             }}
           />
@@ -287,7 +287,7 @@ function WriteJobsContent() {
               onChange={e => setForm(p => ({ ...p, region: e.target.value, regionCity: '' }))}
               style={{
                 flex: 1, padding: '12px 10px',
-                border: '1.5px solid #E8E4DC', borderRadius: 12,
+                border: '1.5px solid #EAEBEC', borderRadius: 12,
                 fontSize: 14, background: 'white',
                 outline: 'none', boxSizing: 'border-box',
               }}>
@@ -300,8 +300,8 @@ function WriteJobsContent() {
               disabled={!form.region}
               style={{
                 flex: 1, padding: '12px 10px',
-                border: '1.5px solid #E8E4DC', borderRadius: 12,
-                fontSize: 14, background: form.region ? 'white' : '#F7F4ED',
+                border: '1.5px solid #EAEBEC', borderRadius: 12,
+                fontSize: 14, background: form.region ? 'white' : '#F7F7F8',
                 outline: 'none', boxSizing: 'border-box',
                 color: form.region ? '#1C1C1C' : '#9CA3AF',
               }}>
@@ -323,7 +323,7 @@ function WriteJobsContent() {
             maxLength={50}
             style={{
               width: '100%', padding: '12px 14px',
-              border: '1.5px solid #E8E4DC', borderRadius: 12,
+              border: '1.5px solid #EAEBEC', borderRadius: 12,
               fontSize: 15, outline: 'none', boxSizing: 'border-box',
             }}
           />
@@ -355,7 +355,7 @@ function WriteJobsContent() {
             rows={8}
             style={{
               width: '100%', padding: '12px 14px',
-              border: '1.5px solid #E8E4DC', borderRadius: 12,
+              border: '1.5px solid #EAEBEC', borderRadius: 12,
               fontSize: 15, outline: 'none',
               resize: 'none', boxSizing: 'border-box',
               lineHeight: 1.6,

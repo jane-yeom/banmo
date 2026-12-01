@@ -11,6 +11,7 @@ import toast from 'react-hot-toast';
 import { usePost } from '@/hooks/usePosts';
 import { useAuthStore } from '@/store/auth.store';
 import apiClient from '@/lib/axios';
+import { CloseIcon } from '@/components/common/Icons';
 
 const MIN_HOURLY = 10030;
 const MAX_IMAGES = 5;
@@ -265,7 +266,7 @@ export default function JobEditPage() {
             {CATEGORIES_BY_TYPE[topType].map((cat) => (
               <label key={cat.value} className="cursor-pointer">
                 <input type="radio" value={cat.value} {...register('category')} className="sr-only peer" />
-                <span className="block rounded-full border px-3 py-1.5 text-xs peer-checked:border-[#1C1C1C] peer-checked:bg-[#F7F4ED] peer-checked:text-[#1C1C1C] peer-checked:font-semibold transition-colors border-gray-200 text-gray-500">
+                <span className="block rounded-full border px-3 py-1.5 text-xs peer-checked:border-[#1C1C1C] peer-checked:bg-[#F7F7F8] peer-checked:text-[#1C1C1C] peer-checked:font-semibold transition-colors border-gray-200 text-gray-500">
                   {cat.label}
                 </span>
               </label>
@@ -330,7 +331,7 @@ export default function JobEditPage() {
             {(['NEGOTIABLE', 'HOURLY', 'PER_SESSION', 'MONTHLY'] as const).map((type) => (
               <label key={type} className="cursor-pointer flex-1">
                 <input type="radio" value={type} {...register('payType')} className="sr-only peer" />
-                <span className="block rounded-lg border border-gray-200 py-2 text-center text-xs peer-checked:border-[#1C1C1C] peer-checked:bg-[#F7F4ED] peer-checked:text-[#1C1C1C] peer-checked:font-semibold transition-colors">
+                <span className="block rounded-lg border border-gray-200 py-2 text-center text-xs peer-checked:border-[#1C1C1C] peer-checked:bg-[#F7F7F8] peer-checked:text-[#1C1C1C] peer-checked:font-semibold transition-colors">
                   {type === 'NEGOTIABLE' ? '협의' : type === 'HOURLY' ? '시급' : type === 'PER_SESSION' ? '회당' : '월급'}
                 </span>
               </label>
@@ -346,7 +347,7 @@ export default function JobEditPage() {
               />
               {isLowPay && (
                 <p className="text-xs text-red-500">
-                  ⚠️ 2024년 최저시급({MIN_HOURLY.toLocaleString()}원) 미만입니다.
+                  2024년 최저시급({MIN_HOURLY.toLocaleString()}원) 미만입니다.
                 </p>
               )}
               <input
@@ -384,7 +385,7 @@ export default function JobEditPage() {
                       onClick={() => setImageUrls((prev) => prev.filter((_, j) => j !== i))}
                       className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-red-500 text-white text-xs flex items-center justify-center hover:bg-red-600"
                     >
-                      ✕
+                      <CloseIcon size={11} />
                     </button>
                   </div>
                 ))}
@@ -426,7 +427,7 @@ export default function JobEditPage() {
           <button
             type="submit"
             disabled={submitting || imageUploading}
-            className="flex-1 rounded-xl bg-[#1C1C1C] py-4 text-base font-semibold text-white hover:bg-black transition-colors disabled:opacity-60"
+            className="flex-1 rounded-xl bg-[#EAEBEC] py-4 text-base font-semibold text-[#171719] hover:bg-[#E1E2E4] transition-colors disabled:opacity-60"
           >
             {submitting ? '저장 중...' : '수정 완료'}
           </button>

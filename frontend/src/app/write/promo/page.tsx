@@ -110,8 +110,8 @@ function WritePromoContent() {
             disabled={saving}
             style={{
               padding: '8px 18px',
-              background: saving ? '#ccc' : '#1C1C1C',
-              color: 'white', border: 'none',
+              background: saving ? '#F4F4F5' : '#EAEBEC',
+              color: '#171719', border: 'none',
               borderRadius: 99, fontSize: 14,
               fontWeight: 700, cursor: saving ? 'not-allowed' : 'pointer',
             }}
@@ -136,8 +136,8 @@ function WritePromoContent() {
                 style={{
                   flex: 1, padding: '10px',
                   borderRadius: 12,
-                  border: `1.5px solid ${form.category === c.value ? '#1C1C1C' : '#E8E4DC'}`,
-                  background: form.category === c.value ? '#F0EDE6' : 'white',
+                  border: `1.5px solid ${form.category === c.value ? '#1C1C1C' : '#EAEBEC'}`,
+                  background: form.category === c.value ? '#F4F4F5' : 'white',
                   color: form.category === c.value ? '#000000' : '#666',
                   fontSize: 13,
                   fontWeight: form.category === c.value ? 700 : 400,
@@ -169,7 +169,7 @@ function WritePromoContent() {
                   style={{
                     width: 90, height: 90,
                     borderRadius: 10, objectFit: 'cover',
-                    border: '1px solid #E8E4DC',
+                    border: '1px solid #EAEBEC',
                   }}
                 />
                 {i === 0 && (
@@ -201,7 +201,7 @@ function WritePromoContent() {
             {images.length < 5 && (
               <label style={{
                 width: 90, height: 90,
-                border: '1.5px dashed #E8E4DC',
+                border: '1.5px dashed #EAEBEC',
                 borderRadius: 10, cursor: 'pointer',
                 display: 'flex', flexDirection: 'column',
                 alignItems: 'center', justifyContent: 'center',
@@ -254,7 +254,7 @@ function WritePromoContent() {
             maxLength={50}
             style={{
               width: '100%', padding: '12px 14px',
-              border: '1.5px solid #E8E4DC', borderRadius: 12,
+              border: '1.5px solid #EAEBEC', borderRadius: 12,
               fontSize: 15, outline: 'none', boxSizing: 'border-box',
             }}
           />
@@ -280,7 +280,7 @@ function WritePromoContent() {
               : '예) 2026년 6월 1일 (일) 오후 7시 30분'}
             style={{
               width: '100%', padding: '12px 14px',
-              border: '1.5px solid #E8E4DC', borderRadius: 12,
+              border: '1.5px solid #EAEBEC', borderRadius: 12,
               fontSize: 15, outline: 'none', boxSizing: 'border-box',
             }}
           />
@@ -303,7 +303,7 @@ function WritePromoContent() {
               : '예) 예술의전당 리사이틀홀'}
             style={{
               width: '100%', padding: '12px 14px',
-              border: '1.5px solid #E8E4DC', borderRadius: 12,
+              border: '1.5px solid #EAEBEC', borderRadius: 12,
               fontSize: 15, outline: 'none', boxSizing: 'border-box',
             }}
           />
@@ -323,7 +323,7 @@ function WritePromoContent() {
             onChange={e => setForm(p => ({ ...p, region: e.target.value }))}
             style={{
               width: '100%', padding: '12px 14px',
-              border: '1.5px solid #E8E4DC', borderRadius: 12,
+              border: '1.5px solid #EAEBEC', borderRadius: 12,
               fontSize: 15, background: 'white',
               outline: 'none', boxSizing: 'border-box',
             }}
@@ -351,7 +351,7 @@ function WritePromoContent() {
             maxLength={50}
             style={{
               width: '100%', padding: '12px 14px',
-              border: '1.5px solid #E8E4DC', borderRadius: 12,
+              border: '1.5px solid #EAEBEC', borderRadius: 12,
               fontSize: 15, outline: 'none', boxSizing: 'border-box',
             }}
           />
@@ -371,7 +371,7 @@ function WritePromoContent() {
             rows={8}
             style={{
               width: '100%', padding: '14px',
-              border: '1.5px solid #E8E4DC', borderRadius: 12,
+              border: '1.5px solid #EAEBEC', borderRadius: 12,
               fontSize: 14, outline: 'none',
               resize: 'none', boxSizing: 'border-box',
               lineHeight: 1.8, minHeight: 180,

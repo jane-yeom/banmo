@@ -55,7 +55,6 @@ export default function AdminLoginPage() {
       }}>
         {/* 로고 */}
         <div style={{ textAlign: 'center', marginBottom: 36 }}>
-          <div style={{ fontSize: 40, marginBottom: 8 }}>🎵</div>
           <h1 style={{ color: 'white', fontSize: 22, fontWeight: 700, margin: 0 }}>
             반모 관리자
           </h1>
@@ -71,7 +70,7 @@ export default function AdminLoginPage() {
             borderRadius: 8, padding: '10px 14px',
             color: '#FCA5A5', fontSize: 13, marginBottom: 16,
           }}>
-            ⚠️ {error}
+            {error}
           </div>
         )}
 
@@ -142,7 +141,7 @@ export default function AdminLoginPage() {
           fontSize: 12, color: '#4B5563',
           lineHeight: 1.5,
         }}>
-          🔒 관리자 전용 페이지입니다.<br />
+          관리자 전용 페이지입니다.<br />
           승인된 계정만 접근할 수 있습니다.
         </p>
       </div>

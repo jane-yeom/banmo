@@ -113,7 +113,7 @@ export default function AdminPostsPage() {
     {
       key: 'isPremium', label: '프리미엄',
       render: (p: AdminPost) => (
-        p.isPremium ? <span className="text-yellow-500">👑</span> : <span className="text-gray-300">-</span>
+        p.isPremium ? <span className="text-yellow-600 font-medium">프리미엄</span> : <span className="text-gray-300">-</span>
       ),
     },
     {

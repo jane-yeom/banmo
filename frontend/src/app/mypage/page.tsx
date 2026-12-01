@@ -12,6 +12,7 @@ import { useAuthStore } from '@/store/auth.store';
 import { Post } from '@/types';
 import NoteGradeBadge from '@/components/common/NoteGradeBadge';
 import InstallGuideModal from '@/components/common/InstallGuideModal';
+import { CheckIcon } from '@/components/common/Icons';
 
 type AppStatus = 'PENDING' | 'ACCEPTED' | 'REJECTED';
 
@@ -84,14 +85,14 @@ function ApplicantProfileModal({
         </div>
         {isLoading ? (
           <div className="flex justify-center py-8">
-            <div className="h-8 w-8 animate-spin rounded-full border-4 border-[#ECEAE4] border-t-[#1C1C1C]" />
+            <div className="h-8 w-8 animate-spin rounded-full border-4 border-[#EAEBEC] border-t-[#1C1C1C]" />
           </div>
         ) : profile ? (
           <>
             <div className="mb-4 flex items-center gap-4">
               <div
                 className="flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-full text-2xl font-bold overflow-hidden"
-                style={{ background: '#F0EDE6', color: '#1C1C1C' }}
+                style={{ background: '#F4F4F5', color: '#1C1C1C' }}
               >
                 {profile.profileImage ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -104,14 +105,13 @@ function ApplicantProfileModal({
                 <div className="flex items-center gap-2">
                   <p className="text-lg font-bold text-gray-900">{profile.nickname ?? '익명'}</p>
                   {profile.isVerified && (
-                    <span style={{ fontSize: 11, background: '#EAF6EF', color: '#5AAB7A', border: '1px solid #5AAB7A', borderRadius: 99, padding: '2px 8px', fontWeight: 700 }}>
-                      ✓ 인증
+                    <span style={{ fontSize: 11, background: '#EAF6EF', color: '#5AAB7A', border: '1px solid #5AAB7A', borderRadius: 99, padding: '2px 8px', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 2 }}>
+                      <CheckIcon size={11} />인증
                     </span>
                   )}
                 </div>
                 <div className="mt-1 flex items-center gap-2">
-                  <NoteGradeBadge grade={profile.noteGrade as any} />
-                  <span className="text-xs text-gray-400">신뢰점수 {profile.trustScore?.toFixed(1)}</span>
+                  <NoteGradeBadge grade={profile.noteGrade as any} score={profile.trustScore} />
                 </div>
               </div>
             </div>
@@ -120,7 +120,7 @@ function ApplicantProfileModal({
                 <p className="mb-1 text-xs font-semibold text-gray-500">담당 악기</p>
                 <div className="flex flex-wrap gap-1">
                   {profile.instruments.map((inst) => (
-                    <span key={inst} className="rounded-full px-3 py-1 text-xs font-medium" style={{ background: '#F0EDE6', color: '#1C1C1C' }}>
+                    <span key={inst} className="rounded-full px-3 py-1 text-xs font-medium" style={{ background: '#F4F4F5', color: '#1C1C1C' }}>
                       {inst}
                     </span>
                   ))}
@@ -253,7 +253,7 @@ export default function MyPage() {
 
       {/* 프로필 헤더 */}
       <div className="mb-6 flex items-center gap-4">
-        <div className="h-14 w-14 rounded-full bg-[#ECEAE4] flex items-center justify-center text-[#1C1C1C] text-2xl font-bold flex-shrink-0 overflow-hidden">
+        <div className="h-14 w-14 rounded-full bg-[#EAEBEC] flex items-center justify-center text-[#1C1C1C] text-2xl font-bold flex-shrink-0 overflow-hidden">
           {user.profileImage ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={user.profileImage} alt="프로필" className="h-14 w-14 rounded-full object-cover" />
@@ -366,7 +366,7 @@ export default function MyPage() {
           <div className="flex justify-end">
             <Link
               href="/jobs/write"
-              className="rounded-lg bg-[#1C1C1C] px-4 py-2 text-sm font-medium text-white hover:bg-black"
+              className="rounded-lg bg-[#EAEBEC] px-4 py-2 text-sm font-medium text-[#171719] hover:bg-[#E1E2E4]"
             >
               + 공고 작성
             </Link>
@@ -479,7 +479,7 @@ export default function MyPage() {
           cursor: 'pointer', marginTop: 8,
         }}>
         <div style={{
-          width: 38, height: 38, background: '#F0EDE6',
+          width: 38, height: 38, background: '#F4F4F5',
           borderRadius: 11, display: 'flex',
           alignItems: 'center', justifyContent: 'center', flexShrink: 0,
         }}>
@@ -564,7 +564,7 @@ function PostRow({ post }: { post: Post }) {
 
   return (
     <Link href={`/jobs/${post.id}`}>
-      <div className={`rounded-2xl border border-gray-100 bg-white p-4 shadow-sm hover:border-[#ECEAE4] transition-colors ${post.status === 'CLOSED' ? 'opacity-70' : ''}`}>
+      <div className={`rounded-2xl border border-gray-100 bg-white p-4 shadow-sm hover:border-[#EAEBEC] transition-colors ${post.status === 'CLOSED' ? 'opacity-70' : ''}`}>
         <div className="flex items-start justify-between gap-2">
           <div className="flex-1 min-w-0">
             <p className={`font-semibold truncate ${post.status === 'CLOSED' ? 'text-gray-400 line-through' : 'text-gray-900'}`}>

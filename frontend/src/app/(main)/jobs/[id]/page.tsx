@@ -57,7 +57,6 @@ function ApplyModal({
     return (
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
         <div className="w-full max-w-sm rounded-2xl bg-white p-8 text-center shadow-xl">
-          <div className="mb-3 text-5xl">🎉</div>
           <h3 className="mb-2 text-lg font-bold text-gray-900">지원 완료!</h3>
           <p className="mb-6 text-sm text-gray-500">공고 작성자와 채팅방이 생성되었습니다.</p>
           <button
@@ -114,7 +113,7 @@ function ApplyModal({
           <button
             onClick={() => applyMutation.mutate()}
             disabled={applyMutation.isPending}
-            className="flex-1 rounded-xl bg-[#1C1C1C] py-2.5 text-sm font-semibold text-white hover:bg-black disabled:opacity-60"
+            className="flex-1 rounded-xl bg-[#EAEBEC] py-2.5 text-sm font-semibold text-[#171719] hover:bg-[#E1E2E4] disabled:opacity-60"
           >
             {applyMutation.isPending ? '지원 중...' : '지원 완료'}
           </button>
@@ -279,7 +278,6 @@ export default function JobDetailPage() {
   if (!post)
     return (
       <div className="flex flex-col items-center justify-center py-32 text-gray-400">
-        <span className="text-5xl mb-3">😢</span>
         <p>공고를 찾을 수 없습니다.</p>
         <Link href="/jobs" className="mt-4 text-[#1C1C1C] hover:underline">목록으로</Link>
       </div>
@@ -289,13 +287,12 @@ export default function JobDetailPage() {
   if (mounted && !user)
     return (
       <div className="flex flex-col items-center justify-center py-32 px-8 text-center">
-        <span className="text-5xl mb-4">🔒</span>
         <p className="text-lg font-bold text-gray-800 mb-2">로그인이 필요해요</p>
         <p className="text-sm text-gray-500 mb-6">공고 상세 내용은 회원만 볼 수 있습니다.</p>
         <Link
           href={`/login?redirect=/jobs/${id}`}
           style={{
-            background: '#1C1C1C', color: 'white',
+            background: '#EAEBEC', color: '#171719',
             padding: '12px 32px', borderRadius: 12,
             fontSize: 14, fontWeight: 700, textDecoration: 'none',
           }}
@@ -368,13 +365,13 @@ export default function JobDetailPage() {
 
         {/* 카테고리 + 상태 */}
         <div className="flex items-center gap-2 mb-3">
-          <span className="rounded-full px-3 py-1 text-sm font-medium" style={{ background: '#F0EDE6', color: '#1C1C1C' }}>
+          <span className="rounded-full px-3 py-1 text-sm font-medium" style={{ background: '#F4F4F5', color: '#1C1C1C' }}>
             {CATEGORY_LABEL[post.category] ?? post.category}
           </span>
           {/* TODO: 유료 기능 활성화시 주석 해제 (프리미엄 배지)
           {post.isPremium && (
             <span className="rounded-full bg-amber-400 px-3 py-1 text-sm font-bold text-white">
-              👑 프리미엄
+              프리미엄
             </span>
           )}
           */}
@@ -429,8 +426,8 @@ export default function JobDetailPage() {
 
         {/* 페이 */}
         <div className="mb-6 rounded-2xl p-5" style={{
-          background: post.status === 'CLOSED' ? '#F9FAFB' : '#F0EDE6',
-          border: `1px solid ${post.status === 'CLOSED' ? '#E5E7EB' : '#E8E4DC'}`,
+          background: post.status === 'CLOSED' ? '#F9FAFB' : '#F4F4F5',
+          border: `1px solid ${post.status === 'CLOSED' ? '#E5E7EB' : '#EAEBEC'}`,
           opacity: post.status === 'CLOSED' ? 0.6 : 1,
         }}>
           <p className="mb-2 text-xs font-semibold uppercase tracking-wide" style={{ color: post.status === 'CLOSED' ? '#9CA3AF' : '#1C1C1C' }}>급여 조건</p>
@@ -471,8 +468,7 @@ export default function JobDetailPage() {
           <div className="flex-1 min-w-0">
             <p className="font-semibold text-gray-900">{post.author.nickname ?? '익명'}</p>
             <div className="mt-1 flex items-center gap-2">
-              <NoteGradeBadge grade={post.author.noteGrade} />
-              <span className="text-xs text-gray-400">신뢰점수 {post.author.trustScore.toFixed(1)}</span>
+              <NoteGradeBadge grade={post.author.noteGrade} score={post.author.trustScore} />
             </div>
           </div>
           <Link
@@ -524,7 +520,7 @@ export default function JobDetailPage() {
                       const isAccepted = app.status === 'ACCEPTED';
                       return (
                         <div key={app.id} style={{
-                          background: isAccepted ? '#F7F4ED' : 'white',
+                          background: isAccepted ? '#F7F7F8' : 'white',
                           borderRadius: 12,
                           border: isAccepted ? '1.5px solid #1C1C1C' : '1px solid #E5E7EB',
                           padding: '14px 16px',
@@ -553,7 +549,7 @@ export default function JobDetailPage() {
                                       .then(() => { toast.success('채택되었습니다'); qc.invalidateQueries({ queryKey: ['postApplicants', id] }); })
                                       .catch(() => toast.error('채택에 실패했습니다'));
                                   }}
-                                  style={{ padding: '6px 12px', background: '#1C1C1C', color: 'white', border: 'none', borderRadius: 8, fontSize: 12, fontWeight: 600, cursor: 'pointer' }}
+                                  style={{ padding: '6px 12px', background: '#EAEBEC', color: '#171719', border: 'none', borderRadius: 8, fontSize: 12, fontWeight: 600, cursor: 'pointer' }}
                                 >
                                   채택
                                 </button>
@@ -594,12 +590,11 @@ export default function JobDetailPage() {
                 onClick={() => setShowPremium(true)}
                 className="w-full rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 py-3.5 text-base font-bold text-white hover:from-amber-500 hover:to-amber-600 transition-colors shadow-sm"
               >
-                👑 상위노출 하기
+                상위노출 하기
               </button>
             )}
             {post.isPremium && (
               <div className="flex items-center justify-center gap-2 rounded-xl bg-amber-50 border border-amber-200 py-3 text-sm font-medium text-amber-700">
-                <span>👑</span>
                 <span>
                   프리미엄 노출 중
                   {post.premiumExpiresAt &&
@@ -642,8 +637,8 @@ export default function JobDetailPage() {
             <div className="flex gap-3">
               <Link
                 href={`/jobs/${id}/edit`}
-                className="flex-1 rounded-xl border-2 py-3.5 text-center text-base font-semibold transition-colors"
-                style={{ borderColor: '#1C1C1C', color: '#1C1C1C', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}
+                className="flex-1 rounded-xl py-3.5 text-center text-base font-semibold transition-colors"
+                style={{ background: '#F7F7F8', color: '#70737C', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}
               >
                 <Pencil size={15} strokeWidth={2} /> 수정하기
               </Link>
@@ -663,8 +658,8 @@ export default function JobDetailPage() {
               <button
                 onClick={handleChat}
                 disabled={createRoom.isPending || post.status === 'CLOSED'}
-                className="flex-1 rounded-xl py-3.5 text-base font-semibold text-white transition-colors disabled:opacity-60"
-                style={{ background: post.status === 'CLOSED' ? '#9CA3AF' : 'linear-gradient(135deg, #1C1C1C, #000000)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}
+                className="flex-1 rounded-xl py-3.5 text-base font-semibold transition-colors disabled:opacity-60"
+                style={{ background: post.status === 'CLOSED' ? '#F4F4F5' : '#EAEBEC', color: post.status === 'CLOSED' ? '#C2C4C8' : '#171719', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}
               >
                 {post.status === 'CLOSED' ? '마감된 공고' : <><MessageCircle size={18} strokeWidth={2} /> 채팅하기</>}
               </button>
@@ -674,8 +669,8 @@ export default function JobDetailPage() {
                     if (!user) { router.push(`/login?redirect=${encodeURIComponent(window.location.pathname)}`); return; }
                     setShowApply(true);
                   }}
-                  className="flex-1 rounded-xl border-2 py-3.5 text-base font-semibold transition-colors"
-                  style={{ borderColor: '#1C1C1C', color: '#1C1C1C', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}
+                  className="flex-1 rounded-xl py-3.5 text-base font-semibold transition-colors"
+                  style={{ background: '#F7F7F8', color: '#70737C', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}
                 >
                   <Send size={16} strokeWidth={2} /> 지원하기
                 </button>
@@ -707,7 +702,7 @@ function InfoItem({ icon: Icon, label, value, color = '#1C1C1C' }: { icon: React
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 12 }} className="rounded-xl border border-gray-100 bg-white p-3">
       <div style={{
-        width: 34, height: 34, background: '#F0EDE6',
+        width: 34, height: 34, background: '#F4F4F5',
         borderRadius: 10, display: 'flex',
         alignItems: 'center', justifyContent: 'center',
         flexShrink: 0,

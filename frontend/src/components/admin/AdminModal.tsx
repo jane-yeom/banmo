@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { CloseIcon } from '@/components/common/Icons';
 
 interface AdminModalProps {
   isOpen: boolean;
@@ -49,7 +50,7 @@ export default function AdminModal({
             onClick={onClose}
             className="text-gray-400 hover:text-gray-600 transition-colors text-xl leading-none"
           >
-            ✕
+            <CloseIcon size={20} />
           </button>
         </div>
         <div className="px-6 py-4">{children}</div>

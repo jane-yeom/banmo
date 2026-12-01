@@ -12,7 +12,8 @@ import { Report, ReportTargetType, ReportReason, ReportStatus } from '../reports
 
 // .env 수동 로드
 function loadEnv() {
-  const envPath = path.resolve(__dirname, '../../.env');
+  const envFile = process.env.NODE_ENV === 'development' ? '.env.development' : '.env';
+  const envPath = path.resolve(__dirname, '../..', envFile);
   if (!fs.existsSync(envPath)) return;
   const lines = fs.readFileSync(envPath, 'utf-8').split('\n');
   for (const line of lines) {
@@ -29,6 +30,8 @@ loadEnv();
 
 const AppDataSource = new DataSource({
   type: 'postgres',
+  // DATABASE_URL 이 있으면 우선 사용 (앱과 같은 DB를 보도록)
+  url: process.env.DATABASE_URL,
   host: process.env.DATABASE_HOST || 'localhost',
   port: parseInt(process.env.DATABASE_PORT || '5432', 10),
   username: process.env.DATABASE_USER || 'banmo_user',

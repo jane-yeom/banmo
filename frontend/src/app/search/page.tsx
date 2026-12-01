@@ -79,7 +79,7 @@ function SearchContent() {
       {/* 검색 헤더 */}
       <div style={{
         position: 'sticky', top: 0, background: 'white',
-        borderBottom: '0.5px solid #E8E4DC',
+        borderBottom: '0.5px solid #EAEBEC',
         padding: '10px 16px', zIndex: 10,
         display: 'flex', alignItems: 'center', gap: 10,
       }}>
@@ -91,7 +91,7 @@ function SearchContent() {
         </button>
         <div style={{
           flex: 1, display: 'flex', alignItems: 'center',
-          background: '#F7F4ED', borderRadius: 12,
+          background: '#F7F7F8', borderRadius: 12,
           padding: '0 12px', gap: 8,
         }}>
           <Search size={18} color="#9CA3AF" strokeWidth={1.8} />
@@ -119,7 +119,7 @@ function SearchContent() {
         <button
           onClick={() => handleSearch(query)}
           style={{
-            background: '#1C1C1C', color: 'white',
+            background: '#EAEBEC', color: '#171719',
             border: 'none', borderRadius: 10,
             padding: '10px 14px', fontSize: 14,
             fontWeight: 700, cursor: 'pointer', flexShrink: 0,
@@ -147,7 +147,7 @@ function SearchContent() {
               {recentSearches.map(q => (
                 <div key={q} style={{
                   display: 'flex', alignItems: 'center', gap: 6,
-                  background: '#F7F4ED', borderRadius: 99,
+                  background: '#F7F7F8', borderRadius: 99,
                   padding: '7px 12px',
                 }}>
                   <span
@@ -183,7 +183,7 @@ function SearchContent() {
                   onClick={() => handleSearch(tag)}
                   style={{
                     padding: '7px 14px',
-                    background: '#F0EDE6', color: '#000000',
+                    background: '#F4F4F5', color: '#000000',
                     border: 'none', borderRadius: 99,
                     fontSize: 13, fontWeight: 500,
                     cursor: 'pointer',
@@ -232,11 +232,11 @@ function SearchContent() {
                   <div style={{
                     background: 'white', borderRadius: 12,
                     padding: '14px', marginBottom: 10,
-                    border: '0.5px solid #E8E4DC',
+                    border: '0.5px solid #EAEBEC',
                   }}>
                     <div style={{ marginBottom: 6 }}>
                       <span style={{
-                        background: '#F0EDE6', color: '#000000',
+                        background: '#F4F4F5', color: '#000000',
                         fontSize: 10, fontWeight: 700,
                         padding: '3px 8px', borderRadius: 6,
                       }}>

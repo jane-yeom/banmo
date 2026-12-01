@@ -6,7 +6,6 @@ import Link from 'next/link';
 const banners = [
   {
     bg: 'linear-gradient(135deg, #7C3AED, #5B21B6)',
-    icon: '🎹',
     title: '반주자를 찾고 계신가요?',
     subtitle: '피아노, 바이올린, 첼로 등 다양한 반주자를 만나보세요',
     btnText: '구인 공고 보기',
@@ -14,7 +13,6 @@ const banners = [
   },
   {
     bg: 'linear-gradient(135deg, #1D4ED8, #1E40AF)',
-    icon: '🎵',
     title: '반주 활동을 원하시나요?',
     subtitle: '나에게 맞는 연주 기회를 찾아보세요',
     btnText: '구직 공고 보기',
@@ -22,7 +20,6 @@ const banners = [
   },
   {
     bg: 'linear-gradient(135deg, #DB2777, #9D174D)',
-    icon: '🎭',
     title: '공연을 홍보해보세요',
     subtitle: '연주회, 공연 소식을 많은 분들께 알려보세요',
     btnText: '공연/연주회 보기',
@@ -93,7 +90,6 @@ export function HeroBanner() {
         overflow: 'hidden',
         userSelect: 'none',
       }}>
-      <div style={{ fontSize: 48, marginBottom: 12 }}>{banner.icon}</div>
       <h2 style={{
         color: 'white', fontSize: 22, fontWeight: 700,
         marginBottom: 8, lineHeight: 1.3,

@@ -129,8 +129,8 @@ function WriteBoardContent() {
               disabled={createPost.isPending}
               style={{
                 padding: '8px 18px',
-                background: createPost.isPending ? '#ccc' : '#1C1C1C',
-                color: 'white', border: 'none',
+                background: createPost.isPending ? '#F4F4F5' : '#EAEBEC',
+                color: '#171719', border: 'none',
                 borderRadius: 99, fontSize: 14,
                 fontWeight: 700, cursor: createPost.isPending ? 'not-allowed' : 'pointer',
               }}>
@@ -148,7 +148,7 @@ function WriteBoardContent() {
             borderRadius: 10, padding: '10px 14px',
           }}>
             <p style={{ fontSize: 13, color: '#6B7280', margin: 0 }}>
-              🔒 익명으로 게시됩니다. 닉네임이 표시되지 않아요.
+              익명으로 게시됩니다. 닉네임이 표시되지 않아요.
             </p>
           </div>
         )}
@@ -165,7 +165,7 @@ function WriteBoardContent() {
             maxLength={100}
             style={{
               width: '100%', padding: '12px 14px',
-              border: '1.5px solid #E8E4DC', borderRadius: 12,
+              border: '1.5px solid #EAEBEC', borderRadius: 12,
               fontSize: 15, outline: 'none', boxSizing: 'border-box',
             }}
           />
@@ -183,7 +183,7 @@ function WriteBoardContent() {
             rows={12}
             style={{
               width: '100%', padding: '12px 14px',
-              border: '1.5px solid #E8E4DC', borderRadius: 12,
+              border: '1.5px solid #EAEBEC', borderRadius: 12,
               fontSize: 15, outline: 'none',
               resize: 'none', boxSizing: 'border-box',
               lineHeight: 1.6,
@@ -205,7 +205,7 @@ function WriteBoardContent() {
               {tags.map(tag => (
                 <div key={tag} style={{
                   display: 'flex', alignItems: 'center', gap: 4,
-                  background: '#1C1C1C', color: 'white',
+                  background: '#EAEBEC', color: '#171719',
                   borderRadius: 99, padding: '5px 12px',
                   fontSize: 13, fontWeight: 500,
                 }}>
@@ -225,7 +225,7 @@ function WriteBoardContent() {
           <div style={{ position: 'relative' }}>
             <div style={{
               display: 'flex', alignItems: 'center', gap: 8,
-              border: '1.5px solid #E8E4DC', borderRadius: 12,
+              border: '1.5px solid #EAEBEC', borderRadius: 12,
               padding: '0 14px', background: 'white',
             }}>
               <span style={{ color: '#9CA3AF', fontSize: 16, fontWeight: 600 }}>#</span>
@@ -248,7 +248,7 @@ function WriteBoardContent() {
               />
               {tagInput && (
                 <button onClick={() => addTag(tagInput)} style={{
-                  background: '#1C1C1C', color: 'white',
+                  background: '#EAEBEC', color: '#171719',
                   border: 'none', borderRadius: 6,
                   padding: '4px 10px', fontSize: 12,
                   fontWeight: 600, cursor: 'pointer',
@@ -261,7 +261,7 @@ function WriteBoardContent() {
             {tagSuggestions.length > 0 && (
               <div style={{
                 position: 'absolute', top: '100%', left: 0, right: 0,
-                background: 'white', border: '1px solid #E8E4DC',
+                background: 'white', border: '1px solid #EAEBEC',
                 borderRadius: 10, zIndex: 50, marginTop: 4,
                 boxShadow: '0 4px 16px rgba(0,0,0,0.08)',
                 overflow: 'hidden',
@@ -284,7 +284,7 @@ function WriteBoardContent() {
           </div>
 
           <p style={{ fontSize: 11, color: '#9CA3AF', marginTop: 6 }}>
-            💡 Enter 또는 스페이스바로 태그 추가, 최대 5개
+            Enter 또는 스페이스바로 태그 추가, 최대 5개
           </p>
         </div>
       </div>

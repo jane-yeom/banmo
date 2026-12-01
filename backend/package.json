@@ -15,6 +15,7 @@
     "seed": "cross-env NODE_ENV=development ts-node --project tsconfig.seed.json -r tsconfig-paths/register src/database/seed.ts",
     "seed:clear": "cross-env NODE_ENV=development ts-node --project tsconfig.seed.json -r tsconfig-paths/register src/database/seed.ts --clear",
     "seed:admin": "cross-env NODE_ENV=development ts-node --project tsconfig.seed.json -r tsconfig-paths/register src/database/seed.ts --admin",
+    "seed:showcase": "cross-env NODE_ENV=development ts-node --project tsconfig.seed.json -r tsconfig-paths/register src/database/seed-showcase.ts",
     "seed:dev": "cross-env NODE_ENV=development ts-node -r tsconfig-paths/register src/database/seed.ts",
     "seed:clear:dev": "cross-env NODE_ENV=development ts-node -r tsconfig-paths/register src/database/seed.ts --clear",
     "create-admin": "cross-env NODE_ENV=development ts-node --project tsconfig.seed.json -r tsconfig-paths/register src/database/create-admin.ts",

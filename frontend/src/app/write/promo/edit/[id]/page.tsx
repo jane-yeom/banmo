@@ -118,8 +118,8 @@ function PromoEditContent() {
         rightElement={
           <button onClick={handleSubmit} disabled={saving} style={{
             padding: '8px 18px',
-            background: saving ? '#ccc' : '#1C1C1C',
-            color: 'white', border: 'none',
+            background: saving ? '#F4F4F5' : '#EAEBEC',
+            color: '#171719', border: 'none',
             borderRadius: 8, fontSize: 14,
             fontWeight: 700, cursor: saving ? 'not-allowed' : 'pointer',
           }}>
@@ -142,7 +142,7 @@ function PromoEditContent() {
                 style={{
                   flex: 1, padding: '10px',
                   borderRadius: 10,
-                  border: `1.5px solid ${form.category === c.value ? '#1C1C1C' : '#E8E4DC'}`,
+                  border: `1.5px solid ${form.category === c.value ? '#1C1C1C' : '#EAEBEC'}`,
                   background: form.category === c.value ? '#1C1C1C' : 'white',
                   color: form.category === c.value ? 'white' : '#666',
                   fontSize: 13,
@@ -167,7 +167,7 @@ function PromoEditContent() {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={url} alt={`이미지${i + 1}`} style={{
                   width: 90, height: 90, borderRadius: 10,
-                  objectFit: 'cover', border: '1px solid #E8E4DC',
+                  objectFit: 'cover', border: '1px solid #EAEBEC',
                 }} />
                 {i === 0 && (
                   <div style={{
@@ -192,7 +192,7 @@ function PromoEditContent() {
             {images.length < 5 && (
               <label style={{
                 width: 90, height: 90,
-                border: '1.5px dashed #E8E4DC',
+                border: '1.5px dashed #EAEBEC',
                 borderRadius: 10, cursor: 'pointer',
                 display: 'flex', flexDirection: 'column',
                 alignItems: 'center', justifyContent: 'center',
@@ -214,7 +214,7 @@ function PromoEditContent() {
           <input value={form.title} onChange={e => setForm(p => ({ ...p, title: e.target.value }))}
             placeholder={isSpace ? '예) 강남 그랜드 피아노 연습실 시간당 대여' : '예) 5월 봄 피아노 독주회'}
             maxLength={50}
-            style={{ width: '100%', padding: '12px 14px', border: '1.5px solid #E8E4DC', borderRadius: 10, fontSize: 15, outline: 'none', boxSizing: 'border-box' }}
+            style={{ width: '100%', padding: '12px 14px', border: '1.5px solid #EAEBEC', borderRadius: 10, fontSize: 15, outline: 'none', boxSizing: 'border-box' }}
           />
         </div>
 
@@ -226,7 +226,7 @@ function PromoEditContent() {
           </label>
           <input value={form.date} onChange={e => setForm(p => ({ ...p, date: e.target.value }))}
             placeholder={isSpace ? '예) 평일 오전 9시 ~ 오후 10시' : '예) 2026년 6월 1일 오후 7시 30분'}
-            style={{ width: '100%', padding: '12px 14px', border: '1.5px solid #E8E4DC', borderRadius: 10, fontSize: 15, outline: 'none', boxSizing: 'border-box' }}
+            style={{ width: '100%', padding: '12px 14px', border: '1.5px solid #EAEBEC', borderRadius: 10, fontSize: 15, outline: 'none', boxSizing: 'border-box' }}
           />
         </div>
 
@@ -238,7 +238,7 @@ function PromoEditContent() {
           </label>
           <input value={form.venue} onChange={e => setForm(p => ({ ...p, venue: e.target.value }))}
             placeholder={isSpace ? '예) 서울 강남구 테헤란로 OO빌딩 3층' : '예) 예술의전당 리사이틀홀'}
-            style={{ width: '100%', padding: '12px 14px', border: '1.5px solid #E8E4DC', borderRadius: 10, fontSize: 15, outline: 'none', boxSizing: 'border-box' }}
+            style={{ width: '100%', padding: '12px 14px', border: '1.5px solid #EAEBEC', borderRadius: 10, fontSize: 15, outline: 'none', boxSizing: 'border-box' }}
           />
         </div>
 
@@ -249,7 +249,7 @@ function PromoEditContent() {
             지역
           </label>
           <select value={form.region} onChange={e => setForm(p => ({ ...p, region: e.target.value }))}
-            style={{ width: '100%', padding: '12px 14px', border: '1.5px solid #E8E4DC', borderRadius: 10, fontSize: 15, background: 'white', outline: 'none', boxSizing: 'border-box' }}>
+            style={{ width: '100%', padding: '12px 14px', border: '1.5px solid #EAEBEC', borderRadius: 10, fontSize: 15, background: 'white', outline: 'none', boxSizing: 'border-box' }}>
             <option value="">지역 선택</option>
             {REGIONS.map(r => <option key={r} value={r}>{r}</option>)}
           </select>
@@ -264,7 +264,7 @@ function PromoEditContent() {
           <input value={form.payText} onChange={e => setForm(p => ({ ...p, payText: e.target.value }))}
             placeholder={isSpace ? '예) 시간당 15,000원' : '예) 무료 입장 / 20,000원'}
             maxLength={50}
-            style={{ width: '100%', padding: '12px 14px', border: '1.5px solid #E8E4DC', borderRadius: 10, fontSize: 15, outline: 'none', boxSizing: 'border-box' }}
+            style={{ width: '100%', padding: '12px 14px', border: '1.5px solid #EAEBEC', borderRadius: 10, fontSize: 15, outline: 'none', boxSizing: 'border-box' }}
           />
         </div>
 
@@ -274,7 +274,7 @@ function PromoEditContent() {
           <textarea value={form.content} onChange={e => setForm(p => ({ ...p, content: e.target.value }))}
             placeholder={isSpace ? '시설 안내, 예약 방법 등을 입력해주세요' : '프로그램, 예매 방법 등을 입력해주세요'}
             rows={8}
-            style={{ width: '100%', padding: '14px', border: '1.5px solid #E8E4DC', borderRadius: 10, fontSize: 14, outline: 'none', resize: 'none', boxSizing: 'border-box', lineHeight: 1.8, minHeight: 180 }}
+            style={{ width: '100%', padding: '14px', border: '1.5px solid #EAEBEC', borderRadius: 10, fontSize: 14, outline: 'none', resize: 'none', boxSizing: 'border-box', lineHeight: 1.8, minHeight: 180 }}
           />
         </div>
       </div>

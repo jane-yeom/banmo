@@ -167,7 +167,7 @@ export default function WelcomePage() {
                 style={{
                   width: 100, height: 100,
                   borderRadius: '50%', margin: '0 auto 12px',
-                  background: profileImage ? 'transparent' : '#F0EDE6',
+                  background: profileImage ? 'transparent' : '#F4F4F5',
                   cursor: 'pointer', overflow: 'hidden',
                   display: 'flex', alignItems: 'center',
                   justifyContent: 'center', position: 'relative',
@@ -177,9 +177,7 @@ export default function WelcomePage() {
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={profileImage} alt="프로필"
                     style={{ width: '100%', height: '100%', objectFit: 'cover' }}/>
-                ) : (
-                  <span style={{ fontSize: 36 }}>👤</span>
-                )}
+                ) : null}
                 {uploading && (
                   <div style={{
                     position: 'absolute', inset: 0,
@@ -268,7 +266,7 @@ export default function WelcomePage() {
                 </label>
               </div>
               <div style={{
-                borderTop: '0.5px solid #E8E4DC',
+                borderTop: '0.5px solid #EAEBEC',
                 paddingTop: 8, display: 'flex',
                 flexDirection: 'column', gap: 8,
               }}>
@@ -321,7 +319,7 @@ export default function WelcomePage() {
               }}
               style={{
                 width: '100%', padding: '14px',
-                background: '#1C1C1C', color: 'white',
+                background: '#EAEBEC', color: '#171719',
                 border: 'none', borderRadius: 12,
                 fontSize: 16, fontWeight: 600,
                 cursor: 'pointer',
@@ -362,7 +360,7 @@ export default function WelcomePage() {
               <div style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
                 <div style={{
                   flex: 1, display: 'flex', alignItems: 'center', gap: 8,
-                  border: '1.5px solid #E8E4DC', borderRadius: 12,
+                  border: '1.5px solid #EAEBEC', borderRadius: 12,
                   padding: '0 12px', background: 'white',
                 }}>
                   <YoutubeIcon size={18} />
@@ -389,7 +387,7 @@ export default function WelcomePage() {
                 </button>
               </div>
               {videoError && (
-                <p style={{ fontSize: 12, color: '#EF4444', marginBottom: 6 }}>⚠️ {videoError}</p>
+                <p style={{ fontSize: 12, color: '#EF4444', marginBottom: 6 }}>{videoError}</p>
               )}
               {videoUrls.length > 0 && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -466,12 +464,12 @@ export default function WelcomePage() {
                 disabled={saving}
                 style={{
                   flex: 2, padding: '14px',
-                  background: saving ? '#9CA3AF' : '#1C1C1C',
-                  color: 'white', border: 'none',
+                  background: saving ? '#F4F4F5' : '#EAEBEC',
+                  color: '#171719', border: 'none',
                   borderRadius: 12, fontSize: 16,
                   fontWeight: 600, cursor: saving ? 'not-allowed' : 'pointer',
                 }}>
-                {saving ? '저장 중...' : '시작하기 🎵'}
+                {saving ? '저장 중...' : '시작하기'}
               </button>
             </div>
 

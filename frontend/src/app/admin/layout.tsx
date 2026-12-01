@@ -13,13 +13,13 @@ interface BadgeCounts {
 }
 
 const NAV = [
-  { href: '/admin',          label: '대시보드',    icon: '📊' },
-  { href: '/admin/users',    label: '회원 관리',   icon: '👥' },
-  { href: '/admin/posts',    label: '공고 관리',   icon: '📋' },
-  { href: '/admin/boards',   label: '게시판 관리', icon: '📝' },
-  { href: '/admin/notices',  label: '공지사항',    icon: '📢' },
-  { href: '/admin/reports',  label: '신고 관리',   icon: '🚨', badge: 'reports' },
-  { href: '/admin/qna',      label: 'QnA 관리',   icon: '💬', badge: 'qna' },
+  { href: '/admin',          label: '대시보드' },
+  { href: '/admin/users',    label: '회원 관리' },
+  { href: '/admin/posts',    label: '공고 관리' },
+  { href: '/admin/boards',   label: '게시판 관리' },
+  { href: '/admin/notices',  label: '공지사항' },
+  { href: '/admin/reports',  label: '신고 관리',  badge: 'reports' },
+  { href: '/admin/qna',      label: 'QnA 관리',  badge: 'qna' },
   // TODO: 유료 기능 활성화시 주석 해제
   // { href: '/admin/payments', label: '결제 관리',   icon: '💳' },
 ];
@@ -108,7 +108,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       >
         {/* 로고 */}
         <div className="flex items-center gap-3 px-5 py-5 border-b border-gray-700">
-          <span className="text-2xl">🎵</span>
           <div>
             <p className="text-white font-bold text-base leading-tight">반모 관리자</p>
             <p className="text-gray-400 text-xs">Admin Panel</p>
@@ -142,7 +141,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                     : { color: '#9CA3AF' }
                 }
               >
-                <span className="text-base">{item.icon}</span>
                 <span className="flex-1">{item.label}</span>
                 {badge > 0 && (
                   <span

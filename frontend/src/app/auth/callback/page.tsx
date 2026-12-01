@@ -83,7 +83,6 @@ function CallbackContent() {
       height: '100vh',
       gap: 16,
     }}>
-      <div style={{ fontSize: 32 }}>🎵</div>
       <div style={{ fontSize: 16, color: '#6B7280' }}>
         카카오 로그인 처리 중...
       </div>

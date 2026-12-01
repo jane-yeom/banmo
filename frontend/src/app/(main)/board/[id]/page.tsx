@@ -139,7 +139,6 @@ export default function BoardDetailPage() {
   if (!data) {
     return (
       <div className="flex flex-col items-center justify-center py-32 text-gray-400">
-        <span className="text-5xl mb-3">😢</span>
         <p>게시글을 찾을 수 없습니다.</p>
         <Link href="/board" className="mt-4 text-teal-600 hover:underline">목록으로</Link>
       </div>
@@ -181,7 +180,7 @@ export default function BoardDetailPage() {
                   onClick={() => router.push(`/board?type=${board.type}&tag=${tag}`)}
                   style={{
                     display: 'flex', alignItems: 'center', gap: 3,
-                    background: '#F0EDE6', color: '#555',
+                    background: '#F4F4F5', color: '#555',
                     border: 'none', borderRadius: 99,
                     padding: '5px 12px', fontSize: 13,
                     fontWeight: 500, cursor: 'pointer',

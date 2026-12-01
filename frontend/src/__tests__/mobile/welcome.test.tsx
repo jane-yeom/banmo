@@ -146,7 +146,7 @@ describe('신규 가입 - 스텝2 (유효한 닉네임)', () => {
     render(<WelcomePage />)
     goToStep2()
     fireEvent.click(screen.getByText('피아노'))
-    expect(screen.getByText('피아노')).toHaveStyle({ background: '#F0EDE6' })
+    expect(screen.getByText('피아노')).toHaveStyle({ background: '#F4F4F5' })
   })
 
   it('스텝2: 악기 선택 토글 (해제)', () => {
@@ -173,7 +173,7 @@ describe('신규 가입 - 스텝2 (유효한 닉네임)', () => {
   it('스텝2: 시작하기 버튼이 있다', () => {
     render(<WelcomePage />)
     goToStep2()
-    expect(screen.getByText(/시작하기 🎵/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '시작하기' })).toBeInTheDocument()
   })
 
   it('저장 버튼 클릭시 /users/me PATCH 호출', async () => {
@@ -194,7 +194,7 @@ describe('신규 가입 - 스텝2 (유효한 닉네임)', () => {
     render(<WelcomePage />)
     goToStep2()  // 이미 '반모테스터' 닉네임으로 초기화됨
 
-    const saveBtn = screen.getByText(/시작하기 🎵/)
+    const saveBtn = screen.getByRole('button', { name: '시작하기' })
 
     await act(async () => {
       fireEvent.click(saveBtn)

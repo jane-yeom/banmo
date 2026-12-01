@@ -55,7 +55,7 @@ export default function InstrumentSelect({
         onClick={() => setOpen(!open)}
         style={{
           width: '100%', minHeight: 48,
-          border: `1.5px solid ${open ? '#1C1C1C' : '#E8E4DC'}`,
+          border: `1.5px solid ${open ? '#1C1C1C' : '#EAEBEC'}`,
           borderRadius: 12, padding: '10px 14px',
           cursor: 'pointer', background: 'white',
           display: 'flex', alignItems: 'center',
@@ -69,7 +69,7 @@ export default function InstrumentSelect({
             value.map(inst => (
               <div key={inst} style={{
                 display: 'flex', alignItems: 'center', gap: 4,
-                background: '#F0EDE6', borderRadius: 99,
+                background: '#F4F4F5', borderRadius: 99,
                 padding: '3px 10px', fontSize: 13, fontWeight: 500,
               }}>
                 {inst}
@@ -91,13 +91,13 @@ export default function InstrumentSelect({
       {open && (
         <div style={{
           position: 'absolute', top: '100%', left: 0, right: 0,
-          background: 'white', border: '1.5px solid #E8E4DC',
+          background: 'white', border: '1.5px solid #EAEBEC',
           borderRadius: 12, zIndex: 100, marginTop: 4,
           boxShadow: '0 8px 24px rgba(0,0,0,0.1)',
           overflow: 'hidden',
         }}>
           {/* 검색 */}
-          <div style={{ padding: '10px 12px', borderBottom: '0.5px solid #F0EDE6', display: 'flex', alignItems: 'center', gap: 8 }}>
+          <div style={{ padding: '10px 12px', borderBottom: '0.5px solid #F4F4F5', display: 'flex', alignItems: 'center', gap: 8 }}>
             <Search size={15} color="#9CA3AF" strokeWidth={1.8} />
             <input
               value={search}
@@ -117,7 +117,7 @@ export default function InstrumentSelect({
           <div style={{
             display: 'flex', overflowX: 'auto',
             padding: '8px 12px', gap: 6,
-            borderBottom: '0.5px solid #F0EDE6',
+            borderBottom: '0.5px solid #F4F4F5',
             scrollbarWidth: 'none',
           }}>
             {categories.map(cat => (
@@ -126,7 +126,7 @@ export default function InstrumentSelect({
                 style={{
                   padding: '4px 10px', borderRadius: 99,
                   border: 'none', cursor: 'pointer',
-                  background: activeCategory === cat ? '#1C1C1C' : '#F0EDE6',
+                  background: activeCategory === cat ? '#1C1C1C' : '#F4F4F5',
                   color: activeCategory === cat ? 'white' : '#555',
                   fontSize: 12, fontWeight: activeCategory === cat ? 600 : 400,
                   whiteSpace: 'nowrap', flexShrink: 0,
@@ -149,7 +149,7 @@ export default function InstrumentSelect({
                     onClick={() => toggle(inst)}
                     style={{
                       padding: '6px 12px', borderRadius: 99,
-                      border: `1.5px solid ${value.includes(inst) ? '#1C1C1C' : '#E8E4DC'}`,
+                      border: `1.5px solid ${value.includes(inst) ? '#1C1C1C' : '#EAEBEC'}`,
                       background: value.includes(inst) ? '#1C1C1C' : 'white',
                       color: value.includes(inst) ? 'white' : '#444',
                       fontSize: 13, cursor: 'pointer',
@@ -164,11 +164,11 @@ export default function InstrumentSelect({
           </div>
 
           {/* 하단 */}
-          <div style={{ padding: '10px 14px', borderTop: '0.5px solid #F0EDE6', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div style={{ padding: '10px 14px', borderTop: '0.5px solid #F4F4F5', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span style={{ fontSize: 12, color: '#9CA3AF' }}>{value.length}/{maxCount}개 선택</span>
             <button onClick={() => setOpen(false)} style={{
-              padding: '6px 16px', background: '#1C1C1C',
-              color: 'white', border: 'none', borderRadius: 8,
+              padding: '6px 16px', background: '#EAEBEC',
+              color: '#171719', border: 'none', borderRadius: 8,
               fontSize: 13, fontWeight: 600, cursor: 'pointer',
             }}>
               완료

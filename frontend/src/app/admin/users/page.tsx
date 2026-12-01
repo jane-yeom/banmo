@@ -7,6 +7,7 @@ import AdminTable from '@/components/admin/AdminTable';
 import AdminModal from '@/components/admin/AdminModal';
 import Pagination from '@/components/admin/Pagination';
 import { useAdminUsers, AdminUser } from '@/hooks/useAdmin';
+import { CheckIcon } from '@/components/common/Icons';
 
 const GRADE_LABEL: Record<string, string> = {
   SIXTEENTH: '16분음표', EIGHTH: '8분음표', QUARTER: '4분음표',
@@ -183,7 +184,7 @@ export default function AdminUsersPage() {
             <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-600">정상</span>
           )}
           {u.isVerified && (
-            <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-700">✓ 인증됨</span>
+            <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-700"><CheckIcon size={11} />인증됨</span>
           )}
         </div>
       ),
@@ -394,7 +395,7 @@ export default function AdminUsersPage() {
         ) : traceData ? (
           <div>
             <div className="mb-4 rounded-lg bg-red-50 border border-red-200 p-3 text-xs text-red-700">
-              ⚠️ 이 정보는 법적 목적의 악플러 추적용으로만 사용하며 외부 유출 금지
+              이 정보는 법적 목적의 악플러 추적용으로만 사용하며 외부 유출 금지
             </div>
             <div className="grid grid-cols-2 gap-3 mb-4">
               {[

@@ -47,7 +47,6 @@ function PaymentSuccessContent() {
 
         {status === 'success' && (
           <>
-            <div className="mb-4 text-6xl">👑</div>
             <h1 className="mb-2 text-xl font-bold text-gray-900">결제 완료!</h1>
             <p className="mb-6 text-sm text-gray-500">
               공고가 상위노출로 등록되었습니다.
@@ -63,7 +62,6 @@ function PaymentSuccessContent() {
 
         {status === 'error' && (
           <>
-            <div className="mb-4 text-6xl">❌</div>
             <h1 className="mb-2 text-xl font-bold text-gray-900">결제 실패</h1>
             <p className="mb-6 text-sm text-red-500">{errorMsg}</p>
             <button

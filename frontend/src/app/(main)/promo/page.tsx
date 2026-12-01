@@ -38,7 +38,7 @@ function PromoCard({ post }: { post: Post }) {
           )}
           {isPremium && (
             <span className="absolute top-2 left-2 rounded-full bg-amber-400 px-2 py-0.5 text-xs font-bold text-white shadow">
-              👑 프리미엄
+              프리미엄
             </span>
           )}
         </div>
@@ -117,7 +117,7 @@ export default function PromoPage() {
             </span>
             <Link
               href={`/write/promo?category=${tab}`}
-              className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 transition-colors"
+              className="rounded-lg bg-[#EAEBEC] px-4 py-2 text-sm font-medium text-[#171719] hover:bg-[#E1E2E4] transition-colors"
             >
               + 공연/연습실 등록
             </Link>

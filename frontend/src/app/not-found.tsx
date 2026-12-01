@@ -9,7 +9,6 @@ export default function NotFound() {
       minHeight: '100vh', background: '#F4F3F9',
       padding: '20px', textAlign: 'center',
     }}>
-      <div style={{ fontSize: 80, marginBottom: 16, lineHeight: 1 }}>🎵</div>
       <h1 style={{
         fontSize: 64, fontWeight: 700,
         color: '#DDD9EF', margin: '0 0 8px',
