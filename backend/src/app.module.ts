@@ -36,7 +36,10 @@ const isProd = process.env.NODE_ENV === 'production';
         entities: [__dirname + '/**/*.entity{.ts,.js}'],
         synchronize: true,
         logging: false,
-        ssl: { rejectUnauthorized: false },
+        // 로컬 Postgres는 SSL 미지원 → localhost일 때만 SSL 끔 (운영은 기존과 동일)
+        ssl: /@(localhost|127\.0\.0\.1)(:|\/)/.test(config.get<string>('DATABASE_URL') ?? '')
+          ? false
+          : { rejectUnauthorized: false },
       }),
     }),
     UsersModule,
