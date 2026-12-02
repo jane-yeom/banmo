@@ -129,8 +129,8 @@ function WriteBoardContent() {
               disabled={createPost.isPending}
               style={{
                 padding: '8px 18px',
-                background: createPost.isPending ? '#F4F4F5' : '#EAEBEC',
-                color: '#171719', border: 'none',
+                background: createPost.isPending ? '#F4F4F5' : '#37383C',
+                color: createPost.isPending ? '#C2C4C8' : '#FFFFFF', border: 'none',
                 borderRadius: 99, fontSize: 14,
                 fontWeight: 700, cursor: createPost.isPending ? 'not-allowed' : 'pointer',
               }}>
@@ -248,7 +248,7 @@ function WriteBoardContent() {
               />
               {tagInput && (
                 <button onClick={() => addTag(tagInput)} style={{
-                  background: '#EAEBEC', color: '#171719',
+                  background: '#37383C', color: '#FFFFFF',
                   border: 'none', borderRadius: 6,
                   padding: '4px 10px', fontSize: 12,
                   fontWeight: 600, cursor: 'pointer',
@@ -273,7 +273,7 @@ function WriteBoardContent() {
                       padding: '10px 14px', cursor: 'pointer',
                       fontSize: 14, display: 'flex',
                       alignItems: 'center', gap: 6,
-                      borderBottom: '0.5px solid #F4F3F9',
+                      borderBottom: '0.5px solid #F7F7F8',
                     }}>
                     <span style={{ color: '#9CA3AF' }}>#</span>
                     {tag}

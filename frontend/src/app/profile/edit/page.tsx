@@ -7,6 +7,8 @@ import SubHeader from '@/components/layout/SubHeader';
 import { Eye, EyeOff, X, FileText, Plus, User, AlertTriangle, Lock, Info, Camera, Music, MapPin, Megaphone, ChevronDown } from 'lucide-react';
 import InstrumentSelect from '@/components/common/InstrumentSelect';
 import { extractYoutubeId, getYoutubeThumbnail, isValidYoutubeUrl } from '@/lib/youtube';
+import { DefaultAvatar } from '@/components/common/Icons';
+import { StaffBadge } from '@/components/common/GradeStaff';
 
 function YoutubeIcon({ size = 20, color = '#FF0000' }: { size?: number; color?: string }) {
   return (
@@ -218,35 +220,7 @@ export default function ProfileEditPage() {
 
         {/* ── 사진 + 닉네임 ── */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 18, marginBottom: 12 }}>
-          <button
-            type="button"
-            onClick={() => fileRef.current?.click()}
-            aria-label="프로필 사진 변경"
-            style={{
-              position: 'relative', width: 76, height: 76, borderRadius: '50%', flexShrink: 0,
-              background: '#F4F4F5', border: '1px solid rgba(112,115,124,0.16)', padding: 0,
-              cursor: 'pointer',
-            }}
-          >
-            <span style={{ position: 'absolute', inset: 0, borderRadius: '50%', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              {form.profileImage
-                // eslint-disable-next-line @next/next/no-img-element
-                ? <img src={form.profileImage} alt="프로필" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                : <User size={32} color="#C2C4C8" />}
-              {uploading && (
-                <span style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.45)', color: 'white', fontSize: 11, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  업로드 중
-                </span>
-              )}
-            </span>
-            <span style={{
-              position: 'absolute', right: -2, bottom: -2, width: 26, height: 26, borderRadius: '50%',
-              background: '#FFFFFF', border: '1px solid rgba(112,115,124,0.22)',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-            }}>
-              <Camera size={14} color="#171719" strokeWidth={1.8} />
-            </span>
-          </button>
+          <StaffBadge grade={(user as any).noteGrade} score={(user as any).trustScore} size={76} />
           <input ref={fileRef} type="file" accept="image/*" onChange={handleImageChange} style={{ display: 'none' }} />
 
           <div style={{ flex: 1, minWidth: 0 }}>
@@ -471,7 +445,7 @@ export default function ProfileEditPage() {
           style={{
             display: 'block', width: '100%', maxWidth: 600, margin: '0 auto', height: 52,
             borderRadius: 12, border: 'none',
-            background: saving ? '#F4F4F5' : '#EAEBEC', color: '#171719',
+            background: saving ? '#F4F4F5' : '#37383C', color: saving ? '#C2C4C8' : '#FFFFFF',
             fontSize: 16, fontWeight: 700, cursor: saving ? 'not-allowed' : 'pointer',
           }}
         >

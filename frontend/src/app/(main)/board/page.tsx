@@ -37,7 +37,7 @@ function BoardRow({ post }: { post: BoardPost }) {
               {post.tags.map(tag => (
                 <span key={tag} style={{
                   fontSize: 11, color: '#9CA3AF',
-                  background: '#F4F3F9', borderRadius: 99,
+                  background: '#F7F7F8', borderRadius: 99,
                   padding: '1px 7px',
                 }}>#{tag}</span>
               ))}
@@ -112,7 +112,7 @@ function BoardContent() {
       </div>
 
       {/* 정렬 + 인기 태그 */}
-      <div style={{ background: 'white', padding: '12px 16px', borderBottom: '0.5px solid #F4F3F9' }}>
+      <div style={{ background: 'white', padding: '12px 16px', borderBottom: '0.5px solid #F7F7F8' }}>
         <div className="mx-auto max-w-3xl">
           {/* 정렬 버튼 */}
           <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>

@@ -36,7 +36,7 @@ function PaymentSuccessContent() {
         {status === 'loading' && (
           <>
             <div className="mb-4 flex justify-center">
-              <svg className="h-10 w-10 animate-spin text-violet-600" viewBox="0 0 24 24" fill="none">
+              <svg className="h-10 w-10 animate-spin text-[#37383C]" viewBox="0 0 24 24" fill="none">
                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z" />
               </svg>
@@ -53,7 +53,7 @@ function PaymentSuccessContent() {
             </p>
             <button
               onClick={() => router.push('/jobs')}
-              className="w-full rounded-xl bg-violet-700 py-3 text-sm font-semibold text-white hover:bg-violet-800"
+              className="w-full rounded-xl bg-[#37383C] py-3 text-sm font-semibold text-white hover:bg-[#2A2B2F]"
             >
               공고 목록 보기
             </button>

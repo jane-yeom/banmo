@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { usePosts } from '@/hooks/usePosts';
 import type { Post } from '@/types';
 import { Music, Building2, MapPin } from 'lucide-react';
+import StatusBadge, { postStatusBadge } from '@/components/common/StatusBadge';
 
 const TABS = [
   { value: 'PROMO_CONCERT', label: '공연/연주회', Icon: Music },
@@ -23,7 +24,7 @@ function PromoCard({ post }: { post: Post }) {
       <div className={`group relative flex flex-col rounded-2xl bg-white shadow-sm border overflow-hidden transition-shadow hover:shadow-md ${isPremium ? 'border-amber-300' : 'border-gray-100'}`}>
         {/* 썸네일 */}
         <div
-          className="relative bg-gradient-to-br from-indigo-50 to-indigo-100 overflow-hidden"
+          className="relative bg-[#F4F4F5] overflow-hidden"
           style={{ aspectRatio: post.category === 'PROMO_CONCERT' ? '3/4' : '16/9' }}
         >
           {firstImage ? (
@@ -31,15 +32,13 @@ function PromoCard({ post }: { post: Post }) {
           ) : (
             <div className="flex h-full items-center justify-center">
               {post.category === 'PROMO_CONCERT'
-                ? <Music size={48} strokeWidth={1.3} color="#818CF8" />
-                : <Building2 size={48} strokeWidth={1.3} color="#818CF8" />
+                ? <Music size={48} strokeWidth={1.3} color="#C2C4C8" />
+                : <Building2 size={48} strokeWidth={1.3} color="#C2C4C8" />
               }
             </div>
           )}
           {isPremium && (
-            <span className="absolute top-2 left-2 rounded-full bg-amber-400 px-2 py-0.5 text-xs font-bold text-white shadow">
-              프리미엄
-            </span>
+            <StatusBadge status="PREMIUM" style={{ position: 'absolute', top: 8, left: 8 }} />
           )}
         </div>
         {/* 본문 */}
@@ -52,7 +51,7 @@ function PromoCard({ post }: { post: Post }) {
               <MapPin size={11} strokeWidth={1.8} />{post.region ?? '지역 미정'}
             </span>
             {post.payMin > 0 && (
-              <span className="font-medium text-indigo-700">
+              <span className="font-medium text-[#37383C]">
                 {post.payType === 'NEGOTIABLE' ? '협의' : `${(post.payMin / 10000).toFixed(0)}만원~`}
               </span>
             )}
@@ -88,8 +87,8 @@ export default function PromoPage() {
                 onClick={() => setTab(t.value)}
                 className={`flex items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
                   tab === t.value
-                    ? 'bg-indigo-600 text-white'
-                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                    ? 'bg-[#37383C] text-white'
+                    : 'bg-[#F1F2F4] text-[#37383C] hover:bg-[#E1E2E4]'
                 }`}
               >
                 <t.Icon size={14} strokeWidth={1.8} />
@@ -106,7 +105,7 @@ export default function PromoPage() {
           <select
             value={region}
             onChange={(e) => setRegion(e.target.value)}
-            className="rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-indigo-400 focus:outline-none"
+            className="rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-[#37383C] focus:outline-none"
           >
             <option value="">전체 지역</option>
             {REGIONS.map((r) => <option key={r} value={r}>{r}</option>)}
@@ -117,7 +116,7 @@ export default function PromoPage() {
             </span>
             <Link
               href={`/write/promo?category=${tab}`}
-              className="rounded-lg bg-[#EAEBEC] px-4 py-2 text-sm font-medium text-[#171719] hover:bg-[#E1E2E4] transition-colors"
+              className="rounded-lg bg-[#37383C] px-4 py-2 text-sm font-medium text-white hover:bg-[#2A2B2F] transition-colors"
             >
               + 공연/연습실 등록
             </Link>

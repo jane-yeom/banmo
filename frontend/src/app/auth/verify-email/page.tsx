@@ -44,25 +44,25 @@ function VerifyEmailContent() {
       background: 'white', borderRadius: 24,
       padding: '48px 32px', width: '100%',
       maxWidth: 380, textAlign: 'center',
-      boxShadow: '0 8px 40px rgba(123,130,190,0.15)',
+      boxShadow: '0 8px 40px rgba(0,0,0,0.06)',
     }}>
       {status === 'loading' && (
         <>
-          <Loader size={56} color="#7B82BE" style={{ margin: '0 auto 16px', animation: 'spin 1s linear infinite' }} />
+          <Loader size={56} color="#37383C" style={{ margin: '0 auto 16px', animation: 'spin 1s linear infinite' }} />
           <h1 style={{ fontSize: 20, fontWeight: 700, color: '#1A1A1A', marginBottom: 8 }}>인증 중...</h1>
           <p style={{ fontSize: 14, color: '#9CA3AF' }}>이메일을 인증하고 있습니다.</p>
         </>
       )}
       {status === 'success' && (
         <>
-          <CheckCircle size={56} color="#7B82BE" style={{ margin: '0 auto 16px' }} />
+          <CheckCircle size={56} color="#37383C" style={{ margin: '0 auto 16px' }} />
           <h1 style={{ fontSize: 20, fontWeight: 700, color: '#1A1A1A', marginBottom: 8 }}>인증 완료</h1>
           <p style={{ fontSize: 14, color: '#9CA3AF', lineHeight: 1.6, marginBottom: 32 }}>{message}</p>
           <button
             onClick={() => router.push('/login')}
             style={{
               width: '100%', padding: '14px',
-              background: '#7B82BE', color: 'white',
+              background: '#37383C', color: 'white',
               border: 'none', borderRadius: 12,
               fontSize: 15, fontWeight: 700, cursor: 'pointer',
             }}
@@ -80,7 +80,7 @@ function VerifyEmailContent() {
             onClick={() => router.push('/login')}
             style={{
               width: '100%', padding: '14px',
-              background: '#7B82BE', color: 'white',
+              background: '#37383C', color: 'white',
               border: 'none', borderRadius: 12,
               fontSize: 15, fontWeight: 700, cursor: 'pointer',
             }}
@@ -100,7 +100,7 @@ export default function VerifyEmailPage() {
       display: 'flex', flexDirection: 'column',
       alignItems: 'center', justifyContent: 'center',
       minHeight: '100vh',
-      background: 'linear-gradient(160deg, #FFFFFF 0%, #ECEAF8 50%, #FFFFFF 100%)',
+      background: 'linear-gradient(160deg, #FFFFFF 0%, #F1F2F4 50%, #FFFFFF 100%)',
       padding: '20px',
     }}>
       <Suspense fallback={
@@ -108,9 +108,9 @@ export default function VerifyEmailPage() {
           background: 'white', borderRadius: 24,
           padding: '48px 32px', width: '100%',
           maxWidth: 380, textAlign: 'center',
-          boxShadow: '0 8px 40px rgba(123,130,190,0.15)',
+          boxShadow: '0 8px 40px rgba(0,0,0,0.06)',
         }}>
-          <Loader size={56} color="#7B82BE" style={{ margin: '0 auto 16px' }} />
+          <Loader size={56} color="#37383C" style={{ margin: '0 auto 16px' }} />
           <p style={{ fontSize: 14, color: '#9CA3AF' }}>로딩 중...</p>
         </div>
       }>

@@ -108,6 +108,20 @@ export function GradeIcon({
   );
 }
 
+/** 프로필 사진이 없을 때 쓰는 기본 프로필 (사람 실루엣). 부모 크기를 꽉 채움 */
+export function DefaultAvatar({ size, style, className }: { size?: number; style?: CSSProperties; className?: string }) {
+  const dim = size ?? '100%';
+  return (
+    <svg width={dim} height={dim} viewBox="0 0 48 48" aria-hidden="true"
+      style={{ display: 'block', flexShrink: 0, borderRadius: '50%', ...style }} className={className}>
+      <rect width="48" height="48" fill="#DCE0E6" />
+      <circle cx="24" cy="19.5" r="8.5" fill="#FFFFFF" />
+      {/* 몸통은 아래 끝까지 이어지게 (원 밖은 잘림) */}
+      <path d="M6 52c0-11.5 8-19.5 18-19.5S42 40.5 42 52z" fill="#FFFFFF" />
+    </svg>
+  );
+}
+
 export function CheckIcon({ size = 14, color = 'currentColor', style, className }: IconProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true"

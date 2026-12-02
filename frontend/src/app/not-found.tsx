@@ -6,12 +6,12 @@ export default function NotFound() {
     <div style={{
       display: 'flex', flexDirection: 'column',
       alignItems: 'center', justifyContent: 'center',
-      minHeight: '100vh', background: '#F4F3F9',
+      minHeight: '100vh', background: '#FFFFFF',
       padding: '20px', textAlign: 'center',
     }}>
       <h1 style={{
         fontSize: 64, fontWeight: 700,
-        color: '#DDD9EF', margin: '0 0 8px',
+        color: '#E1E2E4', margin: '0 0 8px',
       }}>
         404
       </h1>
@@ -32,7 +32,7 @@ export default function NotFound() {
         <Link href="/" style={{
           display: 'flex', alignItems: 'center', gap: 6,
           padding: '12px 24px',
-          background: '#7B82BE', color: 'white',
+          background: '#37383C', color: 'white',
           borderRadius: 12, textDecoration: 'none',
           fontSize: 14, fontWeight: 700,
         }}>
@@ -42,8 +42,7 @@ export default function NotFound() {
         <Link href="/search" style={{
           display: 'flex', alignItems: 'center', gap: 6,
           padding: '12px 24px',
-          background: 'white', color: '#5A63A8',
-          border: '1px solid #DDD9EF',
+          background: '#F1F2F4', color: '#37383C',
           borderRadius: 12, textDecoration: 'none',
           fontSize: 14, fontWeight: 700,
         }}>

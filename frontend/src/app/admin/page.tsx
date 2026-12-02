@@ -80,8 +80,8 @@ export default function AdminDashboard() {
           label: '이번달 결제액',
           value: `${stats.payments.thisMonth.toLocaleString()}원`,
           sub: `전체 ${stats.payments.totalAmount.toLocaleString()}원`,
-          color: '#7C3AED',
-          bg: '#F5F3FF',
+          color: '#37383C',
+          bg: '#F7F7F8',
           href: '/admin/payments',
         },
         {
@@ -127,7 +127,7 @@ export default function AdminDashboard() {
         <div className="bg-white rounded-xl border border-gray-200 p-6">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-base font-semibold text-gray-800">최근 신고</h2>
-            <Link href="/admin/reports" className="text-xs text-violet-600 hover:underline">
+            <Link href="/admin/reports" className="text-xs text-[#37383C] hover:underline">
               전체 보기 →
             </Link>
           </div>
@@ -165,7 +165,7 @@ export default function AdminDashboard() {
           )}
           <Link
             href="/admin/reports"
-            className="mt-4 block w-full text-center py-2 rounded-lg text-sm font-medium text-violet-600 border border-violet-200 hover:bg-violet-50 transition-colors"
+            className="mt-4 block w-full text-center py-2 rounded-lg text-sm font-medium text-[#37383C] border border-[#E1E2E4] hover:bg-[#E1E2E4] transition-colors"
           >
             처리하기
           </Link>
@@ -175,7 +175,7 @@ export default function AdminDashboard() {
         <div className="bg-white rounded-xl border border-gray-200 p-6">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-base font-semibold text-gray-800">미답변 QnA</h2>
-            <Link href="/admin/qna" className="text-xs text-violet-600 hover:underline">
+            <Link href="/admin/qna" className="text-xs text-[#37383C] hover:underline">
               전체 보기 →
             </Link>
           </div>

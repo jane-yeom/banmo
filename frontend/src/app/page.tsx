@@ -10,12 +10,15 @@ import Image from 'next/image';
 import NoteGradeBadge from '@/components/common/NoteGradeBadge';
 import { IconJob, IconPromo, IconBoard } from '@/components/common/SectionIcons';
 import { pretendard } from './fonts/pretendard';
+import { DefaultAvatar } from '@/components/common/Icons';
+import CategoryIcon from '@/components/common/CategoryIcons';
+import { StaffBadge, GradeText } from '@/components/common/GradeStaff';
 
 // 상단 사진 배너 (사진 위에 앱 폰트로 문구 표시)
 const HERO_BANNERS = [
   { image: '/banners/piano.jpg',  position: '70% 50%', title: '반주 활동을 원하시나요?', action: '기회 찾아보기', href: '/jobs?category=JOB_SEEK' },
   { image: '/banners/flute.jpg',  position: '50% 40%', title: '반주자를 찾고 계신가요?', action: '공고 보러가기', href: '/jobs?category=JOB_OFFER' },
-  { image: '/banners/violin.jpg', position: '50% 35%', title: '공연 소식을 많은 분들께 알려보세요', action: '소식 보러가기', href: '/promo' },
+  { image: '/banners/violin.jpg', position: '50% 35%', title: '공연 소식을 많은 분들께 알려보세요', action: '홍보 보러가기', href: '/promo' },
 ];
 
 function HeroBanner() {
@@ -230,10 +233,10 @@ function SectionTitle({ type, title, href }: {
 }
 
 const TABS = [
-  { key: 'offer',   label: '구해요',      cats: 'JOB_OFFER,LESSON_OFFER,PERFORMANCE,AFTERSCHOOL,ETC', href: '/jobs?type=offer' },
-  { key: 'seek',    label: '할게요',      cats: 'JOB_SEEK,LESSON_SEEK', href: '/jobs?type=seek' },
-  { key: 'board',   label: '수다방',      cats: '', href: '/board' },
-  { key: 'promo',   label: '소식',        cats: 'PROMO_CONCERT,PROMO_SPACE,PROMO_CONTEST', href: '/promo' },
+  { key: 'offer',   label: '모집중이에요',      cats: 'JOB_OFFER,LESSON_OFFER,PERFORMANCE,AFTERSCHOOL,ETC', href: '/jobs?type=offer' },
+  { key: 'seek',    label: '일자리구해요',      cats: 'JOB_SEEK,LESSON_SEEK', href: '/jobs?type=seek' },
+  { key: 'board',   label: '커뮤니티',      cats: '', href: '/board' },
+  { key: 'promo',   label: '홍보해요',        cats: 'PROMO_CONCERT,PROMO_SPACE,PROMO_CONTEST', href: '/promo' },
   { key: 'profile', label: '프로필', cats: '', href: '/profiles' },
 ] as const;
 
@@ -254,16 +257,10 @@ function ProfileCard({ profile }: { profile: any }) {
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           border: '2px solid #EAEBEC',
         }}>
-          {profile.profileImage ? (
-            <Image src={profile.profileImage} alt={profile.nickname ?? '?'} width={60} height={60} style={{ objectFit: 'cover', width: '100%', height: '100%' }} />
-          ) : (
-            <span style={{ fontSize: 24, color: '#1C1C1C', fontWeight: 700 }}>
-              {(profile.nickname ?? '?')[0]}
-            </span>
-          )}
+          <StaffBadge grade={profile.noteGrade} score={profile.trustScore} size={60} />
         </div>
         <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 4 }}>
-          <NoteGradeBadge grade={profile.noteGrade} showLabel={false} size="sm" />
+          <GradeText grade={profile.noteGrade} score={profile.trustScore} style={{ fontSize: 12 }} />
         </div>
         <div style={{ fontSize: 14, fontWeight: 700, color: '#1C1C1C', marginBottom: 4, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
           {profile.nickname ?? '익명'}
@@ -357,17 +354,19 @@ export default function HomePage() {
                 background: 'white', color: '#374151',
                 boxShadow: '0 1px 3px rgba(0,0,0,0.08)',
                 transition: 'all 0.15s',
+                display: 'flex', alignItems: 'center', gap: 6,
               }}
             >
+              <CategoryIcon name={tab.key} size={18} />
               {tab.label}
             </button>
           ))}
         </div>
 
-        {/* 구해요 섹션 */}
+        {/* 모집중이에요 섹션 */}
         <div ref={el => { sectionRefs.current['offer'] = el; }} style={{ marginBottom: 32, scrollMarginTop: 16 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-            <h2 style={{ fontSize: 18, fontWeight: 800, color: '#1A1A1A', margin: 0 }}>구해요</h2>
+            <h2 style={{ fontSize: 18, fontWeight: 800, color: '#1A1A1A', margin: 0, display: 'flex', alignItems: 'center', gap: 6 }}><CategoryIcon name="offer" size={22} color="#171719" />모집중이에요</h2>
             <Link href="/jobs?type=offer" style={{ fontSize: 13, color: '#1C1C1C', textDecoration: 'none', fontWeight: 500, display: 'flex', alignItems: 'center', gap: 2 }}>
               전체보기 <ChevronRight size={14} strokeWidth={1.8} />
             </Link>
@@ -379,10 +378,10 @@ export default function HomePage() {
           }
         </div>
 
-        {/* 할게요 섹션 */}
+        {/* 일자리구해요 섹션 */}
         <div ref={el => { sectionRefs.current['seek'] = el; }} style={{ marginBottom: 32, scrollMarginTop: 16 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-            <h2 style={{ fontSize: 18, fontWeight: 800, color: '#1A1A1A', margin: 0 }}>할게요</h2>
+            <h2 style={{ fontSize: 18, fontWeight: 800, color: '#1A1A1A', margin: 0, display: 'flex', alignItems: 'center', gap: 6 }}><CategoryIcon name="seek" size={22} color="#171719" />일자리구해요</h2>
             <Link href="/jobs?type=seek" style={{ fontSize: 13, color: '#1C1C1C', textDecoration: 'none', fontWeight: 500, display: 'flex', alignItems: 'center', gap: 2 }}>
               전체보기 <ChevronRight size={14} strokeWidth={1.8} />
             </Link>
@@ -394,10 +393,10 @@ export default function HomePage() {
           }
         </div>
 
-        {/* 수다방 섹션 */}
+        {/* 커뮤니티 섹션 */}
         <div ref={el => { sectionRefs.current['board'] = el; }} style={{ marginBottom: 32, scrollMarginTop: 16 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-            <h2 style={{ fontSize: 18, fontWeight: 800, color: '#1A1A1A', margin: 0 }}>수다방</h2>
+            <h2 style={{ fontSize: 18, fontWeight: 800, color: '#1A1A1A', margin: 0, display: 'flex', alignItems: 'center', gap: 6 }}><CategoryIcon name="board" size={22} color="#171719" />커뮤니티</h2>
             <Link href="/board" style={{ fontSize: 13, color: '#1C1C1C', textDecoration: 'none', fontWeight: 500, display: 'flex', alignItems: 'center', gap: 2 }}>
               전체보기 <ChevronRight size={14} strokeWidth={1.8} />
             </Link>
@@ -407,8 +406,8 @@ export default function HomePage() {
             ? (
               <div style={{ background: 'white', borderRadius: 14, padding: '24px', textAlign: 'center', border: '1px solid #F3F4F6' }}>
                 <p style={{ color: '#6B7280', fontSize: 14, marginTop: 8 }}>아직 게시글이 없어요</p>
-                <Link href="/board" style={{ display: 'inline-block', marginTop: 12, padding: '8px 20px', borderRadius: 99, background: '#EAEBEC', color: '#171719', fontSize: 13, fontWeight: 600, textDecoration: 'none' }}>
-                  수다방 가기
+                <Link href="/board" style={{ display: 'inline-block', marginTop: 12, padding: '8px 20px', borderRadius: 99, background: '#37383C', color: '#FFFFFF', fontSize: 13, fontWeight: 600, textDecoration: 'none' }}>
+                  커뮤니티 가기
                 </Link>
               </div>
             )
@@ -445,7 +444,7 @@ export default function HomePage() {
         {/* 소식 섹션 */}
         <div ref={el => { sectionRefs.current['promo'] = el; }} style={{ marginBottom: 32, scrollMarginTop: 16 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-            <h2 style={{ fontSize: 18, fontWeight: 800, color: '#1A1A1A', margin: 0 }}>소식</h2>
+            <h2 style={{ fontSize: 18, fontWeight: 800, color: '#1A1A1A', margin: 0, display: 'flex', alignItems: 'center', gap: 6 }}><CategoryIcon name="promo" size={22} color="#171719" />홍보해요</h2>
             <Link href="/promo" style={{ fontSize: 13, color: '#1C1C1C', textDecoration: 'none', fontWeight: 500, display: 'flex', alignItems: 'center', gap: 2 }}>
               전체보기 <ChevronRight size={14} strokeWidth={1.8} />
             </Link>
@@ -460,7 +459,7 @@ export default function HomePage() {
         {/* 프로필 섹션 */}
         <div ref={el => { sectionRefs.current['profile'] = el; }} style={{ marginBottom: 16, scrollMarginTop: 16 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-            <h2 style={{ fontSize: 18, fontWeight: 800, color: '#1A1A1A', margin: 0 }}>프로필</h2>
+            <h2 style={{ fontSize: 18, fontWeight: 800, color: '#1A1A1A', margin: 0, display: 'flex', alignItems: 'center', gap: 6 }}><CategoryIcon name="profile" size={22} color="#171719" />프로필</h2>
           </div>
           {publicProfiles.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '28px', color: '#9CA3AF', fontSize: 14, background: 'white', borderRadius: 14 }}>등록된 프로필이 없습니다</div>
@@ -470,15 +469,12 @@ export default function HomePage() {
                 <Link key={profile.id} href={`/profile/${profile.id}`} style={{ textDecoration: 'none' }}>
                   <div style={{ background: 'white', borderRadius: 14, border: '1px solid #F3F4F6', padding: '14px 16px', display: 'flex', alignItems: 'center', gap: 14, boxShadow: '0 1px 4px rgba(0,0,0,0.06)' }}>
                     <div style={{ width: 48, height: 48, borderRadius: '50%', background: '#F4F4F5', flexShrink: 0, overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1.5px solid #EAEBEC' }}>
-                      {profile.profileImage
-                        ? <Image src={profile.profileImage} alt={profile.nickname ?? '?'} width={48} height={48} style={{ objectFit: 'cover', width: '100%', height: '100%' }} />
-                        : <span style={{ fontSize: 18, fontWeight: 700, color: '#1C1C1C' }}>{(profile.nickname ?? '?')[0]}</span>
-                      }
+                      <StaffBadge grade={profile.noteGrade} score={profile.trustScore} size={48} />
                     </div>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 3 }}>
                         <span style={{ fontWeight: 700, fontSize: 15, color: '#1C1C1C' }}>{profile.nickname ?? '익명'}</span>
-                        <NoteGradeBadge grade={profile.noteGrade} showLabel={false} size="sm" />
+                        <GradeText grade={profile.noteGrade} score={profile.trustScore} style={{ fontSize: 12 }} />
                       </div>
                       {profile.instruments?.length > 0 && <div style={{ fontSize: 12, color: '#6B7280', marginBottom: 2 }}>{profile.instruments.slice(0, 3).join(' · ')}</div>}
                       {profile.bio && <div style={{ fontSize: 12, color: '#9CA3AF', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{profile.bio}</div>}

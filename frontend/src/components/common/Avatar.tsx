@@ -1,54 +1,17 @@
 'use client';
 
+import { StaffBadge } from './GradeStaff';
+
 interface AvatarProps {
+  /** 더 이상 사진은 쓰지 않음 (호환용) */
   src?: string | null;
   nickname?: string | null;
+  grade?: string | null;
+  score?: number | null;
   size?: number;
 }
 
-const COLORS = [
-  '#7B82BE', '#5AAB7A', '#D4A03A',
-  '#D4784A', '#A06EC0', '#6A8FD4',
-];
-
-export default function Avatar({ src, nickname, size = 40 }: AvatarProps) {
-  const initial = nickname?.charAt(0)?.toUpperCase() || '?';
-  const colorIndex = nickname ? nickname.charCodeAt(0) % COLORS.length : 0;
-  const bg = COLORS[colorIndex];
-
-  if (src) {
-    return (
-      <img
-        src={src}
-        alt={nickname ?? '프로필'}
-        style={{
-          width: size,
-          height: size,
-          borderRadius: '50%',
-          objectFit: 'cover',
-          flexShrink: 0,
-        }}
-      />
-    );
-  }
-
-  return (
-    <div
-      style={{
-        width: size,
-        height: size,
-        borderRadius: '50%',
-        background: bg,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        color: 'white',
-        fontSize: size * 0.4,
-        fontWeight: 700,
-        flexShrink: 0,
-      }}
-    >
-      {initial}
-    </div>
-  );
+/** 프로필 사진 대신 오선 등급 배지 */
+export default function Avatar({ grade, score, size = 40 }: AvatarProps) {
+  return <StaffBadge grade={grade} score={score} size={size} />;
 }

@@ -16,8 +16,9 @@ import { getSocket } from '@/lib/socket';
 import apiClient from '@/lib/axios';
 import { uploadImage } from '@/lib/upload';
 import { ChatMessage, ChatRoom } from '@/types';
-import { GradeIcon, formatScore } from '@/components/common/Icons';
+import { GradeIcon, formatScore, DefaultAvatar } from '@/components/common/Icons';
 import ImageEditor from '@/components/chat/ImageEditor';
+import { StaffBadge, GradeText } from '@/components/common/GradeStaff';
 
 interface RoomInfo {
   id: string;
@@ -34,23 +35,8 @@ function formatTime(dateStr: string): string {
   });
 }
 
-function Avatar({ src, nickname }: { src: string | null; nickname: string | null }) {
-  if (src) {
-    return (
-      <Image
-        src={src}
-        alt={nickname ?? '?'}
-        width={32}
-        height={32}
-        style={{ width: 32, height: 32, borderRadius: '50%', objectFit: 'cover', flexShrink: 0, display: 'block' }}
-      />
-    );
-  }
-  return (
-    <div style={{ width: 32, height: 32, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, fontWeight: 700, flexShrink: 0, background: '#F4F4F5', color: '#1C1C1C' }}>
-      {(nickname ?? '?')[0]}
-    </div>
-  );
+function Avatar({ grade, score }: { src?: string | null; nickname?: string | null; grade?: string | null; score?: number | null }) {
+  return <StaffBadge grade={grade} score={score} size={32} />;
 }
 
 export default function ChatRoomPage() {
@@ -396,7 +382,7 @@ export default function ChatRoomPage() {
                 onClick={confirmImageSend}
                 style={{
                   flex: 1, padding: '14px',
-                  background: '#EAEBEC', color: '#171719',
+                  background: '#37383C', color: '#FFFFFF',
                   border: 'none', borderRadius: 14,
                   fontSize: 15, fontWeight: 700, cursor: 'pointer',
                 }}
@@ -428,18 +414,12 @@ export default function ChatRoomPage() {
         </Link>
         {other && (
           <>
-            <div style={{ width: 36, height: 36, borderRadius: '50%', background: '#F4F4F5', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', flexShrink: 0 }}>
-              {other.profileImage ? (
-                <Image src={other.profileImage} alt={other.nickname ?? '?'} width={36} height={36} style={{ objectFit: 'cover', width: '100%', height: '100%' }} />
-              ) : (
-                <User size={20} color="#1C1C1C" />
-              )}
-            </div>
+            <StaffBadge grade={other.noteGrade} score={opponent?.trustScore} size={36} />
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ fontSize: 15, fontWeight: 700 }}>{other.nickname ?? '익명'}</div>
-              <div style={{ fontSize: 11, color: '#1C1C1C', display: 'flex', alignItems: 'center', gap: 3 }}><GradeIcon grade={other.noteGrade} size={12} />{formatScore(opponent?.trustScore)}</div>
+              <div style={{ fontSize: 11, color: '#1C1C1C', display: 'flex', alignItems: 'center', gap: 3 }}><GradeText grade={other.noteGrade} score={opponent?.trustScore} style={{ fontSize: 11 }} /></div>
             </div>
-            <Link href={`/profile/${other.id}`} className="flex-shrink-0 text-xs text-gray-400 hover:text-purple-600">
+            <Link href={`/profile/${other.id}`} className="flex-shrink-0 text-xs text-gray-400 hover:text-[#171719]">
               프로필
             </Link>
             {/* 더보기 메뉴 */}
@@ -513,11 +493,7 @@ export default function ChatRoomPage() {
                 display: 'flex', alignItems: 'center',
                 justifyContent: 'center', flexShrink: 0,
               }}>
-                {(opponent?.profileImage || other.profileImage)
-                  ? <img src={opponent?.profileImage || other.profileImage!}
-                      alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                  : <User size={18} color="#1C1C1C" />
-                }
+                <StaffBadge grade={other.noteGrade} score={opponent?.trustScore} size={36} />
               </div>
               <div>
                 <div style={{ fontSize: 13, fontWeight: 700 }}>
@@ -560,8 +536,7 @@ export default function ChatRoomPage() {
                   color: '#000000', fontWeight: 600,
                   display: 'inline-flex', alignItems: 'center', gap: 4,
                 }}>
-                  <GradeIcon grade={opponent.noteGrade} size={13} />
-                  {formatScore(opponent.trustScore)}
+                  <GradeText grade={opponent.noteGrade} score={opponent.trustScore} style={{ fontSize: 12, color: '#171719', fontWeight: 600 }} />
                 </div>
                 {opponent.isVerified && (
                   <div style={{
@@ -641,7 +616,7 @@ export default function ChatRoomPage() {
                   onClick={() => setShowReviewModal(true)}
                   style={{
                     width: '100%', marginTop: 8, padding: '10px',
-                    background: '#EAEBEC', color: '#171719',
+                    background: '#37383C', color: '#FFFFFF',
                     border: 'none', borderRadius: 10,
                     fontSize: 13, fontWeight: 600,
                     cursor: 'pointer',
@@ -680,7 +655,7 @@ export default function ChatRoomPage() {
                 {/* 상대방 아바타 (첫 메시지 또는 발신자 변경 시) */}
                 {!isMine ? (
                   idx === 0 || messages[idx - 1]?.sender.id !== msg.sender.id ? (
-                    <Avatar src={msg.sender.profileImage} nickname={msg.sender.nickname} />
+                    <Avatar grade={(msg.sender as any).noteGrade ?? (msg.sender.id === other?.id ? other?.noteGrade : undefined)} score={msg.sender.id === other?.id ? opponent?.trustScore : undefined} />
                   ) : (
                     <div className="w-8 flex-shrink-0" />
                   )
@@ -794,14 +769,14 @@ export default function ChatRoomPage() {
             disabled={!input.trim()}
             style={{
               width: 40, height: 40, borderRadius: 10,
-              background: input.trim() ? '#EAEBEC' : '#F4F4F5',
+              background: input.trim() ? '#37383C' : '#F4F4F5',
               border: 'none', cursor: input.trim() ? 'pointer' : 'default',
               flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center',
               transition: 'background 0.15s',
             }}
             aria-label="전송"
           >
-            <Send size={18} color={input.trim() ? '#171719' : '#C2C4C8'} strokeWidth={2} />
+            <Send size={18} color={input.trim() ? '#FFFFFF' : '#C2C4C8'} strokeWidth={2} />
           </button>
         </div>
         <p className="mt-1.5 text-center text-xs text-gray-400">Enter 전송 · Shift+Enter 줄바꿈</p>

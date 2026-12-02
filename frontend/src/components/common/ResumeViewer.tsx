@@ -2,7 +2,8 @@
 import { X, Music, MapPin, User, FileText } from 'lucide-react'
 import { extractYoutubeId, getYoutubeThumbnail } from '@/lib/youtube'
 import { useState } from 'react'
-import { GradeIcon, formatScore, CheckIcon } from '@/components/common/Icons';
+import { GradeIcon, formatScore, CheckIcon, DefaultAvatar } from '@/components/common/Icons';
+import { StaffBadge, GradeText } from '@/components/common/GradeStaff';
 
 interface ResumeViewerProps {
   user: any
@@ -66,7 +67,7 @@ export default function ResumeViewer({ user, onClose }: ResumeViewerProps) {
       <div
         onClick={e => e.stopPropagation()}
         style={{
-          background: '#F7F7F8',
+          background: '#FFFFFF',
           borderRadius: '20px 20px 0 0',
           width: '100%', maxWidth: 600,
           maxHeight: '92vh',
@@ -77,7 +78,7 @@ export default function ResumeViewer({ user, onClose }: ResumeViewerProps) {
         {/* 헤더 */}
         <div style={{
           position: 'sticky', top: 0,
-          background: '#F7F7F8', zIndex: 10,
+          background: '#FFFFFF', zIndex: 10,
           padding: '16px 20px 12px',
           display: 'flex', justifyContent: 'space-between',
           alignItems: 'center',
@@ -93,58 +94,25 @@ export default function ResumeViewer({ user, onClose }: ResumeViewerProps) {
 
         {/* 상단 프로필 */}
         <div style={{
-          background: '#1C1C1C',
-          padding: '28px 24px',
+          background: '#FFFFFF',
+          padding: '24px 20px 20px',
           display: 'flex', alignItems: 'center', gap: 16,
         }}>
-          <div style={{
-            width: 72, height: 72, borderRadius: '50%',
-            background: '#444', overflow: 'hidden',
-            flexShrink: 0, border: '3px solid rgba(255,255,255,0.2)',
-          }}>
-            {user.profileImage
-              ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={user.profileImage} alt="프로필"
-                  style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-              )
-              : (
-                <div style={{
-                  width: '100%', height: '100%',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  fontSize: 28, color: 'white',
-                }}>
-                  {user.nickname?.charAt(0)}
-                </div>
-              )
-            }
-          </div>
-          <div>
-            <div style={{ fontSize: 20, fontWeight: 700, color: 'white', marginBottom: 4 }}>
-              {user.nickname}
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-              <span style={{
-                background: 'rgba(255,255,255,0.15)',
-                color: 'white', fontSize: 12, fontWeight: 600,
-                padding: '3px 10px', borderRadius: 99,
-                display: 'inline-flex', alignItems: 'center', gap: 4,
-              }}>
-                <GradeIcon grade={user.noteGrade} size={13} />
-                {formatScore(user.trustScore)}
-              </span>
+          <StaffBadge grade={user.noteGrade} score={user.trustScore} size={72} />
+          <div style={{ minWidth: 0 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
+              <span style={{ fontSize: 22, fontWeight: 700, color: '#171719' }}>{user.nickname}</span>
               {user.isVerified && (
-                <span style={{
-                  background: '#5AAB7A', color: 'white',
-                  fontSize: 12, fontWeight: 600,
-                  padding: '3px 10px', borderRadius: 99,
-                  display: 'flex', alignItems: 'center', gap: 3,
+                <span title="본인인증 완료" style={{
+                  width: 20, height: 20, borderRadius: '50%', flexShrink: 0,
+                  background: '#171719', color: '#FFFFFF',
+                  display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
                 }}>
                   <CheckIcon size={12} />
-                  인증
                 </span>
               )}
             </div>
+            <GradeText grade={user.noteGrade} score={user.trustScore} style={{ fontSize: 14, color: '#37383C', fontWeight: 600 }} />
           </div>
         </div>
 

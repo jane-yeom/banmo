@@ -8,6 +8,7 @@ import { useNotificationStore, AppNotification } from '@/store/notification.stor
 import { useMarkAsRead, useMarkAllAsRead } from '@/hooks/useNotifications'
 import SubHeader from '@/components/layout/SubHeader'
 import { Bell, MessageCircle, Send, Heart, Megaphone, Key, CheckCircle } from 'lucide-react'
+import { StaffBadge } from '@/components/common/GradeStaff';
 
 const getIcon = (type: string) => {
   switch (type) {
@@ -17,7 +18,7 @@ const getIcon = (type: string) => {
     case 'KEYWORD':             return <Key size={18} color="#D4A03A" strokeWidth={1.8} />
     case 'COMMENT':             return <MessageCircle size={18} color="#6A8FD4" strokeWidth={1.8} />
     case 'FAVORITE_POST':       return <Heart size={18} color="#EF4444" strokeWidth={1.8} />
-    case 'NOTICE':              return <Megaphone size={18} color="#A06EC0" strokeWidth={1.8} />
+    case 'NOTICE':              return <Megaphone size={18} color="#70737C" strokeWidth={1.8} />
     default:                    return <Bell size={18} color="#9CA3AF" strokeWidth={1.8} />
   }
 }
@@ -30,7 +31,7 @@ const getBg = (type: string) => {
     case 'KEYWORD':            return '#FEF6E4'
     case 'COMMENT':            return '#EAF0FB'
     case 'FAVORITE_POST':      return '#FEF2F2'
-    case 'NOTICE':             return '#F3EAF8'
+    case 'NOTICE':             return '#F1F2F4'
     default:                   return '#F7F7F8'
   }
 }
@@ -119,12 +120,12 @@ export default function NotificationsPage() {
           {[1, 2, 3, 4].map(i => (
             <div key={i} style={{
               display: 'flex', gap: 12, padding: '14px 0',
-              borderBottom: '0.5px solid #F4F3F9',
+              borderBottom: '0.5px solid #F7F7F8',
             }}>
-              <div style={{ width: 44, height: 44, borderRadius: '50%', background: '#F4F3F9' }} />
+              <div style={{ width: 44, height: 44, borderRadius: '50%', background: '#F7F7F8' }} />
               <div style={{ flex: 1 }}>
-                <div style={{ height: 14, width: '60%', background: '#F4F3F9', borderRadius: 6, marginBottom: 6 }} />
-                <div style={{ height: 12, width: '80%', background: '#F4F3F9', borderRadius: 6 }} />
+                <div style={{ height: 14, width: '60%', background: '#F7F7F8', borderRadius: 6, marginBottom: 6 }} />
+                <div style={{ height: 12, width: '80%', background: '#F7F7F8', borderRadius: 6 }} />
               </div>
             </div>
           ))}
@@ -159,14 +160,9 @@ export default function NotificationsPage() {
               }}
             >
               {/* 아이콘: 채팅은 발신자 아바타, 나머지는 타입 아이콘 */}
-              {notif.type === 'CHAT_MESSAGE' && notif.sender?.profileImage ? (
+              {notif.type === 'CHAT_MESSAGE' && notif.sender ? (
                 <div style={{ position: 'relative', flexShrink: 0 }}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={notif.sender.profileImage}
-                    alt=""
-                    style={{ width: 44, height: 44, borderRadius: '50%', objectFit: 'cover' }}
-                  />
+                  <StaffBadge grade={(notif.sender as any).noteGrade} score={(notif.sender as any).trustScore} size={44} />
                   <div style={{
                     position: 'absolute', bottom: -2, right: -2,
                     width: 18, height: 18, borderRadius: '50%',

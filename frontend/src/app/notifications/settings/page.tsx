@@ -150,7 +150,7 @@ export default function NotificationSettingsPage() {
               }
             }}
             style={{
-              padding: '8px 16px', background: '#EAEBEC', color: '#171719',
+              padding: '8px 16px', background: '#37383C', color: '#FFFFFF',
               border: 'none', borderRadius: 10, fontSize: 13, fontWeight: 600,
               cursor: 'pointer', whiteSpace: 'nowrap', flexShrink: 0,
             }}
@@ -184,7 +184,7 @@ export default function NotificationSettingsPage() {
               value={settings.applicationStatus} onChange={() => toggle('applicationStatus')}
             />
             <NotifRow
-              icon={<IconKeyword />} bg="#F3EAF8"
+              icon={<IconKeyword />} bg="#F1F2F4"
               title="키워드 알림" sub="등록한 키워드가 포함된 공고 등록 시"
               value={settings.keyword} onChange={() => toggle('keyword')}
             />

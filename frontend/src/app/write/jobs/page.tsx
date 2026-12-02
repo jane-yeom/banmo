@@ -11,10 +11,10 @@ import InstrumentSelect from '@/components/common/InstrumentSelect';
 
 const DRAFT_KEY = 'draft_jobs';
 
-// 구해요 / 할게요 상위 분류
+// 공고 / 지원 상위 분류
 const TOP_TYPES = [
-  { value: 'offer', label: '구해요', desc: '반주자·레슨·학원 등 구하는 글' },
-  { value: 'seek',  label: '할게요', desc: '반주·레슨·학원취업 등 제공하는 글' },
+  { value: 'offer', label: '모집중이에요', desc: '반주자·레슨·학원 등 구하는 글' },
+  { value: 'seek',  label: '일자리구해요', desc: '반주·레슨·학원취업 등 제공하는 글' },
 ] as const;
 
 const JOB_CATEGORIES_OFFER = [
@@ -26,8 +26,8 @@ const JOB_CATEGORIES_OFFER = [
   { value: 'ETC',          label: '기타' },
 ];
 const JOB_CATEGORIES_SEEK = [
-  { value: 'JOB_SEEK',     label: '반주 할게요' },
-  { value: 'LESSON_SEEK',  label: '레슨 할게요' },
+  { value: 'JOB_SEEK',     label: '반주 지원' },
+  { value: 'LESSON_SEEK',  label: '레슨 지원' },
   { value: 'ACADEMY_SEEK', label: '학원 취업 원해요' },
   { value: 'ETC',          label: '기타' },
 ];
@@ -176,8 +176,8 @@ function WriteJobsContent() {
               disabled={saving}
               style={{
                 padding: '8px 18px',
-                background: saving ? '#F4F4F5' : '#EAEBEC',
-                color: '#171719', border: 'none',
+                background: saving ? '#F4F4F5' : '#37383C',
+                color: saving ? '#C2C4C8' : '#FFFFFF', border: 'none',
                 borderRadius: 99, fontSize: 14,
                 fontWeight: 700, cursor: saving ? 'not-allowed' : 'pointer',
               }}>
@@ -194,23 +194,23 @@ function WriteJobsContent() {
           <label style={{ fontSize: 13, fontWeight: 700, color: '#444', display: 'block', marginBottom: 10 }}>
             카테고리 <span style={{ color: '#1C1C1C' }}>*</span>
           </label>
-          {/* 구해요 / 할게요 상위 선택 */}
-          <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
+          {/* 공고 / 지원 상위 선택: 세그먼트 컨트롤 */}
+          <div style={{ display: 'flex', gap: 4, padding: 4, background: '#F4F4F5', borderRadius: 14, marginBottom: 14 }}>
             {TOP_TYPES.map(t => (
               <button key={t.value} onClick={() => {
                 setTopType(t.value);
                 const defaultCat = t.value === 'offer' ? 'JOB_OFFER' : 'JOB_SEEK';
                 setForm(p => ({ ...p, category: defaultCat }));
               }} style={{
-                flex: 1, padding: '12px 8px', borderRadius: 12,
-                border: `2px solid ${topType === t.value ? '#1C1C1C' : '#EAEBEC'}`,
-                background: topType === t.value ? '#1C1C1C' : 'white',
-                color: topType === t.value ? 'white' : '#6B7280',
-                fontSize: 15, fontWeight: 700, cursor: 'pointer',
+                flex: 1, padding: '11px 8px', borderRadius: 11, border: 'none',
+                background: topType === t.value ? '#FFFFFF' : 'transparent',
+                boxShadow: topType === t.value ? '0 1px 3px rgba(0,0,0,0.12)' : 'none',
+                color: topType === t.value ? '#171719' : '#989BA2',
+                fontSize: 15, fontWeight: topType === t.value ? 700 : 600, cursor: 'pointer',
                 transition: 'all 0.15s',
               }}>
                 {t.label}
-                <div style={{ fontSize: 11, fontWeight: 400, marginTop: 3, opacity: 0.8 }}>{t.desc}</div>
+                <div style={{ fontSize: 11, fontWeight: 400, marginTop: 3, color: topType === t.value ? '#70737C' : '#AEB0B6' }}>{t.desc}</div>
               </button>
             ))}
           </div>
@@ -220,10 +220,10 @@ function WriteJobsContent() {
               <button key={c.value} onClick={() => setForm(p => ({ ...p, category: c.value }))}
                 style={{
                   padding: '8px 14px', borderRadius: 99,
-                  border: `1.5px solid ${form.category === c.value ? '#1C1C1C' : '#EAEBEC'}`,
-                  background: form.category === c.value ? '#F4F4F5' : 'white',
-                  color: form.category === c.value ? '#000000' : '#666',
-                  fontSize: 13, fontWeight: form.category === c.value ? 700 : 400,
+                  border: `1.2px solid ${form.category === c.value ? '#171719' : '#E1E2E4'}`,
+                  background: form.category === c.value ? '#171719' : '#FFFFFF',
+                  color: form.category === c.value ? '#FFFFFF' : '#37383C',
+                  fontSize: 13, fontWeight: form.category === c.value ? 700 : 500,
                   cursor: 'pointer', transition: 'all 0.15s',
                 }}>
                 {c.label}
@@ -235,7 +235,6 @@ function WriteJobsContent() {
               marginTop: 10, padding: '10px 12px',
               background: '#F7F7F8', borderRadius: 8,
               fontSize: 12, color: '#6B7280', lineHeight: 1.5,
-              borderLeft: '3px solid #1C1C1C',
               display: 'flex', alignItems: 'flex-start', gap: 6,
             }}>
               <Info size={13} strokeWidth={1.8} color="#9CA3AF" style={{ flexShrink: 0, marginTop: 1 }} />
@@ -334,12 +333,12 @@ function WriteJobsContent() {
 
         {/* 자동 마감 안내 */}
         <div style={{
-          padding: '10px 14px', background: '#FFF7ED',
-          border: '1px solid #FED7AA', borderRadius: 10,
-          fontSize: 12, color: '#92400E', lineHeight: 1.5,
+          padding: '10px 12px', background: '#F7F7F8',
+          borderRadius: 8,
+          fontSize: 12, color: '#6B7280', lineHeight: 1.5,
           display: 'flex', alignItems: 'center', gap: 6,
         }}>
-          <Calendar size={13} strokeWidth={1.8} color="#92400E" style={{ flexShrink: 0 }} />
+          <Calendar size={13} strokeWidth={1.8} color="#9CA3AF" style={{ flexShrink: 0 }} />
           공고는 등록 후 <strong>30일</strong>이 지나면 자동으로 마감됩니다.
         </div>
 

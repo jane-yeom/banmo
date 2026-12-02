@@ -5,7 +5,7 @@ import Link from 'next/link';
 
 const banners = [
   {
-    bg: 'linear-gradient(135deg, #7C3AED, #5B21B6)',
+    bg: 'linear-gradient(135deg, #37383C, #171719)',
     title: '반주자를 찾고 계신가요?',
     subtitle: '피아노, 바이올린, 첼로 등 다양한 반주자를 만나보세요',
     btnText: '구인 공고 보기',

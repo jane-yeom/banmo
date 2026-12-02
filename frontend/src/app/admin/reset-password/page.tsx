@@ -47,10 +47,10 @@ function ResetContent() {
     <div style={{
       display: 'flex', alignItems: 'center',
       justifyContent: 'center', minHeight: '100vh',
-      background: '#1A1A2E',
+      background: '#171719',
     }}>
       <div style={{
-        background: '#16213E', borderRadius: 20,
+        background: '#2A2B2F', borderRadius: 20,
         padding: '40px', width: '100%', maxWidth: 400,
         border: '1px solid #0F3460',
       }}>
@@ -98,7 +98,7 @@ function ResetContent() {
         <button onClick={handleSubmit} disabled={loading}
           style={{
             width: '100%', padding: '14px',
-            background: loading ? '#4A5190' : 'linear-gradient(135deg, #7B82BE, #5A63A8)',
+            background: loading ? '#171719' : 'linear-gradient(135deg, #37383C, #2A2B2F)',
             color: 'white', border: 'none',
             borderRadius: 12, fontSize: 16,
             fontWeight: 700, cursor: loading ? 'not-allowed' : 'pointer',
@@ -112,7 +112,7 @@ function ResetContent() {
 
 export default function ResetPasswordPage() {
   return (
-    <Suspense fallback={<div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '100vh', background: '#1A1A2E', color: 'white' }}>로딩 중...</div>}>
+    <Suspense fallback={<div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '100vh', background: '#171719', color: 'white' }}>로딩 중...</div>}>
       <ResetContent />
     </Suspense>
   );

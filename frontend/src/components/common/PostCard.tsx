@@ -1,4 +1,4 @@
-import { GradeIcon, normalizeGrade } from '@/components/common/Icons';
+import StatusBadge from '@/components/common/StatusBadge';
 const CATEGORY_LABEL: Record<string, string> = {
   JOB_OFFER: '반주자 구함', JOB_SEEK: '반주 지원',
   LESSON_OFFER: '레슨 구함', LESSON_SEEK: '레슨 지원',
@@ -32,20 +32,15 @@ export default function PostCard({
 
   return (
     <div className={`group relative rounded-xl bg-white p-4 shadow-sm transition-all duration-200 hover:shadow-md hover:-translate-y-0.5 cursor-pointer ${
-      isPremium ? 'border-2 border-amber-400' : 'border border-gray-100'
+      isPremium ? 'border border-[#E1E2E4]' : 'border border-gray-100'
     }`}>
       {isPremium && (
-        <span className="absolute -top-2.5 right-3 rounded-full bg-amber-400 px-2 py-0.5 text-xs font-bold text-white shadow-sm">
-          프리미엄
-        </span>
+        <StatusBadge status="PREMIUM" style={{ position: 'absolute', top: -12, right: 12 }} />
       )}
       <div className="flex items-start justify-between gap-2 mb-2">
         <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-medium ${categoryColor}`}>
           {categoryLabel}
         </span>
-        {noteGrade && normalizeGrade(noteGrade) !== 'SIXTEENTH' && (
-          <span className="inline-flex items-center gap-1 text-xs text-amber-600 font-medium"><GradeIcon grade={noteGrade} size={14} /></span>
-        )}
       </div>
       <h3 className="text-sm font-semibold text-gray-900 line-clamp-2 mb-2 transition-colors">
         {title}

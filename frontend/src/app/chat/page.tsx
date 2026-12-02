@@ -13,6 +13,8 @@ import { useChatStore } from '@/store/chat.store';
 import { getSocket } from '@/lib/socket';
 import { ChatRoom } from '@/types';
 import NoteGradeBadge from '@/components/common/NoteGradeBadge';
+import { DefaultAvatar } from '@/components/common/Icons';
+import { StaffBadge, GradeText } from '@/components/common/GradeStaff';
 
 function formatTime(dateStr: string | null): string {
   if (!dateStr) return '';
@@ -109,18 +111,7 @@ export default function ChatListPage() {
               >
                 {/* 상대방 아바타 */}
                 <div style={{ position: 'relative', flexShrink: 0, width: 48, height: 48 }}>
-                  {other.profileImage ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={other.profileImage}
-                      alt={other.nickname ?? '?'}
-                      style={{ width: 48, height: 48, borderRadius: '50%', objectFit: 'cover', display: 'block' }}
-                    />
-                  ) : (
-                    <div style={{ width: 48, height: 48, borderRadius: '50%', background: '#F4F4F5', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#1C1C1C', fontWeight: 700, fontSize: 18 }}>
-                      {(other.nickname ?? '?')[0]}
-                    </div>
-                  )}
+                  <StaffBadge grade={other.noteGrade} score={(other as any).trustScore} size={48} />
                   {isUnread && (
                     <span style={{ position: 'absolute', top: -2, right: -2, width: 12, height: 12, borderRadius: '50%', background: '#EF4444', border: '2px solid white', display: 'block' }} />
                   )}
@@ -132,7 +123,7 @@ export default function ChatListPage() {
                       <p className={`text-sm font-semibold truncate ${isUnread ? 'text-[#1C1C1C]' : 'text-gray-900'}`}>
                         {other.nickname ?? '익명'}
                       </p>
-                      <NoteGradeBadge grade={other.noteGrade} showLabel={false} size="sm" />
+                      <GradeText grade={other.noteGrade} score={(other as any).trustScore} style={{ fontSize: 12 }} />
                     </div>
                     <p className="text-xs text-gray-400 flex-shrink-0 ml-2">
                       {formatTime(room.lastMessageAt)}

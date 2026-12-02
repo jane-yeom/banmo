@@ -49,7 +49,7 @@ function ResetPasswordContent() {
   if (done) {
     return (
       <>
-        <CheckCircle size={56} color="#7B82BE" style={{ margin: '0 auto 16px' }} />
+        <CheckCircle size={56} color="#37383C" style={{ margin: '0 auto 16px' }} />
         <h1 style={{ fontSize: 20, fontWeight: 700, color: '#1A1A1A', marginBottom: 10 }}>
           비밀번호 변경 완료
         </h1>
@@ -60,7 +60,7 @@ function ResetPasswordContent() {
           onClick={() => router.push('/login')}
           style={{
             width: '100%', padding: '14px',
-            background: '#7B82BE', color: 'white',
+            background: '#37383C', color: 'white',
             border: 'none', borderRadius: 12,
             fontSize: 15, fontWeight: 700, cursor: 'pointer',
           }}
@@ -73,7 +73,7 @@ function ResetPasswordContent() {
 
   return (
     <>
-      <KeyRound size={48} color="#7B82BE" style={{ margin: '0 auto 16px' }} />
+      <KeyRound size={48} color="#37383C" style={{ margin: '0 auto 16px' }} />
       <h1 style={{ fontSize: 20, fontWeight: 700, color: '#1A1A1A', marginBottom: 10 }}>
         새 비밀번호 설정
       </h1>
@@ -93,7 +93,7 @@ function ResetPasswordContent() {
               required
               style={{
                 width: '100%', padding: '11px 14px',
-                border: '1.5px solid #DDD9EF', borderRadius: 10,
+                border: '1.5px solid #E1E2E4', borderRadius: 10,
                 fontSize: 14, outline: 'none', boxSizing: 'border-box',
               }}
             />
@@ -110,7 +110,7 @@ function ResetPasswordContent() {
               required
               style={{
                 width: '100%', padding: '11px 14px',
-                border: '1.5px solid #DDD9EF', borderRadius: 10,
+                border: '1.5px solid #E1E2E4', borderRadius: 10,
                 fontSize: 14, outline: 'none', boxSizing: 'border-box',
               }}
             />
@@ -125,7 +125,7 @@ function ResetPasswordContent() {
             disabled={loading}
             style={{
               width: '100%', padding: '14px',
-              background: '#7B82BE', color: 'white',
+              background: '#37383C', color: 'white',
               border: 'none', borderRadius: 12,
               fontSize: 15, fontWeight: 700, cursor: 'pointer',
               opacity: loading ? 0.6 : 1,
@@ -145,14 +145,14 @@ export default function ResetPasswordPage() {
       display: 'flex', flexDirection: 'column',
       alignItems: 'center', justifyContent: 'center',
       minHeight: '100vh',
-      background: 'linear-gradient(160deg, #FFFFFF 0%, #ECEAF8 50%, #FFFFFF 100%)',
+      background: 'linear-gradient(160deg, #FFFFFF 0%, #F1F2F4 50%, #FFFFFF 100%)',
       padding: '20px',
     }}>
       <div style={{
         background: 'white', borderRadius: 24,
         padding: '48px 32px', width: '100%',
         maxWidth: 380, textAlign: 'center',
-        boxShadow: '0 8px 40px rgba(123,130,190,0.15)',
+        boxShadow: '0 8px 40px rgba(0,0,0,0.06)',
       }}>
         <Suspense fallback={<p style={{ fontSize: 14, color: '#9CA3AF' }}>로딩 중...</p>}>
           <ResetPasswordContent />
