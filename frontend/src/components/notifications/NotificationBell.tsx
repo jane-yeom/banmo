@@ -36,7 +36,7 @@ function NotificationItem({ notification, onClose }: { notification: AppNotifica
     <button
       onClick={handleClick}
       className={`w-full flex items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-gray-50 ${
-        !notification.isRead ? 'bg-indigo-50' : ''
+        !notification.isRead ? 'bg-[#F1F2F4]' : ''
       }`}
     >
       <div className="flex-1 min-w-0">
@@ -51,7 +51,7 @@ function NotificationItem({ notification, onClose }: { notification: AppNotifica
         </p>
       </div>
       {!notification.isRead && (
-        <span className="flex-shrink-0 mt-1.5 h-2 w-2 rounded-full bg-indigo-600" />
+        <span className="flex-shrink-0 mt-1.5 h-2 w-2 rounded-full bg-[#37383C]" />
       )}
     </button>
   );

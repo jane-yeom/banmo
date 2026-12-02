@@ -196,7 +196,7 @@ export default function BoardDetailPage() {
         {/* 작성자 정보 */}
         <div className="mb-5 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <Avatar src={displayAvatar} nickname={displayName} size={36} />
+            <Avatar grade={board.isAnonymous ? null : (board.author as any)?.noteGrade} score={board.isAnonymous ? null : (board.author as any)?.trustScore} size={36} />
             <div>
               <p className="text-sm font-semibold text-gray-900">{displayName}</p>
               <p className="text-xs text-gray-400">
@@ -273,7 +273,7 @@ export default function BoardDetailPage() {
                   <div key={c.id} className="rounded-xl bg-white border border-gray-100 p-3.5">
                     <div className="flex items-center justify-between mb-1.5">
                       <div className="flex items-center gap-2">
-                        <Avatar src={cAvatar} nickname={cName} size={28} />
+                        <Avatar grade={c.isAnonymous ? null : (c.author as any)?.noteGrade} score={c.isAnonymous ? null : (c.author as any)?.trustScore} size={28} />
                         <span className="text-xs font-semibold text-gray-800">{cName}</span>
                         <span className="text-xs text-gray-400">
                           {new Date(c.createdAt).toLocaleString('ko-KR')}

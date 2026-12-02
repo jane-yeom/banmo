@@ -45,10 +45,10 @@ export default function AdminLoginPage() {
     <div style={{
       display: 'flex', alignItems: 'center',
       justifyContent: 'center', minHeight: '100vh',
-      background: '#1A1A2E',
+      background: '#171719',
     }}>
       <div style={{
-        background: '#16213E', borderRadius: 20,
+        background: '#2A2B2F', borderRadius: 20,
         padding: '48px 40px', width: '100%', maxWidth: 400,
         boxShadow: '0 20px 60px rgba(0,0,0,0.4)',
         border: '1px solid #0F3460',
@@ -58,7 +58,7 @@ export default function AdminLoginPage() {
           <h1 style={{ color: 'white', fontSize: 22, fontWeight: 700, margin: 0 }}>
             반모 관리자
           </h1>
-          <p style={{ color: '#7B82BE', fontSize: 13, marginTop: 6 }}>
+          <p style={{ color: '#37383C', fontSize: 13, marginTop: 6 }}>
             Administrator Login
           </p>
         </div>
@@ -120,18 +120,18 @@ export default function AdminLoginPage() {
           disabled={loading}
           style={{
             width: '100%', padding: '14px',
-            background: loading ? '#4A5190' : 'linear-gradient(135deg, #7B82BE, #5A63A8)',
+            background: loading ? '#171719' : 'linear-gradient(135deg, #37383C, #2A2B2F)',
             color: 'white', border: 'none',
             borderRadius: 12, fontSize: 16,
             fontWeight: 700, cursor: loading ? 'not-allowed' : 'pointer',
-            boxShadow: '0 4px 14px rgba(90,99,168,0.4)',
+            boxShadow: '0 4px 14px rgba(0,0,0,0.18)',
           }}>
           {loading ? '로그인 중...' : '관리자 로그인'}
         </button>
 
         <div style={{ textAlign: 'center', marginTop: 16 }}>
           <a href="/admin/forgot-password"
-            style={{ fontSize: 13, color: '#7B82BE', textDecoration: 'none' }}>
+            style={{ fontSize: 13, color: '#37383C', textDecoration: 'none' }}>
             비밀번호를 잊으셨나요?
           </a>
         </div>

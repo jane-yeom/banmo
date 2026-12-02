@@ -167,15 +167,15 @@ export default function AdminPostsPage() {
           placeholder="공고 제목 검색"
           value={search}
           onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-          className="flex-1 min-w-[200px] px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:border-violet-400"
+          className="flex-1 min-w-[200px] px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:border-[#37383C]"
         />
         <select value={category} onChange={(e) => { setCategory(e.target.value); setPage(1); }}
-          className="px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:border-violet-400 bg-white">
+          className="px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:border-[#37383C] bg-white">
           <option value="">전체 카테고리</option>
           {CATEGORY_OPTIONS.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
         </select>
         <select value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}
-          className="px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:border-violet-400 bg-white">
+          className="px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:border-[#37383C] bg-white">
           <option value="">전체 상태</option>
           <option value="ACTIVE">모집중</option>
           <option value="CLOSED">마감</option>

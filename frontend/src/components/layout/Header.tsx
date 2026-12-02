@@ -14,7 +14,8 @@ import { getSocket } from '@/lib/socket';
 import { ChatRoom } from '@/types';
 import { useNotifications } from '@/hooks/useNotifications';
 import InstallGuideModal from '@/components/common/InstallGuideModal';
-import { GradeIcon, formatScore } from '@/components/common/Icons';
+import { GradeIcon, formatScore, DefaultAvatar } from '@/components/common/Icons';
+import { StaffBadge, GradeText } from '@/components/common/GradeStaff';
 
 const navItems = [
   { label: '구인구직', href: '/jobs' },
@@ -153,7 +154,7 @@ export default function Header() {
               onClick={() => setShowInstall(true)}
               style={{
                 display: 'flex', alignItems: 'center', gap: 5,
-                background: '#EAEBEC', color: '#171719',
+                background: '#F1F2F4', color: '#37383C',
                 border: 'none', borderRadius: 99,
                 padding: '6px 12px', fontSize: 12,
                 fontWeight: 600, cursor: 'pointer',
@@ -202,12 +203,7 @@ export default function Header() {
                   background: '#F4F4F5', overflow: 'hidden',
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
                 }}>
-                  {user?.profileImage ? (
-                    <img src={user.profileImage} alt=""
-                      style={{ width: '100%', height: '100%', objectFit: 'cover' }}/>
-                  ) : (
-                    <User size={18} color="#1C1C1C" />
-                  )}
+                  <StaffBadge grade={user?.noteGrade} score={user?.trustScore} size={32} />
                 </div>
                 <span style={{ fontSize: 14, color: '#374151', fontWeight: 500 }}>
                   {user?.nickname}
@@ -219,7 +215,7 @@ export default function Header() {
                 style={{
                   display: 'none',
                   padding: '8px 16px',
-                  background: '#EAEBEC', color: '#171719',
+                  background: '#37383C', color: '#FFFFFF',
                   borderRadius: 8, textDecoration: 'none',
                   fontSize: 14, fontWeight: 600,
                 }}>
@@ -308,20 +304,14 @@ export default function Header() {
               flexShrink: 0,
               display: 'flex', alignItems: 'center', justifyContent: 'center',
             }}>
-              {user.profileImage ? (
-                <img src={user.profileImage} alt=""
-                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}/>
-              ) : (
-                <User size={24} color="#1C1C1C" />
-              )}
+              <StaffBadge grade={user.noteGrade} score={user.trustScore} size={48} />
             </div>
             <div>
               <div style={{ fontWeight: 600, fontSize: 15 }}>
                 {user.nickname}
               </div>
               <div style={{ fontSize: 12, color: '#1C1C1C', marginTop: 2, display: 'flex', alignItems: 'center', gap: 3 }}>
-                <GradeIcon grade={user.noteGrade} size={13} />
-                {formatScore(user.trustScore)}
+                <GradeText grade={user.noteGrade} score={user.trustScore} style={{ fontSize: 12 }} />
               </div>
             </div>
           </div>
@@ -400,8 +390,8 @@ export default function Header() {
           ) : (
             <Link href="/login" style={{
               display: 'block', textAlign: 'center',
-              padding: '12px', background: '#EAEBEC',
-              color: '#171719', borderRadius: 8,
+              padding: '12px', background: '#37383C',
+              color: '#FFFFFF', borderRadius: 8,
               fontSize: 15, fontWeight: 600,
               textDecoration: 'none',
             }}>

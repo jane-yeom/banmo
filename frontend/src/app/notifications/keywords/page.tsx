@@ -92,12 +92,12 @@ export default function KeywordsPage() {
           onKeyDown={(e) => { if (e.key === 'Enter') handleAdd(); }}
           placeholder='예) 피아노, 강남, 콩쿠르...'
           maxLength={20}
-          className="flex-1 rounded-xl border border-gray-200 px-4 py-2.5 text-sm focus:border-violet-400 focus:outline-none"
+          className="flex-1 rounded-xl border border-gray-200 px-4 py-2.5 text-sm focus:border-[#37383C] focus:outline-none"
         />
         <button
           onClick={handleAdd}
           disabled={!input.trim() || addMutation.isPending}
-          className="rounded-xl bg-violet-700 px-4 py-2.5 text-sm font-medium text-white hover:bg-violet-800 disabled:opacity-50 transition-colors"
+          className="rounded-xl bg-[#37383C] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#2A2B2F] disabled:opacity-50 transition-colors"
         >
           추가
         </button>
@@ -126,11 +126,11 @@ export default function KeywordsPage() {
             <div
               key={kw.id}
               className={`flex items-center justify-between rounded-2xl border px-4 py-3 transition-colors ${
-                kw.isActive ? 'border-violet-100 bg-violet-50' : 'border-gray-100 bg-gray-50'
+                kw.isActive ? 'border-[#E1E2E4] bg-[#F1F2F4]' : 'border-gray-100 bg-gray-50'
               }`}
             >
               <div className="flex items-center gap-3">
-                <p className={`text-sm font-medium ${kw.isActive ? 'text-violet-700' : 'text-gray-400 line-through'}`}>
+                <p className={`text-sm font-medium ${kw.isActive ? 'text-[#37383C]' : 'text-gray-400 line-through'}`}>
                   {kw.keyword}
                 </p>
               </div>
@@ -143,7 +143,7 @@ export default function KeywordsPage() {
                     onChange={() => toggleMutation.mutate(kw.id)}
                     className="sr-only peer"
                   />
-                  <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-violet-600" />
+                  <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#37383C]" />
                 </label>
                 {/* 삭제 */}
                 <button
@@ -160,9 +160,9 @@ export default function KeywordsPage() {
       )}
 
       {/* 안내 */}
-      <div className="mt-6 rounded-2xl bg-violet-50 border border-violet-100 p-4">
-        <p className="text-xs text-violet-600 font-medium mb-1">이렇게 활용해보세요</p>
-        <p className="text-xs text-violet-500 leading-relaxed">
+      <div className="mt-6 rounded-2xl bg-[#F1F2F4] border border-[#E1E2E4] p-4">
+        <p className="text-xs text-[#37383C] font-medium mb-1">이렇게 활용해보세요</p>
+        <p className="text-xs text-[#70737C] leading-relaxed">
           "피아노", "강남", "콩쿠르" 등 원하는 키워드를 등록하면
           해당 단어가 포함된 공고가 올라올 때 알림을 드려요.
         </p>

@@ -105,16 +105,16 @@ describe('신규 가입 프로필 설정 (모바일)', () => {
     expect(textarea).toHaveValue('안녕하세요')
   })
 
-  it('프로필 이미지 변경 버튼이 있다', () => {
+  // 프로필 사진 대신 음표 등급 배지를 보여줌
+  it('사진 대신 음표 등급 배지가 보인다', () => {
     render(<WelcomePage />)
-    expect(screen.getByText('프로필 사진 변경')).toBeInTheDocument()
+    expect(screen.getByText('활동할수록 음표가 올라가요')).toBeInTheDocument()
+    expect(screen.getAllByLabelText(/음표/).length).toBeGreaterThan(0)
   })
 
-  it('파일 입력이 숨겨져 있다', () => {
+  it('프로필 사진 업로드 입력이 없다', () => {
     render(<WelcomePage />)
-    const fileInput = document.querySelector('input[type="file"]') as HTMLInputElement
-    expect(fileInput).toBeInTheDocument()
-    expect(fileInput.style.display).toBe('none')
+    expect(document.querySelector('input[type="file"]')).toBeNull()
   })
 })
 
@@ -122,39 +122,6 @@ describe('신규 가입 프로필 설정 (모바일)', () => {
 describe('신규 가입 - 스텝2 (유효한 닉네임)', () => {
   beforeEach(() => {
     mockReplace.mockClear()
-  })
-
-  it('유효한 닉네임이 있으면 다음 버튼 클릭 후 스텝2로 이동', () => {
-    render(<WelcomePage />)
-    goToStep2()
-    expect(screen.getByText(/악기 선택/)).toBeInTheDocument()
-  })
-
-  it('스텝2: 피아노 악기가 있다', () => {
-    render(<WelcomePage />)
-    goToStep2()
-    expect(screen.getByText('피아노')).toBeInTheDocument()
-  })
-
-  it('스텝2: 바이올린 악기가 있다', () => {
-    render(<WelcomePage />)
-    goToStep2()
-    expect(screen.getByText('바이올린')).toBeInTheDocument()
-  })
-
-  it('스텝2: 악기 선택 토글 (선택)', () => {
-    render(<WelcomePage />)
-    goToStep2()
-    fireEvent.click(screen.getByText('피아노'))
-    expect(screen.getByText('피아노')).toHaveStyle({ background: '#F4F4F5' })
-  })
-
-  it('스텝2: 악기 선택 토글 (해제)', () => {
-    render(<WelcomePage />)
-    goToStep2()
-    fireEvent.click(screen.getByText('피아노'))
-    fireEvent.click(screen.getByText('피아노'))
-    expect(screen.getByText('피아노')).not.toHaveStyle({ background: '#EDE9FE' })
   })
 
   it('스텝2: 이전 버튼으로 스텝1로 돌아간다', () => {

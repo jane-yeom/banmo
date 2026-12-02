@@ -15,8 +15,11 @@ const ResumeViewer = dynamic(() => import('@/components/common/ResumeViewer'), {
 import ReviewModal from '@/components/common/ReviewModal';
 import { extractYoutubeId, getYoutubeEmbedUrl, getYoutubeThumbnail } from '@/lib/youtube';
 import { Play, FileText, ChevronRight, Star, Share, UserRound, Briefcase, Video } from 'lucide-react';
-import { CheckIcon, GradeIcon, normalizeGrade, formatScore } from '@/components/common/Icons';
+import { CheckIcon, GradeIcon, normalizeGrade, formatScore, DefaultAvatar } from '@/components/common/Icons';
 import toast from 'react-hot-toast';
+import StatusBadge, { postStatusBadge } from '@/components/common/StatusBadge';
+import LoginGate from '@/components/common/LoginGate';
+import { StaffBadge, GradeText } from '@/components/common/GradeStaff';
 
 function YoutubeIcon({ size = 16, color = '#FF0000' }: { size?: number; color?: string }) {
   return (
@@ -213,18 +216,7 @@ export default function ProfilePage() {
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               border: '1px solid rgba(112,115,124,0.16)',
             }}>
-              {user.profileImage ? (
-                <Image
-                  src={user.profileImage}
-                  alt={user.nickname ?? '프로필'}
-                  width={88} height={88}
-                  style={{ width: 88, height: 88, objectFit: 'cover', display: 'block' }}
-                />
-              ) : (
-                <span style={{ fontSize: 34, fontWeight: 700, color: '#989BA2' }}>
-                  {(user.nickname ?? '?')[0]}
-                </span>
-              )}
+              <StaffBadge grade={user.noteGrade} score={user.trustScore} size={88} />
             </div>
 
             <div style={{ minWidth: 0, flex: 1 }}>
@@ -249,8 +241,7 @@ export default function ProfilePage() {
 
               {/* 등급 */}
               <div style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 15, fontWeight: 600, color: '#171719', marginBottom: 6 }}>
-                <GradeIcon grade={gradeKey} size={18} />
-                <span style={{ fontVariantNumeric: 'tabular-nums' }}>{formatScore(user.trustScore)}</span>
+                <GradeText grade={user.noteGrade} score={user.trustScore} style={{ fontSize: 15, color: '#37383C', fontWeight: 600 }} />
               </div>
 
               {/* 부가 정보 */}
@@ -262,15 +253,16 @@ export default function ProfilePage() {
             </div>
           </div>
 
+          <LoginGate description="로그인하면 소개·이력·연주 영상·후기를 모두 볼 수 있어요.">
           {/* ── 버튼 ── */}
           <div style={{ display: 'flex', gap: 8, marginBottom: 28 }}>
             {isMyProfile ? (
               <Link href="/profile/edit" style={outlineBtn}>프로필 편집</Link>
             ) : (
-              <button onClick={() => setShowResume(true)} style={outlineBtn}>이력서 보기</button>
+              <button onClick={() => setShowResume(true)} style={{ ...outlineBtn, background: '#37383C', color: '#FFFFFF' }}>이력서 보기</button>
             )}
             {isMyProfile && (
-              <button onClick={() => setShowResume(true)} style={outlineBtn}>이력서 보기</button>
+              <button onClick={() => setShowResume(true)} style={{ ...outlineBtn, background: '#37383C', color: '#FFFFFF' }}>이력서 보기</button>
             )}
             <button onClick={handleShare} aria-label="프로필 공유" style={{ ...outlineBtn, flex: 'none', width: 48, padding: 0 }}>
               <Share size={18} strokeWidth={1.8} />
@@ -365,10 +357,7 @@ export default function ProfilePage() {
                             display: 'flex', alignItems: 'center', justifyContent: 'center',
                             fontSize: 12, fontWeight: 700, color: '#989BA2',
                           }}>
-                            {review.reviewer?.profileImage
-                              // eslint-disable-next-line @next/next/no-img-element
-                              ? <img src={review.reviewer.profileImage} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                              : (review.reviewer?.nickname ?? '?')[0]}
+                            <StaffBadge grade={review.reviewer?.noteGrade} score={review.reviewer?.trustScore} size={28} />
                           </div>
                           <span style={{ fontSize: 14, fontWeight: 600, color: '#171719' }}>{review.reviewer?.nickname ?? '익명'}</span>
                         </div>
@@ -412,6 +401,7 @@ export default function ProfilePage() {
               )}
             </Section>
           </div>
+          </LoginGate>
         </div>
       </div>
     </>
@@ -423,7 +413,7 @@ export default function ProfilePage() {
 const outlineBtn: React.CSSProperties = {
   flex: 1, height: 48,
   display: 'flex', alignItems: 'center', justifyContent: 'center',
-  background: '#EAEBEC', color: '#171719',
+  background: '#F1F2F4', color: '#37383C',
   border: 'none', borderRadius: 12,
   fontSize: 15, fontWeight: 600, cursor: 'pointer', textDecoration: 'none',
 };
@@ -434,8 +424,8 @@ const textBtn: React.CSSProperties = {
 };
 
 const CATEGORY_LABEL: Record<string, string> = {
-  JOB_OFFER: '반주자 구함', JOB_SEEK: '반주 할게요',
-  LESSON_OFFER: '레슨 구함', LESSON_SEEK: '레슨 할게요',
+  JOB_OFFER: '반주자 구함', JOB_SEEK: '반주 지원',
+  LESSON_OFFER: '레슨 구함', LESSON_SEEK: '레슨 지원',
   PERFORMANCE: '공연도우미', AFTERSCHOOL: '방과후 교사', ETC: '기타',
   PROMO_CONCERT: '공연/연주회', PROMO_SPACE: '연습실', PROMO_CONTEST: '콩쿨',
   TRADE_LESSON: '레슨 양도', TRADE_SPACE: '연습실 양도', TRADE_TICKET: '티켓 양도', TRADE_INSTRUMENT: '중고 악기',
@@ -455,9 +445,7 @@ function Section({ title, count, badge, extra, action, children }: {
         <h2 style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 16, fontWeight: 700, color: '#171719', margin: 0 }}>
           {title}
           {count !== undefined && count > 0 && <span style={{ fontWeight: 600, color: '#989BA2' }}>{count}</span>}
-          {badge && (
-            <span style={{ fontSize: 11, fontWeight: 600, color: '#70737C', background: '#F4F4F5', borderRadius: 6, padding: '2px 6px' }}>{badge}</span>
-          )}
+          {badge && <StatusBadge status="PRIVATE" label={badge} />}
           {extra}
         </h2>
         {action}

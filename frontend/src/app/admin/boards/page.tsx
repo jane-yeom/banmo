@@ -121,7 +121,7 @@ export default function AdminBoardsPage() {
           placeholder="제목 검색"
           value={search}
           onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-          className="flex-1 min-w-[200px] px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:border-violet-400"
+          className="flex-1 min-w-[200px] px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:border-[#37383C]"
         />
         <div className="flex rounded-lg overflow-hidden border border-gray-200">
           {[
@@ -134,7 +134,7 @@ export default function AdminBoardsPage() {
               onClick={() => { setType(tab.value); setPage(1); }}
               className={`px-4 py-2 text-sm font-medium transition-colors ${
                 type === tab.value
-                  ? 'bg-violet-600 text-white'
+                  ? 'bg-[#37383C] text-white'
                   : 'text-gray-600 hover:bg-gray-50'
               }`}
             >

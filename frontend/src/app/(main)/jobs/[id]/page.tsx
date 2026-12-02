@@ -17,6 +17,9 @@ import { useAuthStore } from '@/store/auth.store';
 import apiClient from '@/lib/axios';
 import NoteGradeBadge from '@/components/common/NoteGradeBadge';
 import PayBadge from '@/components/common/PayBadge';
+import StatusBadge, { postStatusBadge } from '@/components/common/StatusBadge';
+import LoginGate from '@/components/common/LoginGate';
+import { StaffBadge, GradeText } from '@/components/common/GradeStaff';
 const ResumeViewer = dynamic(() => import('@/components/common/ResumeViewer'), { ssr: false });
 // TODO: 유료 기능 활성화시 주석 해제
 // import PremiumModal from '@/components/payment/PremiumModal';
@@ -113,7 +116,7 @@ function ApplyModal({
           <button
             onClick={() => applyMutation.mutate()}
             disabled={applyMutation.isPending}
-            className="flex-1 rounded-xl bg-[#EAEBEC] py-2.5 text-sm font-semibold text-[#171719] hover:bg-[#E1E2E4] disabled:opacity-60"
+            className="flex-1 rounded-xl bg-[#37383C] py-2.5 text-sm font-semibold text-white hover:bg-[#2A2B2F] disabled:opacity-60"
           >
             {applyMutation.isPending ? '지원 중...' : '지원 완료'}
           </button>
@@ -283,26 +286,6 @@ export default function JobDetailPage() {
       </div>
     );
 
-  // 비로그인 차단 — 목록은 볼 수 있지만 상세는 로그인 필요
-  if (mounted && !user)
-    return (
-      <div className="flex flex-col items-center justify-center py-32 px-8 text-center">
-        <p className="text-lg font-bold text-gray-800 mb-2">로그인이 필요해요</p>
-        <p className="text-sm text-gray-500 mb-6">공고 상세 내용은 회원만 볼 수 있습니다.</p>
-        <Link
-          href={`/login?redirect=/jobs/${id}`}
-          style={{
-            background: '#EAEBEC', color: '#171719',
-            padding: '12px 32px', borderRadius: 12,
-            fontSize: 14, fontWeight: 700, textDecoration: 'none',
-          }}
-        >
-          로그인하기
-        </Link>
-        <Link href="/jobs" className="mt-4 text-sm text-gray-400 hover:underline">목록으로 돌아가기</Link>
-      </div>
-    );
-
   const isOwner = user?.id === post.author.id;
   const canApply = APPLY_CATEGORIES.has(post.category);
 
@@ -353,13 +336,8 @@ export default function JobDetailPage() {
 
         {/* 거래완료 배지 */}
         {(post as any).isCompleted && (
-          <div style={{
-            display: 'inline-flex', alignItems: 'center', gap: 6,
-            background: '#EAF6EF', border: '1px solid #5AAB7A',
-            borderRadius: 99, padding: '6px 14px', marginBottom: 12,
-          }}>
-            <div style={{ width: 8, height: 8, borderRadius: '50%', background: '#5AAB7A' }}/>
-            <span style={{ fontSize: 13, fontWeight: 700, color: '#5AAB7A' }}>거래완료</span>
+          <div style={{ marginBottom: 12 }}>
+            <StatusBadge status="COMPLETED" size="md" />
           </div>
         )}
 
@@ -375,11 +353,7 @@ export default function JobDetailPage() {
             </span>
           )}
           */}
-          <span className={`ml-auto rounded-full px-3 py-1 text-xs font-medium ${
-            post.status === 'ACTIVE' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'
-          }`}>
-            {post.status === 'ACTIVE' ? '모집중' : post.status === 'CLOSED' ? '마감' : '숨김'}
-          </span>
+          <StatusBadge status={postStatusBadge(post.status)} style={{ marginLeft: 'auto' }} />
         </div>
 
         {/* 제목 + 찜 버튼 */}
@@ -387,11 +361,11 @@ export default function JobDetailPage() {
           <div className="flex-1">
             <h1 className={`text-2xl font-bold ${post.status === 'CLOSED' ? 'text-gray-400 line-through' : 'text-gray-900'}`}>{post.title}</h1>
             {(post as any).isEdited && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 11, color: '#9CA3AF', marginTop: 4 }}>
-                <span>수정됨</span>
-                {(post as any).editedAt && (
-                  <span>· {new Date((post as any).editedAt).toLocaleDateString('ko-KR')}</span>
-                )}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginTop: 6 }}>
+                <StatusBadge
+                  status="EDITED"
+                  label={(post as any).editedAt ? `수정됨 · ${new Date((post as any).editedAt).toLocaleDateString('ko-KR')}` : '수정됨'}
+                />
               </div>
             )}
           </div>
@@ -424,6 +398,7 @@ export default function JobDetailPage() {
           </div>
         )}
 
+        <LoginGate>
         {/* 페이 */}
         <div className="mb-6 rounded-2xl p-5" style={{
           background: post.status === 'CLOSED' ? '#F9FAFB' : '#F4F4F5',
@@ -464,11 +439,11 @@ export default function JobDetailPage() {
 
         {/* 작성자 프로필 */}
         <div className="mb-8 flex items-center gap-4 rounded-xl border border-gray-100 bg-white p-4">
-          <Avatar src={post.author.profileImage} nickname={post.author.nickname} size={52} />
+          <StaffBadge grade={post.author.noteGrade} score={post.author.trustScore} size={52} />
           <div className="flex-1 min-w-0">
             <p className="font-semibold text-gray-900">{post.author.nickname ?? '익명'}</p>
-            <div className="mt-1 flex items-center gap-2">
-              <NoteGradeBadge grade={post.author.noteGrade} score={post.author.trustScore} />
+            <div className="mt-1">
+              <GradeText grade={post.author.noteGrade} score={post.author.trustScore} />
             </div>
           </div>
           <Link
@@ -526,12 +501,12 @@ export default function JobDetailPage() {
                           padding: '14px 16px',
                         }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                            <Avatar src={app.applicant.profileImage} nickname={app.applicant.nickname} size={40} />
+                            <Avatar grade={(app.applicant as any).noteGrade} score={(app.applicant as any).trustScore} size={40} />
                             <div style={{ flex: 1, minWidth: 0 }}>
                               <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                                 <p style={{ fontWeight: 600, fontSize: 14, color: '#1A1A1A' }}>{app.applicant.nickname ?? '익명'}</p>
                                 {isAccepted && (
-                                  <span style={{ fontSize: 11, fontWeight: 700, color: 'white', background: '#1C1C1C', borderRadius: 99, padding: '2px 8px' }}>채택됨</span>
+                                  <StatusBadge status="ADOPTED" />
                                 )}
                               </div>
                               {app.message && (
@@ -549,7 +524,7 @@ export default function JobDetailPage() {
                                       .then(() => { toast.success('채택되었습니다'); qc.invalidateQueries({ queryKey: ['postApplicants', id] }); })
                                       .catch(() => toast.error('채택에 실패했습니다'));
                                   }}
-                                  style={{ padding: '6px 12px', background: '#EAEBEC', color: '#171719', border: 'none', borderRadius: 8, fontSize: 12, fontWeight: 600, cursor: 'pointer' }}
+                                  style={{ padding: '6px 12px', background: '#37383C', color: '#FFFFFF', border: 'none', borderRadius: 8, fontSize: 12, fontWeight: 600, cursor: 'pointer' }}
                                 >
                                   채택
                                 </button>
@@ -638,7 +613,7 @@ export default function JobDetailPage() {
               <Link
                 href={`/jobs/${id}/edit`}
                 className="flex-1 rounded-xl py-3.5 text-center text-base font-semibold transition-colors"
-                style={{ background: '#F7F7F8', color: '#70737C', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}
+                style={{ background: '#F1F2F4', color: '#37383C', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}
               >
                 <Pencil size={15} strokeWidth={2} /> 수정하기
               </Link>
@@ -659,7 +634,7 @@ export default function JobDetailPage() {
                 onClick={handleChat}
                 disabled={createRoom.isPending || post.status === 'CLOSED'}
                 className="flex-1 rounded-xl py-3.5 text-base font-semibold transition-colors disabled:opacity-60"
-                style={{ background: post.status === 'CLOSED' ? '#F4F4F5' : '#EAEBEC', color: post.status === 'CLOSED' ? '#C2C4C8' : '#171719', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}
+                style={{ background: post.status === 'CLOSED' ? '#F4F4F5' : '#37383C', color: post.status === 'CLOSED' ? '#C2C4C8' : '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}
               >
                 {post.status === 'CLOSED' ? '마감된 공고' : <><MessageCircle size={18} strokeWidth={2} /> 채팅하기</>}
               </button>
@@ -670,7 +645,7 @@ export default function JobDetailPage() {
                     setShowApply(true);
                   }}
                   className="flex-1 rounded-xl py-3.5 text-base font-semibold transition-colors"
-                  style={{ background: '#F7F7F8', color: '#70737C', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}
+                  style={{ background: '#F1F2F4', color: '#37383C', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}
                 >
                   <Send size={16} strokeWidth={2} /> 지원하기
                 </button>
@@ -693,6 +668,7 @@ export default function JobDetailPage() {
             )}
           </div>
         )}
+        </LoginGate>
       </div>
     </>
   );

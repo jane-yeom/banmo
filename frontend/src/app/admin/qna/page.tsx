@@ -106,7 +106,7 @@ export default function AdminQnaPage() {
         <div className="flex gap-1">
           <button
             onClick={() => { setAnswerModal(q); setAnswer(q.answer ?? ''); }}
-            className="px-2 py-1 text-xs rounded bg-violet-100 hover:bg-violet-200 text-violet-700">
+            className="px-2 py-1 text-xs rounded bg-[#F1F2F4] hover:bg-[#E1E2E4] text-[#37383C]">
             {q.status === 'ANSWERED' ? '답변수정' : '답변하기'}
           </button>
           <button
@@ -134,7 +134,7 @@ export default function AdminQnaPage() {
               onClick={() => { setStatusFilter(tab.value); setPage(1); }}
               className={`px-4 py-2 text-sm font-medium transition-colors ${
                 statusFilter === tab.value
-                  ? 'bg-violet-600 text-white'
+                  ? 'bg-[#37383C] text-white'
                   : 'text-gray-600 hover:bg-gray-50'
               }`}
             >
@@ -145,7 +145,7 @@ export default function AdminQnaPage() {
         <select
           value={category}
           onChange={(e) => { setCategory(e.target.value); setPage(1); }}
-          className="px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:border-violet-400 bg-white"
+          className="px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:border-[#37383C] bg-white"
         >
           <option value="">전체 카테고리</option>
           {Object.entries(CAT_LABEL).map(([v, l]) => (
@@ -195,7 +195,7 @@ export default function AdminQnaPage() {
               value={answer}
               onChange={(e) => setAnswer(e.target.value)}
               placeholder="답변을 입력하세요"
-              className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm h-32 resize-none focus:outline-none focus:border-violet-400 mb-4"
+              className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm h-32 resize-none focus:outline-none focus:border-[#37383C] mb-4"
             />
 
             <div className="flex gap-2">
@@ -204,7 +204,7 @@ export default function AdminQnaPage() {
               <button
                 onClick={() => answerMut.mutate({ id: answerModal.id, answer })}
                 disabled={!answer || answerMut.isPending}
-                className="flex-1 py-2 rounded-lg bg-violet-600 text-white text-sm font-medium hover:bg-violet-700 disabled:opacity-50">
+                className="flex-1 py-2 rounded-lg bg-[#37383C] text-white text-sm font-medium hover:bg-[#2A2B2F] disabled:opacity-50">
                 답변 등록
               </button>
             </div>

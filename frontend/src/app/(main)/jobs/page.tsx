@@ -194,7 +194,7 @@ export default function JobsPage() {
               <p style={{ fontSize: 11, fontWeight: 600, color: '#9CA3AF', marginBottom: 8, letterSpacing: '0.05em' }}>
                 최대 페이: {payMax < 500000 ? `${(payMax / 10000).toFixed(0)}만원` : '무제한'}
               </p>
-              <input type="range" min={0} max={500000} step={10000} value={payMax} onChange={(e) => setPayMax(Number(e.target.value))} style={{ width: '100%', accentColor: '#1C1C1C' }} />
+              <input type="range" min={0} max={500000} step={10000} value={payMax} onChange={(e) => setPayMax(Number(e.target.value))} className="range-gray" style={{ ['--fill' as any]: `${(payMax / 500000) * 100}%` }} />
             </div>
           </div>
         )}

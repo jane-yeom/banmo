@@ -167,8 +167,8 @@ export default function InstrumentSelect({
           <div style={{ padding: '10px 14px', borderTop: '0.5px solid #F4F4F5', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span style={{ fontSize: 12, color: '#9CA3AF' }}>{value.length}/{maxCount}개 선택</span>
             <button onClick={() => setOpen(false)} style={{
-              padding: '6px 16px', background: '#EAEBEC',
-              color: '#171719', border: 'none', borderRadius: 8,
+              padding: '6px 16px', background: '#37383C',
+              color: '#FFFFFF', border: 'none', borderRadius: 8,
               fontSize: 13, fontWeight: 600, cursor: 'pointer',
             }}>
               완료

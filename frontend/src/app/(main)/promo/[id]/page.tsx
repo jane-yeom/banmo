@@ -13,6 +13,10 @@ import dynamic from 'next/dynamic';
 const ImageGallery = dynamic(() => import('@/components/common/ImageGallery'), { ssr: false });
 import { MapPin, Music, Coins, Calendar, Eye, MessageCircle, Pencil, AlertCircle } from 'lucide-react';
 import ReportModal from '@/components/common/ReportModal';
+import { DefaultAvatar } from '@/components/common/Icons';
+import StatusBadge, { postStatusBadge } from '@/components/common/StatusBadge';
+import LoginGate from '@/components/common/LoginGate';
+import { StaffBadge, GradeText } from '@/components/common/GradeStaff';
 
 const CATEGORY_LABEL: Record<string, string> = {
   PROMO_CONCERT: '공연/연주회',
@@ -67,7 +71,7 @@ export default function PromoDetailPage() {
     return (
       <div className="flex flex-col items-center justify-center py-32 text-gray-400">
         <p>게시글을 찾을 수 없습니다.</p>
-        <Link href="/promo" className="mt-4 text-pink-600 hover:underline">목록으로</Link>
+        <Link href="/promo" className="mt-4 text-[#37383C] hover:underline">목록으로</Link>
       </div>
     );
   }
@@ -94,42 +98,25 @@ export default function PromoDetailPage() {
 
         {/* 공연 일시 배지 (PROMO_CONCERT) */}
         {post.category === 'PROMO_CONCERT' && eventDateAt && (
-          <div style={{
-            display: 'inline-flex', alignItems: 'center', gap: 6,
-            background: isEventPast ? '#F7F7F8' : '#F4F4F5',
-            border: `1px solid ${isEventPast ? '#EAEBEC' : '#1C1C1C'}`,
-            borderRadius: 99, padding: '6px 14px', marginBottom: 12,
-          }}>
-            <Calendar size={13} strokeWidth={1.8}
-              color={isEventPast ? '#9CA3AF' : '#1C1C1C'} />
-            <span style={{
-              fontSize: 12, fontWeight: 600,
-              color: isEventPast ? '#9CA3AF' : '#000000',
-            }}>
-              {isEventPast ? '공연 종료' : '공연 예정'}
-            </span>
+          <div style={{ marginBottom: 12 }}>
+            <StatusBadge status={isEventPast ? 'EVENT_ENDED' : 'EVENT_UPCOMING'} size="md" />
           </div>
         )}
 
         {/* 카테고리 배지 */}
         <div className="mb-3 flex items-center gap-2 flex-wrap">
-          <span className="rounded-full bg-pink-100 px-3 py-1 text-sm font-medium text-pink-700">
+          <span className="rounded-full bg-[#F1F2F4] px-3 py-1 text-sm font-medium text-[#37383C]">
             {CATEGORY_LABEL[post.category] ?? post.category}
           </span>
           {post.isPremium && (
-            <span className="rounded-full bg-amber-400 px-3 py-1 text-sm font-bold text-white">
-              프리미엄
-            </span>
+            <StatusBadge status="PREMIUM" />
           )}
-          <span className={`ml-auto rounded-full px-3 py-1 text-xs font-medium ${
-            post.status === 'ACTIVE' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'
-          }`}>
-            {post.status === 'ACTIVE' ? '모집중' : post.status === 'CLOSED' ? '마감' : '숨김'}
-          </span>
+          <StatusBadge status={postStatusBadge(post.status)} style={{ marginLeft: 'auto' }} />
         </div>
 
         <h1 className="text-2xl font-bold text-gray-900 mb-4">{post.title}</h1>
 
+        <LoginGate>
         {/* 기본 정보 */}
         <div className="mb-6 grid grid-cols-2 gap-3">
           {(post as any).eventDate && (
@@ -156,29 +143,14 @@ export default function PromoDetailPage() {
 
         {/* 작성자 */}
         <div className="mb-8 flex items-center gap-4 rounded-xl border border-gray-100 bg-white p-4">
-          {post.author.profileImage ? (
-            <Image
-              src={post.author.profileImage}
-              alt="프로필"
-              width={52}
-              height={52}
-              className="rounded-full object-cover flex-shrink-0"
-            />
-          ) : (
-            <div
-              className="flex-shrink-0 rounded-full bg-pink-200 flex items-center justify-center text-pink-700 text-xl font-bold"
-              style={{ width: 52, height: 52 }}
-            >
-              {(post.author.nickname ?? '?')[0]}
-            </div>
-          )}
+          <StaffBadge grade={post.author.noteGrade} score={post.author.trustScore} size={52} />
           <div className="flex-1 min-w-0">
             <p className="font-semibold text-gray-900">{post.author.nickname ?? '익명'}</p>
-            <div className="mt-1 flex items-center gap-2">
-              <NoteGradeBadge grade={post.author.noteGrade} score={post.author.trustScore} />
+            <div className="mt-1">
+              <GradeText grade={post.author.noteGrade} score={post.author.trustScore} />
             </div>
           </div>
-          <Link href={`/profile/${post.author.id}`} className="flex-shrink-0 text-sm text-pink-600 hover:underline">
+          <Link href={`/profile/${post.author.id}`} className="flex-shrink-0 text-sm hover:underline" style={{ color: '#1C1C1C' }}>
             프로필 보기
           </Link>
         </div>
@@ -198,8 +170,8 @@ export default function PromoDetailPage() {
           <div className="flex gap-3">
             <Link
               href={`/write/promo/edit/${id}`}
-              className="flex-1 rounded-xl border-2 py-3.5 text-center text-base font-semibold transition-colors"
-              style={{ borderColor: '#1C1C1C', color: '#1C1C1C', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}
+              className="flex-1 rounded-xl py-3.5 text-center text-base font-semibold transition-colors"
+              style={{ background: '#F1F2F4', color: '#37383C', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}
             >
               <Pencil size={15} strokeWidth={2} /> 수정하기
             </Link>
@@ -209,8 +181,8 @@ export default function PromoDetailPage() {
             <button
               onClick={handleChat}
               disabled={createRoom.isPending}
-              className="w-full rounded-xl bg-pink-600 py-3.5 text-base font-semibold text-white hover:bg-pink-700 transition-colors disabled:opacity-60"
-              style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}
+              className="w-full rounded-xl py-3.5 text-base font-semibold transition-colors disabled:opacity-60"
+              style={{ background: '#37383C', color: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}
             >
               <MessageCircle size={18} strokeWidth={2} /> 채팅하기
             </button>
@@ -231,6 +203,7 @@ export default function PromoDetailPage() {
             )}
           </div>
         )}
+        </LoginGate>
       </div>
     </>
   );
@@ -240,7 +213,7 @@ function InfoItem({ icon: Icon, label, value, color = '#1C1C1C', colSpan }: { ic
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 12, gridColumn: colSpan ? 'span 2' : undefined }} className="rounded-xl border border-gray-100 bg-white p-3">
       <div style={{
-        width: 34, height: 34, background: '#FEE2E2',
+        width: 34, height: 34, background: '#F4F4F5',
         borderRadius: 10, display: 'flex',
         alignItems: 'center', justifyContent: 'center',
         flexShrink: 0,

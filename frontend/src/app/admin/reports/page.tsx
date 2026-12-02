@@ -14,7 +14,7 @@ const REASON_LABEL: Record<string, string> = {
 const TARGET_LABEL: Record<string, string> = { POST: '공고', USER: '유저', BOARD: '게시글' };
 const TARGET_COLOR: Record<string, string> = {
   POST: 'bg-blue-100 text-blue-600',
-  USER: 'bg-purple-100 text-purple-600',
+  USER: 'bg-[#F1F2F4] text-[#37383C]',
   BOARD: 'bg-green-100 text-green-600',
 };
 const STATUS_LABEL: Record<string, string> = {
@@ -109,7 +109,7 @@ export default function AdminReportsPage() {
         r.status === 'PENDING' || r.status === 'REVIEWED' ? (
           <button
             onClick={() => { setResolveModal(r); setSelectedAction('DISMISS'); setNote(''); }}
-            className="px-2 py-1 text-xs rounded bg-violet-100 hover:bg-violet-200 text-violet-700 font-medium">
+            className="px-2 py-1 text-xs rounded bg-[#F1F2F4] hover:bg-[#E1E2E4] text-[#37383C] font-medium">
             처리하기
           </button>
         ) : (
@@ -133,7 +133,7 @@ export default function AdminReportsPage() {
               onClick={() => { setStatusFilter(tab.value); setPage(1); }}
               className={`px-4 py-2 text-sm font-medium transition-colors ${
                 statusFilter === tab.value
-                  ? 'bg-violet-600 text-white'
+                  ? 'bg-[#37383C] text-white'
                   : 'text-gray-600 hover:bg-gray-50'
               }`}
             >
@@ -144,7 +144,7 @@ export default function AdminReportsPage() {
         <select
           value={targetType}
           onChange={(e) => { setTargetType(e.target.value); setPage(1); }}
-          className="px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:border-violet-400 bg-white"
+          className="px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:border-[#37383C] bg-white"
         >
           <option value="">전체 유형</option>
           <option value="POST">공고</option>
@@ -223,7 +223,7 @@ export default function AdminReportsPage() {
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder="처리 메모 (선택)"
-              className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm h-20 resize-none focus:outline-none focus:border-violet-400 mb-4"
+              className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm h-20 resize-none focus:outline-none focus:border-[#37383C] mb-4"
             />
 
             <div className="flex gap-2">
@@ -232,7 +232,7 @@ export default function AdminReportsPage() {
               <button
                 onClick={() => resolveMut.mutate({ id: resolveModal.id, action: selectedAction, note })}
                 disabled={resolveMut.isPending}
-                className="flex-1 py-2 rounded-lg bg-violet-600 text-white text-sm font-medium hover:bg-violet-700 disabled:opacity-50">
+                className="flex-1 py-2 rounded-lg bg-[#37383C] text-white text-sm font-medium hover:bg-[#2A2B2F] disabled:opacity-50">
                 처리 완료
               </button>
             </div>

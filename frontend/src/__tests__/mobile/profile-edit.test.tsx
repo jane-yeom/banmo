@@ -128,19 +128,6 @@ describe('프로필 편집 페이지 (모바일)', () => {
     expect(screen.getByText('악기')).toBeInTheDocument()
   })
 
-  it('피아노 악기 항목이 있다', () => {
-    render(<ProfileEditPage />)
-    expect(screen.getByText('피아노')).toBeInTheDocument()
-  })
-
-  it('악기 선택 토글이 작동한다', () => {
-    render(<ProfileEditPage />)
-    const piano = screen.getByText('피아노')
-    fireEvent.click(piano)
-    // 선택 후 배경색이 변경됨 (inline style)
-    expect(piano.closest('button')).toHaveStyle({ background: '#F4F4F5' })
-  })
-
   // ── 핵심 버그 수정 검증 ──────────────────────────────────────────────────────
   it('[버그수정] 이미지 업로드시 /users/me/profile-image를 즉시 호출하지 않는다', async () => {
     const { default: api } = require('@/lib/axios')

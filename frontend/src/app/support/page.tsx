@@ -6,47 +6,47 @@ import { HelpCircle, MessageCircle, Megaphone, LucideIcon } from 'lucide-react';
 const MENU_CARDS: { Icon: LucideIcon; iconColor: string; title: string; desc: string; href: string; color: string; border: string; textColor: string }[] = [
   {
     Icon: HelpCircle,
-    iconColor: '#6366F1',
+    iconColor: '#37383C',
     title: 'QnA',
     desc: '자주 묻는 질문을 확인하세요',
     href: '/support/qna',
-    color: 'from-indigo-50 to-indigo-100',
-    border: 'border-indigo-200',
-    textColor: 'text-indigo-700',
+    color: 'from-white to-white',
+    border: 'border-[#E1E2E4]',
+    textColor: 'text-[#171719]',
   },
   {
     Icon: MessageCircle,
-    iconColor: '#3B82F6',
+    iconColor: '#37383C',
     title: '문의하기',
     desc: '1:1 문의를 남겨주세요',
     href: '/support/contact',
-    color: 'from-blue-50 to-blue-100',
-    border: 'border-blue-200',
-    textColor: 'text-blue-700',
+    color: 'from-white to-white',
+    border: 'border-[#E1E2E4]',
+    textColor: 'text-[#171719]',
   },
   {
     Icon: Megaphone,
-    iconColor: '#D97706',
+    iconColor: '#37383C',
     title: '공지사항',
     desc: '서비스 공지를 확인하세요',
     href: '/support/notices',
-    color: 'from-amber-50 to-amber-100',
-    border: 'border-amber-200',
-    textColor: 'text-amber-700',
+    color: 'from-white to-white',
+    border: 'border-[#E1E2E4]',
+    textColor: 'text-[#171719]',
   },
 ];
 
 export default function SupportPage() {
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-white">
       <SubHeader title="고객센터" />
       {/* 상단 배너 */}
-      <div className="py-12 text-center text-white" style={{ background: 'linear-gradient(135deg, #1C1C1C, #4A52A0)' }}>
+      <div className="py-10 text-center" style={{ background: '#F7F7F8', color: '#171719' }}>
         <div className="mx-auto max-w-2xl px-4">
           <h1 className="text-3xl font-bold mb-2">고객센터</h1>
-          <p className="text-white/80 text-base mb-6">무엇을 도와드릴까요?</p>
+          <p className="text-[#70737C] text-base mb-6">무엇을 도와드릴까요?</p>
           <div className="mx-auto max-w-md">
-            <div className="flex items-center rounded-full bg-white/20 backdrop-blur-sm px-5 py-3 text-sm text-white/80">
+            <div className="flex items-center rounded-full bg-white border border-[#E1E2E4] px-5 py-3 text-sm text-[#989BA2]">
               <svg className="h-4 w-4 mr-2 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
               </svg>

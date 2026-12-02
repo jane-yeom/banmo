@@ -75,7 +75,7 @@ export default function AdminPaymentsPage() {
     {
       key: 'type', label: '결제유형',
       render: (p: AdminPayment) => (
-        <span className="px-2 py-0.5 rounded text-xs bg-violet-100 text-violet-700 whitespace-nowrap">
+        <span className="px-2 py-0.5 rounded text-xs bg-[#F1F2F4] text-[#37383C] whitespace-nowrap">
           {TYPE_LABEL[p.type] ?? p.type}
         </span>
       ),
@@ -126,8 +126,8 @@ export default function AdminPaymentsPage() {
           {
             label: '전체 결제액',
             value: `${(stats?.payments.totalAmount ?? 0).toLocaleString()}원`,
-            color: '#7C3AED',
-            bg: '#F5F3FF',
+            color: '#37383C',
+            bg: '#F7F7F8',
           },
           {
             label: '이번달 결제액',
@@ -158,7 +158,7 @@ export default function AdminPaymentsPage() {
         <select
           value={statusFilter}
           onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}
-          className="px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:border-violet-400 bg-white"
+          className="px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:border-[#37383C] bg-white"
         >
           <option value="">전체 상태</option>
           {Object.entries(STATUS_LABEL).map(([v, l]) => (
@@ -168,7 +168,7 @@ export default function AdminPaymentsPage() {
         <select
           value={typeFilter}
           onChange={(e) => { setTypeFilter(e.target.value); setPage(1); }}
-          className="px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:border-violet-400 bg-white"
+          className="px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:border-[#37383C] bg-white"
         >
           <option value="">전체 유형</option>
           {Object.entries(TYPE_LABEL).map(([v, l]) => (
@@ -219,7 +219,7 @@ export default function AdminPaymentsPage() {
               value={refundReason}
               onChange={(e) => setRefundReason(e.target.value)}
               placeholder="환불 사유를 입력하세요"
-              className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm h-24 resize-none focus:outline-none focus:border-violet-400 mb-4"
+              className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm h-24 resize-none focus:outline-none focus:border-[#37383C] mb-4"
             />
             <div className="flex gap-2">
               <button onClick={() => setRefundModal(null)}

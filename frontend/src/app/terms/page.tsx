@@ -70,7 +70,7 @@ export default function TermsPage() {
 
         <div style={{
           marginTop: 40, padding: 16,
-          background: '#F4F3F9', borderRadius: 12,
+          background: '#F7F7F8', borderRadius: 12,
           fontSize: 13, color: '#666',
         }}>
           문의: 고객센터 → 문의하기<br/>

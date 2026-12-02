@@ -29,9 +29,9 @@ const schema = z.object({
 type FormData = z.infer<typeof schema>;
 
 const TOP_TYPES = [
-  { value: 'offer', label: '구해요', desc: '반주자·레슨·학원 등 구하는 글' },
-  { value: 'seek',  label: '할게요', desc: '반주·레슨·학원취업 등 제공하는 글' },
-  { value: 'promo', label: '소식',   desc: '공연·연습실·콩쿨 정보' },
+  { value: 'offer', label: '모집중이에요', desc: '반주자·레슨·학원 등 구하는 글' },
+  { value: 'seek',  label: '일자리구해요', desc: '반주·레슨·학원취업 등 제공하는 글' },
+  { value: 'promo', label: '홍보해요',   desc: '공연·연습실·콩쿨 정보' },
 ] as const;
 
 const CATEGORIES_BY_TYPE: Record<string, { value: string; label: string }[]> = {
@@ -43,8 +43,8 @@ const CATEGORIES_BY_TYPE: Record<string, { value: string; label: string }[]> = {
     { value: 'ETC',          label: '기타' },
   ],
   seek: [
-    { value: 'JOB_SEEK',     label: '반주 할게요' },
-    { value: 'LESSON_SEEK',  label: '레슨 할게요' },
+    { value: 'JOB_SEEK',     label: '반주 지원' },
+    { value: 'LESSON_SEEK',  label: '레슨 지원' },
     { value: 'ETC',          label: '기타' },
   ],
   promo: [
@@ -241,23 +241,24 @@ export default function JobEditPage() {
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
         {/* 카테고리 */}
         <Field label="카테고리" error={errors.category?.message}>
-          {/* 상위 분류 */}
-          <div className="flex gap-2 mb-3">
+          {/* 상위 분류: 세그먼트 컨트롤 */}
+          <div className="flex gap-1 mb-3" style={{ padding: 4, background: '#F4F4F5', borderRadius: 14 }}>
             {TOP_TYPES.map(t => (
               <button type="button" key={t.value}
                 onClick={() => {
                   setTopType(t.value);
                   setValue('category', CATEGORIES_BY_TYPE[t.value][0].value);
                 }}
-                className="flex-1 rounded-xl border-2 py-3 text-center transition-all text-sm font-bold"
+                className="flex-1 py-3 text-center transition-all text-sm font-bold"
                 style={{
-                  borderColor: topType === t.value ? '#1C1C1C' : '#E5E7EB',
-                  background: topType === t.value ? '#1C1C1C' : 'white',
-                  color: topType === t.value ? 'white' : '#6B7280',
+                  borderRadius: 11, border: 'none',
+                  background: topType === t.value ? '#FFFFFF' : 'transparent',
+                  boxShadow: topType === t.value ? '0 1px 3px rgba(0,0,0,0.12)' : 'none',
+                  color: topType === t.value ? '#171719' : '#989BA2',
                 }}
               >
                 {t.label}
-                <div style={{ fontSize: 10, fontWeight: 400, marginTop: 2, opacity: 0.8 }}>{t.desc}</div>
+                <div style={{ fontSize: 10, fontWeight: 400, marginTop: 2, color: topType === t.value ? '#70737C' : '#AEB0B6' }}>{t.desc}</div>
               </button>
             ))}
           </div>
@@ -266,7 +267,7 @@ export default function JobEditPage() {
             {CATEGORIES_BY_TYPE[topType].map((cat) => (
               <label key={cat.value} className="cursor-pointer">
                 <input type="radio" value={cat.value} {...register('category')} className="sr-only peer" />
-                <span className="block rounded-full border px-3 py-1.5 text-xs peer-checked:border-[#1C1C1C] peer-checked:bg-[#F7F7F8] peer-checked:text-[#1C1C1C] peer-checked:font-semibold transition-colors border-gray-200 text-gray-500">
+                <span className="block rounded-full border px-3 py-1.5 text-xs peer-checked:border-[#171719] peer-checked:bg-[#171719] peer-checked:text-white peer-checked:font-semibold transition-colors border-[#E1E2E4] text-[#37383C]">
                   {cat.label}
                 </span>
               </label>
@@ -427,7 +428,7 @@ export default function JobEditPage() {
           <button
             type="submit"
             disabled={submitting || imageUploading}
-            className="flex-1 rounded-xl bg-[#EAEBEC] py-4 text-base font-semibold text-[#171719] hover:bg-[#E1E2E4] transition-colors disabled:opacity-60"
+            className="flex-1 rounded-xl bg-[#37383C] py-4 text-base font-semibold text-white hover:bg-[#2A2B2F] transition-colors disabled:opacity-60"
           >
             {submitting ? '저장 중...' : '수정 완료'}
           </button>

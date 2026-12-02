@@ -9,6 +9,7 @@ import SubHeader from '@/components/layout/SubHeader';
 import { Plus, X } from 'lucide-react';
 import InstrumentSelect from '@/components/common/InstrumentSelect';
 import { extractYoutubeId, getYoutubeThumbnail, isValidYoutubeUrl } from '@/lib/youtube';
+import { StaffBadge } from '@/components/common/GradeStaff';
 
 function YoutubeIcon({ size = 18, color = '#FF0000' }: { size?: number; color?: string }) {
   return (
@@ -162,40 +163,11 @@ export default function WelcomePage() {
           <div>
             {/* 프로필 이미지 */}
             <div style={{ textAlign: 'center', marginBottom: 24 }}>
-              <div
-                onClick={() => fileRef.current?.click()}
-                style={{
-                  width: 100, height: 100,
-                  borderRadius: '50%', margin: '0 auto 12px',
-                  background: profileImage ? 'transparent' : '#F4F4F5',
-                  cursor: 'pointer', overflow: 'hidden',
-                  display: 'flex', alignItems: 'center',
-                  justifyContent: 'center', position: 'relative',
-                  border: '3px solid #1C1C1C',
-                }}>
-                {profileImage ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={profileImage} alt="프로필"
-                    style={{ width: '100%', height: '100%', objectFit: 'cover' }}/>
-                ) : null}
-                {uploading && (
-                  <div style={{
-                    position: 'absolute', inset: 0,
-                    background: 'rgba(0,0,0,0.5)',
-                    display: 'flex', alignItems: 'center',
-                    justifyContent: 'center', color: 'white',
-                    fontSize: 12,
-                  }}>
-                    업로드 중...
-                  </div>
-                )}
+              <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 12 }}>
+                <StaffBadge grade={(user as any)?.noteGrade} score={(user as any)?.trustScore ?? 0} size={100} />
               </div>
-              <input ref={fileRef} type="file"
-                accept="image/*" onChange={handleImageChange}
-                style={{ display: 'none' }}/>
-              <p style={{ fontSize: 13, color: '#1C1C1C', cursor: 'pointer' }}
-                onClick={() => fileRef.current?.click()}>
-                프로필 사진 변경
+              <p style={{ fontSize: 13, color: '#70737C' }}>
+                활동할수록 음표가 올라가요
               </p>
             </div>
 
@@ -319,7 +291,7 @@ export default function WelcomePage() {
               }}
               style={{
                 width: '100%', padding: '14px',
-                background: '#EAEBEC', color: '#171719',
+                background: '#37383C', color: '#FFFFFF',
                 border: 'none', borderRadius: 12,
                 fontSize: 16, fontWeight: 600,
                 cursor: 'pointer',
@@ -464,8 +436,8 @@ export default function WelcomePage() {
                 disabled={saving}
                 style={{
                   flex: 2, padding: '14px',
-                  background: saving ? '#F4F4F5' : '#EAEBEC',
-                  color: '#171719', border: 'none',
+                  background: saving ? '#F4F4F5' : '#37383C',
+                  color: saving ? '#C2C4C8' : '#FFFFFF', border: 'none',
                   borderRadius: 12, fontSize: 16,
                   fontWeight: 600, cursor: saving ? 'not-allowed' : 'pointer',
                 }}>

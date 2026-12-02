@@ -119,7 +119,7 @@ function SearchContent() {
         <button
           onClick={() => handleSearch(query)}
           style={{
-            background: '#EAEBEC', color: '#171719',
+            background: '#37383C', color: '#FFFFFF',
             border: 'none', borderRadius: 10,
             padding: '10px 14px', fontSize: 14,
             fontWeight: 700, cursor: 'pointer', flexShrink: 0,

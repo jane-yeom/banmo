@@ -33,7 +33,7 @@ const CATEGORY_COLOR: Record<string, string> = {
   GENERAL: 'bg-blue-50 text-blue-600',
   PAY: 'bg-yellow-50 text-yellow-600',
   REPORT: 'bg-red-50 text-red-600',
-  ACCOUNT: 'bg-purple-50 text-purple-600',
+  ACCOUNT: 'bg-[#F1F2F4] text-[#37383C]',
   ETC: 'bg-gray-50 text-gray-500',
 };
 
@@ -102,7 +102,7 @@ export default function SupportContactPage() {
           </div>
           <button
             onClick={() => setShowForm(!showForm)}
-            className="rounded-lg px-4 py-2 text-sm font-medium text-white bg-indigo-700 hover:bg-indigo-800"
+            className="rounded-lg px-4 py-2 text-sm font-medium text-white bg-[#37383C] hover:bg-[#2A2B2F]"
           >
             {showForm ? '취소' : '문의하기'}
           </button>
@@ -121,7 +121,7 @@ export default function SupportContactPage() {
               <select
                 value={form.category}
                 onChange={(e) => setForm({ ...form, category: e.target.value })}
-                className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-indigo-400 focus:outline-none"
+                className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-[#37383C] focus:outline-none"
               >
                 {CATEGORY_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -135,7 +135,7 @@ export default function SupportContactPage() {
                 value={form.title}
                 onChange={(e) => setForm({ ...form, title: e.target.value })}
                 placeholder="문의 제목을 입력하세요"
-                className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-indigo-400 focus:outline-none"
+                className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-[#37383C] focus:outline-none"
                 required
               />
             </div>
@@ -147,7 +147,7 @@ export default function SupportContactPage() {
                 onChange={(e) => setForm({ ...form, content: e.target.value })}
                 placeholder="문의 내용을 자세히 입력해주세요"
                 rows={5}
-                className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm resize-none focus:border-indigo-400 focus:outline-none"
+                className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm resize-none focus:border-[#37383C] focus:outline-none"
                 required
               />
             </div>
@@ -159,7 +159,7 @@ export default function SupportContactPage() {
                   value={form.authorName}
                   onChange={(e) => setForm({ ...form, authorName: e.target.value })}
                   placeholder="이름을 입력하세요"
-                  className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-indigo-400 focus:outline-none"
+                  className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-[#37383C] focus:outline-none"
                 />
               </div>
             )}
@@ -173,7 +173,7 @@ export default function SupportContactPage() {
                 value={form.authorEmail}
                 onChange={(e) => setForm({ ...form, authorEmail: e.target.value })}
                 placeholder="이메일 주소"
-                className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-indigo-400 focus:outline-none"
+                className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-[#37383C] focus:outline-none"
                 required
               />
             </div>
@@ -191,7 +191,7 @@ export default function SupportContactPage() {
             <button
               type="submit"
               disabled={createMutation.isPending}
-              className="w-full rounded-lg bg-indigo-700 py-2.5 text-sm font-medium text-white hover:bg-indigo-800 disabled:opacity-50"
+              className="w-full rounded-lg bg-[#37383C] py-2.5 text-sm font-medium text-white hover:bg-[#2A2B2F] disabled:opacity-50"
             >
               문의 등록
             </button>
@@ -243,8 +243,8 @@ export default function SupportContactPage() {
                         <p className="text-sm text-gray-700 whitespace-pre-wrap">{qna.content}</p>
                       </div>
                       {qna.status === 'ANSWERED' && qna.answer && (
-                        <div className="rounded-xl bg-indigo-50 border border-indigo-100 p-4">
-                          <p className="text-xs font-medium text-indigo-600 mb-1">
+                        <div className="rounded-xl bg-[#F1F2F4] border border-[#E1E2E4] p-4">
+                          <p className="text-xs font-medium text-[#37383C] mb-1">
                             관리자 답변 · {qna.answeredAt && new Date(qna.answeredAt).toLocaleDateString('ko-KR')}
                           </p>
                           <p className="text-sm text-gray-700 whitespace-pre-wrap">{qna.answer}</p>

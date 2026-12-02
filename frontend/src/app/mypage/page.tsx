@@ -12,7 +12,9 @@ import { useAuthStore } from '@/store/auth.store';
 import { Post } from '@/types';
 import NoteGradeBadge from '@/components/common/NoteGradeBadge';
 import InstallGuideModal from '@/components/common/InstallGuideModal';
-import { CheckIcon } from '@/components/common/Icons';
+import { CheckIcon, DefaultAvatar } from '@/components/common/Icons';
+import StatusBadge, { postStatusBadge } from '@/components/common/StatusBadge';
+import { StaffBadge, GradeText } from '@/components/common/GradeStaff';
 
 type AppStatus = 'PENDING' | 'ACCEPTED' | 'REJECTED';
 
@@ -26,11 +28,7 @@ interface Application {
   createdAt: string;
 }
 
-const STATUS_LABEL: Record<AppStatus, { label: string; color: string }> = {
-  PENDING:  { label: '대기중',  color: 'bg-yellow-100 text-yellow-700' },
-  ACCEPTED: { label: '합격',    color: 'bg-green-100 text-green-700' },
-  REJECTED: { label: '불합격',  color: 'bg-red-100 text-red-600' },
-};
+
 
 const CATEGORY_LABEL: Record<string, string> = {
   JOB_OFFER: '반주자 구함', JOB_SEEK: '반주 지원',
@@ -94,12 +92,7 @@ function ApplicantProfileModal({
                 className="flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-full text-2xl font-bold overflow-hidden"
                 style={{ background: '#F4F4F5', color: '#1C1C1C' }}
               >
-                {profile.profileImage ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={profile.profileImage} alt="프로필" className="h-16 w-16 rounded-full object-cover" />
-                ) : (
-                  (profile.nickname ?? '?')[0]
-                )}
+                <StaffBadge grade={profile.noteGrade} score={profile.trustScore} size={64} />
               </div>
               <div>
                 <div className="flex items-center gap-2">
@@ -111,7 +104,7 @@ function ApplicantProfileModal({
                   )}
                 </div>
                 <div className="mt-1 flex items-center gap-2">
-                  <NoteGradeBadge grade={profile.noteGrade as any} score={profile.trustScore} />
+                  <GradeText grade={profile.noteGrade} score={profile.trustScore} />
                 </div>
               </div>
             </div>
@@ -200,8 +193,11 @@ export default function MyPage() {
 
   const checkInMutation = useMutation({
     mutationFn: () => apiClient.post('/attendance/check-in'),
-    onSuccess: () => {
-      toast.success('출석체크 완료! 신뢰점수 +1')
+    onSuccess: (res: any) => {
+      // 서버 규칙: 출석 +1, 7일 연속마다 보너스 +2
+      const streak = res?.data?.streakDays ?? 0
+      const bonus = streak > 0 && streak % 7 === 0
+      toast.success(bonus ? `출석 완료! 신뢰점수 +3 (${streak}일 연속 보너스 +2 포함)` : '출석 완료! 신뢰점수 +1')
       refetchAttendance()
     },
     onError: (e: any) => toast.error(e.response?.data?.message || '이미 출석했습니다'),
@@ -254,12 +250,7 @@ export default function MyPage() {
       {/* 프로필 헤더 */}
       <div className="mb-6 flex items-center gap-4">
         <div className="h-14 w-14 rounded-full bg-[#EAEBEC] flex items-center justify-center text-[#1C1C1C] text-2xl font-bold flex-shrink-0 overflow-hidden">
-          {user.profileImage ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={user.profileImage} alt="프로필" className="h-14 w-14 rounded-full object-cover" />
-          ) : (
-            (user.nickname ?? '?')[0]
-          )}
+          <StaffBadge grade={(user as any).noteGrade} score={(user as any).trustScore} size={56} />
         </div>
         <div className="flex-1">
           <h1 className="text-xl font-bold text-gray-900">{user.nickname ?? '사용자'}</h1>
@@ -294,52 +285,68 @@ export default function MyPage() {
       </div>
 
       {/* 출석체크 카드 */}
-      <div style={{
-        background: attendanceStatus?.todayChecked ? '#EAF6EF' : '#1C1C1C',
-        borderRadius: 16, padding: '16px 20px',
-        marginBottom: 20, display: 'flex',
-        alignItems: 'center', justifyContent: 'space-between',
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+      {(() => {
+        const checked = !!attendanceStatus?.todayChecked;
+        const streak = attendanceStatus?.streakDays ?? 0;
+        const total = attendanceStatus?.totalDays ?? 0;
+        // 오늘 출석하면 연속 며칠이 되는지 → 7일마다 보너스
+        const nextStreak = checked ? streak : streak + 1;
+        const bonusNext = !checked && nextStreak % 7 === 0;
+        return (
           <div style={{
-            width: 44, height: 44, borderRadius: 12,
-            background: attendanceStatus?.todayChecked ? '#5AAB7A' : 'rgba(255,255,255,0.1)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            background: '#FFFFFF', border: '1px solid #E1E2E4',
+            borderRadius: 16, padding: '18px 18px',
+            marginBottom: 20, display: 'flex',
+            alignItems: 'center', gap: 14,
           }}>
-            <Calendar size={22} color={attendanceStatus?.todayChecked ? 'white' : '#9CA3AF'} />
-          </div>
-          <div>
             <div style={{
-              fontSize: 14, fontWeight: 700,
-              color: attendanceStatus?.todayChecked ? '#1A5C35' : 'white',
+              width: 44, height: 44, borderRadius: 12, flexShrink: 0,
+              background: '#F4F4F5',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
             }}>
-              {attendanceStatus?.todayChecked ? '오늘 출석 완료!' : '오늘 출석체크'}
+              <Calendar size={20} strokeWidth={1.8} color="#171719" />
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 2 }}>
-              <Flame size={13} color="#F97316" fill="#F97316" />
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ fontSize: 16, fontWeight: 700, color: '#171719' }}>
+                {checked ? '오늘 출석 완료' : '오늘 출석체크'}
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginTop: 3, fontSize: 13, color: '#70737C' }}>
+                <Flame size={13} color={checked ? '#171719' : '#C2C4C8'} fill={checked ? '#171719' : '#C2C4C8'} />
+                <span>{streak}일 연속 · 총 {total}일</span>
+              </div>
+              <div style={{ fontSize: 12, color: '#989BA2', marginTop: 3 }}>
+                {checked
+                  ? '오늘 신뢰점수 +1 적립 완료'
+                  : bonusNext
+                    ? `오늘 출석하면 신뢰점수 +1, ${nextStreak}일 연속 보너스 +2`
+                    : '출석하면 신뢰점수 +1'}
+              </div>
+            </div>
+            {checked ? (
               <span style={{
-                fontSize: 12,
-                color: attendanceStatus?.todayChecked ? '#5AAB7A' : '#9CA3AF',
+                display: 'inline-flex', alignItems: 'center', gap: 4, flexShrink: 0,
+                background: '#F7F7F8', color: '#989BA2', borderRadius: 10,
+                padding: '9px 14px', fontSize: 14, fontWeight: 600,
               }}>
-                {attendanceStatus?.streakDays ?? 0}일 연속 · 총 {attendanceStatus?.totalDays ?? 0}일
+                <CheckIcon size={14} /> 완료
               </span>
-            </div>
+            ) : (
+              <button
+                onClick={() => checkInMutation.mutate()}
+                disabled={checkInMutation.isPending}
+                style={{
+                  flexShrink: 0,
+                  background: checkInMutation.isPending ? '#F4F4F5' : '#37383C', color: checkInMutation.isPending ? '#C2C4C8' : '#FFFFFF',
+                  border: 'none', borderRadius: 10,
+                  padding: '9px 14px', fontSize: 14,
+                  fontWeight: 700, cursor: 'pointer',
+                }}>
+                {checkInMutation.isPending ? '처리 중' : '출석하기'}
+              </button>
+            )}
           </div>
-        </div>
-        {!attendanceStatus?.todayChecked && (
-          <button
-            onClick={() => checkInMutation.mutate()}
-            disabled={checkInMutation.isPending}
-            style={{
-              background: 'white', color: '#1C1C1C',
-              border: 'none', borderRadius: 10,
-              padding: '8px 16px', fontSize: 13,
-              fontWeight: 700, cursor: 'pointer',
-            }}>
-            {checkInMutation.isPending ? '처리 중...' : '출석하기'}
-          </button>
-        )}
-      </div>
+        );
+      })()}
 
       {/* 탭 */}
       <div className="mb-6 flex rounded-xl bg-gray-100 p-1">
@@ -366,7 +373,7 @@ export default function MyPage() {
           <div className="flex justify-end">
             <Link
               href="/jobs/write"
-              className="rounded-lg bg-[#EAEBEC] px-4 py-2 text-sm font-medium text-[#171719] hover:bg-[#E1E2E4]"
+              className="rounded-lg bg-[#37383C] px-4 py-2 text-sm font-medium text-white hover:bg-[#2A2B2F]"
             >
               + 공고 작성
             </Link>
@@ -385,7 +392,6 @@ export default function MyPage() {
         <div className="space-y-3">
           {myApplications?.length === 0 && <Empty text="지원한 공고가 없습니다." />}
           {myApplications?.map((app) => {
-            const s = STATUS_LABEL[app.status];
             return (
               <div key={app.id} className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
                 <div className="flex items-start justify-between gap-2">
@@ -402,9 +408,7 @@ export default function MyPage() {
                       </p>
                     )}
                   </div>
-                  <span className={`flex-shrink-0 rounded-full px-2.5 py-1 text-xs font-medium ${s.color}`}>
-                    {s.label}
-                  </span>
+                  <StatusBadge status={app.status} />
                 </div>
               </div>
             );
@@ -417,7 +421,6 @@ export default function MyPage() {
         <div className="space-y-3">
           {receivedApplications?.length === 0 && <Empty text="받은 지원이 없습니다." />}
           {receivedApplications?.map((app) => {
-            const s = STATUS_LABEL[app.status];
             return (
               <div key={app.id} className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
                 <div className="mb-2 text-xs text-[#1C1C1C] font-medium truncate" style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
@@ -441,9 +444,7 @@ export default function MyPage() {
                     )}
                   </div>
                   <div className="flex flex-col items-end gap-2 flex-shrink-0">
-                    <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${s.color}`}>
-                      {s.label}
-                    </span>
+                    <StatusBadge status={app.status} />
                     {app.status === 'PENDING' && (
                       <div className="flex gap-1">
                         <button
@@ -475,7 +476,7 @@ export default function MyPage() {
         style={{
           display: 'flex', alignItems: 'center',
           gap: 14, padding: '14px 4px',
-          borderBottom: '0.5px solid #F4F3F9',
+          borderBottom: '0.5px solid #F7F7F8',
           cursor: 'pointer', marginTop: 8,
         }}>
         <div style={{
@@ -501,28 +502,15 @@ export default function MyPage() {
         <Link href="/privacy" style={{ fontSize: 12, color: '#9CA3AF', textDecoration: 'underline' }}>
           개인정보처리방침
         </Link>
-      </div>
-
-      {/* 회원 탈퇴 */}
-      <div style={{ marginTop: 32, padding: '0 0px' }}>
+        {/* 회원 탈퇴: 약관 링크와 같은 글씨 (확인 창은 handleDeleteAccount 에서 띄움) */}
         <button
           onClick={handleDeleteAccount}
           style={{
-            width: '100%', padding: '14px',
-            background: 'white', color: '#EF4444',
-            border: '1px solid #FCA5A5',
-            borderRadius: 12, fontSize: 14,
-            fontWeight: 600, cursor: 'pointer',
+            background: 'none', border: 'none', padding: 0, cursor: 'pointer',
+            fontSize: 12, color: '#9CA3AF', textDecoration: 'underline', fontFamily: 'inherit',
           }}>
           회원 탈퇴
         </button>
-        <p style={{
-          fontSize: 11, color: '#9CA3AF',
-          textAlign: 'center', marginTop: 8,
-          lineHeight: 1.5,
-        }}>
-          탈퇴 시 모든 데이터가 삭제되며 복구할 수 없습니다
-        </p>
       </div>
     </div>
     </>
@@ -575,12 +563,7 @@ function PostRow({ post }: { post: Post }) {
             </p>
           </div>
           <div className="flex items-center gap-2 flex-shrink-0">
-            <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${
-              post.status === 'ACTIVE' ? 'bg-green-100 text-green-700' :
-              post.status === 'CLOSED' ? 'bg-gray-100 text-gray-500' : 'bg-yellow-100 text-yellow-700'
-            }`}>
-              {post.status === 'ACTIVE' ? '모집중' : post.status === 'CLOSED' ? '마감' : '숨김'}
-            </span>
+            <StatusBadge status={postStatusBadge(post.status)} />
             {post.status === 'ACTIVE' && (
               <button
                 onClick={handleClose}

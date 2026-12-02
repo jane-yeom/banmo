@@ -118,8 +118,8 @@ function PromoEditContent() {
         rightElement={
           <button onClick={handleSubmit} disabled={saving} style={{
             padding: '8px 18px',
-            background: saving ? '#F4F4F5' : '#EAEBEC',
-            color: '#171719', border: 'none',
+            background: saving ? '#F4F4F5' : '#37383C',
+            color: saving ? '#C2C4C8' : '#FFFFFF', border: 'none',
             borderRadius: 8, fontSize: 14,
             fontWeight: 700, cursor: saving ? 'not-allowed' : 'pointer',
           }}>

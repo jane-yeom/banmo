@@ -8,10 +8,10 @@ import { NotificationsService } from '../notifications/notifications.service';
 import { NotificationType } from '../notifications/notification.entity';
 
 function calcGrade(score: number): NoteGrade {
-  if (score >= 100) return NoteGrade.WHOLE;
-  if (score >= 60)  return NoteGrade.HALF;
-  if (score >= 30)  return NoteGrade.QUARTER;
-  if (score >= 10)  return NoteGrade.EIGHTH;
+  if (score >= 196) return NoteGrade.WHOLE;
+  if (score >= 112) return NoteGrade.HALF;
+  if (score >= 56)  return NoteGrade.QUARTER;
+  if (score >= 21)  return NoteGrade.EIGHTH;
   return NoteGrade.SIXTEENTH;
 }
 

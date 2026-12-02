@@ -29,8 +29,8 @@ export default function EmptyState({ icon, title, sub, href, btnText }: EmptySta
           style={{
             marginTop: 12,
             padding: '10px 24px',
-            background: '#7B82BE',
-            color: 'white',
+            background: '#37383C',
+            color: '#FFFFFF',
             borderRadius: 99,
             textDecoration: 'none',
             fontSize: 14,

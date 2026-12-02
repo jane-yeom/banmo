@@ -4,29 +4,30 @@ import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/store/auth.store';
 import { useEffect } from 'react';
 import SubHeader from '@/components/layout/SubHeader';
+import CategoryIcon from '@/components/common/CategoryIcons';
 
 const CATEGORIES = [
   {
-    key: 'offer',
-    label: '구해요',
+    key: 'offer' as const,
+    label: '모집중이에요',
     desc: '반주자, 레슨, 학원 등 구하는 글',
     href: '/write/jobs?type=offer',
   },
   {
-    key: 'seek',
-    label: '할게요',
+    key: 'seek' as const,
+    label: '일자리구해요',
     desc: '반주, 레슨, 학원취업 등 제공하는 글',
     href: '/write/jobs?type=seek',
   },
   {
-    key: 'board',
-    label: '수다방',
+    key: 'board' as const,
+    label: '커뮤니티',
     desc: '자유롭게 이야기를 나눠요',
     href: '/write/board?type=FREE',
   },
   {
-    key: 'promo',
-    label: '소식',
+    key: 'promo' as const,
+    label: '홍보해요',
     desc: '공연, 연습실, 콩쿨, 오디션 정보',
     href: '/write/promo?category=PROMO_CONCERT',
   },
@@ -66,6 +67,12 @@ export default function WritePickerPage() {
                 transition: 'all 0.15s',
               }}
             >
+              <div style={{
+                width: 48, height: 48, borderRadius: 14, background: '#F4F4F5',
+                display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+              }}>
+                <CategoryIcon name={cat.key} size={28} color="#37383C" />
+              </div>
               <div>
                 <div style={{ fontSize: 17, fontWeight: 700, color: '#1C1C1C', marginBottom: 4 }}>
                   {cat.label}

@@ -20,7 +20,7 @@ export default function GlobalError({
         <div style={{
           display: 'flex', flexDirection: 'column',
           alignItems: 'center', justifyContent: 'center',
-          minHeight: '100vh', background: '#F4F3F9',
+          minHeight: '100vh', background: '#FFFFFF',
           padding: '20px', textAlign: 'center',
           fontFamily: 'sans-serif',
         }}>
@@ -43,7 +43,7 @@ export default function GlobalError({
               style={{
                 display: 'flex', alignItems: 'center', gap: 6,
                 padding: '12px 24px',
-                background: '#7B82BE', color: 'white',
+                background: '#37383C', color: 'white',
                 border: 'none', borderRadius: 12,
                 fontSize: 14, fontWeight: 700, cursor: 'pointer',
               }}
@@ -54,8 +54,8 @@ export default function GlobalError({
             <a href="/" style={{
               display: 'flex', alignItems: 'center', gap: 6,
               padding: '12px 24px',
-              background: 'white', color: '#5A63A8',
-              border: '1px solid #DDD9EF',
+              background: 'white', color: '#2A2B2F',
+              border: '1px solid #E1E2E4',
               borderRadius: 12, textDecoration: 'none',
               fontSize: 14, fontWeight: 700,
             }}>

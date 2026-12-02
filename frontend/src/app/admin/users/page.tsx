@@ -143,7 +143,7 @@ export default function AdminUsersPage() {
       key: 'noteGrade',
       label: '등급',
       render: (u: AdminUser) => (
-        <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-violet-100 text-violet-700">
+        <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-[#F1F2F4] text-[#37383C]">
           {GRADE_LABEL[u.noteGrade] ?? u.noteGrade}
         </span>
       ),
@@ -268,7 +268,7 @@ export default function AdminUsersPage() {
             setSearch(e.target.value);
             setPage(1);
           }}
-          className="flex-1 min-w-[200px] px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:border-violet-400"
+          className="flex-1 min-w-[200px] px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:border-[#37383C]"
         />
         <select
           value={grade}
@@ -276,7 +276,7 @@ export default function AdminUsersPage() {
             setGrade(e.target.value);
             setPage(1);
           }}
-          className="px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:border-violet-400 bg-white"
+          className="px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:border-[#37383C] bg-white"
         >
           <option value="">전체 등급</option>
           {GRADE_OPTIONS.map((g) => (
@@ -291,7 +291,7 @@ export default function AdminUsersPage() {
             setIsBanned(e.target.value);
             setPage(1);
           }}
-          className="px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:border-violet-400 bg-white"
+          className="px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:border-[#37383C] bg-white"
         >
           <option value="">전체 상태</option>
           <option value="false">정상</option>
@@ -324,7 +324,7 @@ export default function AdminUsersPage() {
               value={banReason}
               onChange={(e) => setBanReason(e.target.value)}
               placeholder="밴 사유를 입력하세요"
-              className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm h-24 resize-none focus:outline-none focus:border-violet-400"
+              className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm h-24 resize-none focus:outline-none focus:border-[#37383C]"
             />
             <div className="flex gap-2 mt-4">
               <button
@@ -356,7 +356,7 @@ export default function AdminUsersPage() {
             <select
               value={selectedGrade}
               onChange={(e) => setSelectedGrade(e.target.value)}
-              className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-violet-400 bg-white"
+              className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#37383C] bg-white"
             >
               {GRADE_OPTIONS.map((g) => (
                 <option key={g.value} value={g.value}>
@@ -374,7 +374,7 @@ export default function AdminUsersPage() {
               <button
                 onClick={() => gradeMut.mutate({ id: gradeModal.id, grade: selectedGrade })}
                 disabled={gradeMut.isPending}
-                className="flex-1 py-2 rounded-lg bg-violet-600 text-white text-sm font-medium hover:bg-violet-700 disabled:opacity-50"
+                className="flex-1 py-2 rounded-lg bg-[#37383C] text-white text-sm font-medium hover:bg-[#2A2B2F] disabled:opacity-50"
               >
                 저장
               </button>
