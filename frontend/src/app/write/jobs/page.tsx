@@ -3,7 +3,8 @@
 import { useState, useEffect, useRef, Suspense } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSearchParams } from 'next/navigation';
-import { useAuthStore } from '@/store/auth.store';
+import { useRequireLogin } from '@/hooks/useRequireLogin';
+import { useLeaveConfirm } from '@/hooks/useLeaveConfirm';
 import api from '@/lib/axios';
 import SubHeader from '@/components/layout/SubHeader';
 import { Info, Calendar } from 'lucide-react';
@@ -82,7 +83,7 @@ const VALID_JOB_CATEGORIES = JOB_CATEGORIES.map(c => c.value);
 
 function WriteJobsContent() {
   const router = useRouter();
-  const { isLoggedIn } = useAuthStore();
+  const ready = useRequireLogin();
   const searchParams = useSearchParams();
   const rawCategory = searchParams.get('category') ?? 'JOB_OFFER';
   const rawType = searchParams.get('type'); // 'offer' | 'seek'
@@ -131,6 +132,9 @@ function WriteJobsContent() {
     return () => { if (debounceRef.current) clearTimeout(debounceRef.current); };
   }, [form]);
 
+  const dirty = !!(form.title.trim() || form.content.trim() || form.payText.trim());
+  const goBack = useLeaveConfirm(dirty && !saving);
+
   const handleSubmit = async () => {
     if (!form.title.trim()) return alert('제목을 입력해주세요');
     if (!form.content.trim()) return alert('내용을 입력해주세요');
@@ -156,10 +160,7 @@ function WriteJobsContent() {
     }
   };
 
-  if (!isLoggedIn) {
-    router.replace('/login');
-    return null;
-  }
+  if (!ready) return null;
 
   const guide = CATEGORY_GUIDE[form.category];
   const placeholder = CATEGORY_PLACEHOLDER[form.category] ?? '공고 내용을 자세히 입력해주세요';
@@ -168,6 +169,7 @@ function WriteJobsContent() {
     <div style={{ maxWidth: 600, margin: '0 auto', background: 'white', minHeight: '100vh' }}>
       <SubHeader
         title="구인구직 작성"
+        onBack={goBack}
         rightElement={
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
             {draftSaved && <span style={{ fontSize: 11, color: '#9CA3AF' }}>초안 저장됨</span>}

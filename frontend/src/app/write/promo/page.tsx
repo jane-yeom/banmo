@@ -1,9 +1,10 @@
 ﻿'use client';
 
-import { useState, useRef, Suspense } from 'react';
+import { useState, useRef, useEffect, Suspense } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSearchParams } from 'next/navigation';
-import { useAuthStore } from '@/store/auth.store';
+import { useRequireLogin } from '@/hooks/useRequireLogin';
+import { useLeaveConfirm } from '@/hooks/useLeaveConfirm';
 import api from '@/lib/axios';
 import { uploadImage } from '@/lib/upload';
 import SubHeader from '@/components/layout/SubHeader';
@@ -23,23 +24,46 @@ const REGIONS = [
 
 const VALID_PROMO_CATEGORIES = PROMO_CATEGORIES.map(c => c.value);
 
+const DRAFT_KEY = 'draft_promo';
+type PromoForm = { category: string; title: string; content: string; region: string; payText: string; date: string; venue: string };
+
+function readDraft(): { form?: Partial<PromoForm>; images?: string[] } {
+  if (typeof window === 'undefined') return {};
+  try { return JSON.parse(localStorage.getItem(DRAFT_KEY) || '{}'); } catch { return {}; }
+}
+
 function WritePromoContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const rawCategory = searchParams.get('category') ?? 'PROMO_CONCERT';
   const initialCategory = VALID_PROMO_CATEGORIES.includes(rawCategory) ? rawCategory : 'PROMO_CONCERT';
-  const { isLoggedIn } = useAuthStore();
+  const ready = useRequireLogin();
 
-  const [form, setForm] = useState({
-    category: initialCategory,
-    title: '',
-    content: '',
-    region: '',
-    payText: '',
-    date: '',
-    venue: '',
+  // 임시저장이 있으면 이어서 쓰기 (카테고리는 주소에 적힌 것이 있으면 그것으로)
+  const [form, setForm] = useState<PromoForm>(() => {
+    const saved = readDraft().form || {};
+    return {
+      title: '', content: '', region: '', payText: '', date: '', venue: '',
+      ...saved,
+      category: searchParams.get('category') ? initialCategory : (saved.category || initialCategory),
+    };
   });
-  const [images, setImages] = useState<string[]>([]);
+  const [images, setImages] = useState<string[]>(() => readDraft().images || []);
+  const [draftSaved, setDraftSaved] = useState(false);
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // 초안 자동저장 (2초 디바운스)
+  useEffect(() => {
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    debounceRef.current = setTimeout(() => {
+      try {
+        localStorage.setItem(DRAFT_KEY, JSON.stringify({ form, images }));
+        setDraftSaved(true);
+        setTimeout(() => setDraftSaved(false), 2000);
+      } catch {}
+    }, 2000);
+    return () => { if (debounceRef.current) clearTimeout(debounceRef.current); };
+  }, [form, images]);
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -67,6 +91,9 @@ function WritePromoContent() {
     setImages(prev => prev.filter((_, i) => i !== index));
   };
 
+  const dirty = !!(form.title.trim() || form.content.trim() || form.venue.trim() || form.date.trim() || images.length);
+  const goBack = useLeaveConfirm(dirty && !saving);
+
   const handleSubmit = async () => {
     if (!form.title.trim()) return alert('제목을 입력해주세요');
     if (!form.content.trim()) return alert('내용을 입력해주세요');
@@ -85,6 +112,7 @@ function WritePromoContent() {
         payMin: 0,
       });
       const id = res.data?.id || res.data?.data?.id;
+      localStorage.removeItem(DRAFT_KEY);
       router.replace(id ? `/promo/${id}` : '/promo');
     } catch (e: any) {
       alert(e.response?.data?.message || '등록 실패');
@@ -93,10 +121,7 @@ function WritePromoContent() {
     }
   };
 
-  if (!isLoggedIn) {
-    router.replace('/login');
-    return null;
-  }
+  if (!ready) return null;
 
   const isSpace = form.category === 'PROMO_SPACE';
 
@@ -104,7 +129,10 @@ function WritePromoContent() {
     <div style={{ maxWidth: 600, margin: '0 auto', background: 'white', minHeight: '100vh' }}>
       <SubHeader
         title={isSpace ? '연습실/공연장 등록' : '공연/연주회 홍보'}
+        onBack={goBack}
         rightElement={
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          {draftSaved && <span style={{ fontSize: 11, color: '#9CA3AF' }}>초안 저장됨</span>}
           <button
             onClick={handleSubmit}
             disabled={saving}
@@ -118,6 +146,7 @@ function WritePromoContent() {
           >
             {saving ? '등록 중...' : '등록'}
           </button>
+          </div>
         }
       />
 

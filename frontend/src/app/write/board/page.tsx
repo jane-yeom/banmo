@@ -3,51 +3,54 @@
 import { useState, useEffect, useRef, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import SubHeader from '@/components/layout/SubHeader';
-import { useAuthStore } from '@/store/auth.store';
+import { useRequireLogin } from '@/hooks/useRequireLogin';
+import { useLeaveConfirm } from '@/hooks/useLeaveConfirm';
 import { useCreateBoardPost } from '@/hooks/useBoard';
 import toast from 'react-hot-toast';
 import api from '@/lib/axios';
 import { X } from 'lucide-react';
 
-const DRAFT_KEY = 'draft_board';
+// 자유/익명 임시저장을 따로 둠 (익명으로 쓰던 글이 실명 글쓰기에 채워지지 않게)
+const draftKey = (type: string) => `draft_board_${type === 'ANONYMOUS' ? 'ANONYMOUS' : 'FREE'}`;
+
+function readDraft(type: string): { title?: string; content?: string; tags?: string[] } {
+  if (typeof window === 'undefined') return {};
+  try {
+    // 예전 공용 임시저장(draft_board)은 어느 게시판 글인지 몰라 버림
+    localStorage.removeItem('draft_board');
+    return JSON.parse(localStorage.getItem(draftKey(type)) || '{}');
+  } catch {
+    return {};
+  }
+}
 
 function WriteBoardContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const type = searchParams.get('type') || 'FREE';
-  const { isLoggedIn } = useAuthStore();
+  const ready = useRequireLogin();
   const createPost = useCreateBoardPost();
 
-  const [title, setTitle] = useState(() => {
-    if (typeof window !== 'undefined') {
-      try { return JSON.parse(localStorage.getItem(DRAFT_KEY) || '{}').title || ''; } catch {}
-    }
-    return '';
-  });
-  const [content, setContent] = useState(() => {
-    if (typeof window !== 'undefined') {
-      try { return JSON.parse(localStorage.getItem(DRAFT_KEY) || '{}').content || ''; } catch {}
-    }
-    return '';
-  });
+  const [title, setTitle] = useState<string>(() => readDraft(type).title || '');
+  const [content, setContent] = useState<string>(() => readDraft(type).content || '');
   const [draftSaved, setDraftSaved] = useState(false);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [tagInput, setTagInput] = useState('');
-  const [tags, setTags] = useState<string[]>([]);
+  const [tags, setTags] = useState<string[]>(() => readDraft(type).tags || []);
   const [tagSuggestions, setTagSuggestions] = useState<string[]>([]);
 
   useEffect(() => {
     if (debounceRef.current) clearTimeout(debounceRef.current);
     debounceRef.current = setTimeout(() => {
       try {
-        localStorage.setItem(DRAFT_KEY, JSON.stringify({ title, content }));
+        localStorage.setItem(draftKey(type), JSON.stringify({ title, content, tags }));
         setDraftSaved(true);
         setTimeout(() => setDraftSaved(false), 2000);
       } catch {}
     }, 2000);
     return () => { if (debounceRef.current) clearTimeout(debounceRef.current); };
-  }, [title, content]);
+  }, [title, content, tags, type]);
 
   const isAnonymous = type === 'ANONYMOUS';
   const pageTitle = isAnonymous ? '익명게시판 글쓰기' : '자유게시판 글쓰기';
@@ -83,6 +86,8 @@ function WriteBoardContent() {
   };
 
   const submittingRef = useRef<boolean>(false);
+  const dirty = !!(title.trim() || content.trim());
+  const goBack = useLeaveConfirm(dirty && !createPost.isPending);
 
   const handleSubmit = () => {
     if (submittingRef.current) return;
@@ -95,7 +100,7 @@ function WriteBoardContent() {
       { type, title, content, isAnonymous, tags },
       {
         onSuccess: (res) => {
-          localStorage.removeItem(DRAFT_KEY);
+          localStorage.removeItem(draftKey(type));
           const id = res.data?.id || res.data?.data?.id || res.data?.board?.id;
           if (id) {
             router.replace(`/board/${id}`);
@@ -112,15 +117,13 @@ function WriteBoardContent() {
     );
   };
 
-  if (!isLoggedIn) {
-    router.replace('/login');
-    return null;
-  }
+  if (!ready) return null;
 
   return (
     <div style={{ maxWidth: 600, margin: '0 auto', background: 'white', minHeight: '100vh' }}>
       <SubHeader
         title={pageTitle}
+        onBack={goBack}
         rightElement={
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
             {draftSaved && <span style={{ fontSize: 11, color: '#9CA3AF' }}>초안 저장됨</span>}

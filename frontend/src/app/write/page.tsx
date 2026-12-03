@@ -1,8 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useAuthStore } from '@/store/auth.store';
-import { useEffect } from 'react';
+import { useRequireLogin } from '@/hooks/useRequireLogin';
 import SubHeader from '@/components/layout/SubHeader';
 import CategoryIcon from '@/components/common/CategoryIcons';
 
@@ -35,13 +34,8 @@ const CATEGORIES = [
 
 export default function WritePickerPage() {
   const router = useRouter();
-  const { isLoggedIn } = useAuthStore();
-
-  useEffect(() => {
-    if (!isLoggedIn) router.replace('/login?redirect=/write');
-  }, [isLoggedIn, router]);
-
-  if (!isLoggedIn) return null;
+  const ready = useRequireLogin();
+  if (!ready) return null;
 
   return (
     <div style={{ minHeight: '100vh', background: '#FFFFFF' }}>

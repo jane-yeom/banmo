@@ -7,9 +7,11 @@ interface SubHeaderProps {
   title: string;
   rightElement?: React.ReactNode;
   hideBack?: boolean;
+  /** 뒤로 버튼 동작을 바꿀 때 (예: 작성 중 확인) */
+  onBack?: () => void;
 }
 
-export default function SubHeader({ title, rightElement, hideBack }: SubHeaderProps) {
+export default function SubHeader({ title, rightElement, hideBack, onBack }: SubHeaderProps) {
   const router = useRouter();
   return (
     <div style={{
@@ -22,7 +24,7 @@ export default function SubHeader({ title, rightElement, hideBack }: SubHeaderPr
         display: 'flex', alignItems: 'center', gap: 10,
       }}>
         {!hideBack && (
-          <button onClick={() => router.back()} style={{
+          <button onClick={onBack ?? (() => router.back())} aria-label="뒤로" style={{
             background: 'none', border: 'none',
             cursor: 'pointer', padding: 4,
             display: 'flex', alignItems: 'center',
