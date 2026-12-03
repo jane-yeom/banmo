@@ -1,10 +1,9 @@
 'use client';
 
 import { ReactNode, useEffect, useState } from 'react';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import { Lock } from 'lucide-react';
 import { useAuthStore } from '@/store/auth.store';
+import { useLoginSheet } from '@/store/loginSheet.store';
 
 /**
  * 비로그인 사용자에게는 내용을 흐리게(블러) 보여주고 로그인/회원가입을 안내
@@ -23,14 +22,12 @@ export default function LoginGate({
   description?: string;
 }) {
   const { user, isRestoring } = useAuthStore() as { user: unknown; isRestoring?: boolean };
-  const pathname = usePathname();
   const [mounted, setMounted] = useState(false);
   useEffect(() => { setMounted(true); }, []);
 
   if (mounted && !isRestoring && user) return <>{children}</>;
 
   const ready = mounted && !isRestoring;
-  const redirect = encodeURIComponent(pathname || '/');
 
   return (
     <div style={{ position: 'relative', minHeight: 340 }}>
@@ -66,24 +63,16 @@ export default function LoginGate({
             </div>
             <p style={{ fontSize: 17, fontWeight: 700, color: '#171719', margin: '0 0 6px' }}>{title}</p>
             <p style={{ fontSize: 14, color: '#70737C', lineHeight: 1.5, margin: '0 0 18px', wordBreak: 'keep-all' }}>{description}</p>
-            <div style={{ display: 'flex', gap: 8 }}>
-              <Link href={`/signup?redirect=${redirect}`} style={{
-                flex: 1, height: 48, borderRadius: 12,
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                background: '#F1F2F4', color: '#37383C',
-                fontSize: 15, fontWeight: 700, textDecoration: 'none',
-              }}>
-                회원가입
-              </Link>
-              <Link href={`/login?redirect=${redirect}`} style={{
-                flex: 1, height: 48, borderRadius: 12,
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                background: '#37383C', color: '#FFFFFF',
-                fontSize: 15, fontWeight: 700, textDecoration: 'none',
-              }}>
-                로그인
-              </Link>
-            </div>
+            <button
+              type="button"
+              onClick={() => useLoginSheet.getState().show(title)}
+              style={{
+                width: '100%', height: 48, borderRadius: 12, border: 'none', cursor: 'pointer',
+                background: '#37383C', color: '#FFFFFF', fontSize: 15, fontWeight: 700,
+              }}
+            >
+              로그인하고 보기
+            </button>
           </div>
         </div>
       )}

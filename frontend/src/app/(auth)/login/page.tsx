@@ -1,12 +1,26 @@
 'use client'
-import { useEffect } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useAuthStore } from '@/store/auth.store'
-import { kakaoLogin } from '@/lib/kakao'
+import { kakaoLogin, safeReturnPath } from '@/lib/kakao'
+import { LoginSheetPanel } from '@/components/auth/LoginSheet'
 
+/**
+ * 로그인 페이지 — 화면 이동 중 로그인이 필요할 때 쓰는 시트와 같은 모양.
+ * 닫으면(X · 다음에 할게요 · 바깥 누르기 · 내리기):
+ *  - 로그인이 꼭 필요한 화면에서 튕겨 온 경우(?redirect) → 홈 (뒤로 가면 다시 튕기므로)
+ *  - 앱 안에서 넘어온 경우 → 직전 화면
+ *  - 주소로 바로 들어온 경우 → 홈
+ */
 export default function LoginPage() {
   const router = useRouter()
   const { isLoggedIn, logout } = useAuthStore()
+  const [open, setOpen] = useState(false)
+
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setOpen(true))
+    return () => cancelAnimationFrame(id)
+  }, [])
 
   useEffect(() => {
     if (!isLoggedIn) return
@@ -18,76 +32,42 @@ export default function LoginPage() {
       document.cookie.split(';').some((c) => c.trim().startsWith('accessToken='))
 
     if (hasToken) {
-      // 로그인 상태 정상 → 홈으로
       const params = new URLSearchParams(window.location.search)
-      const redirect = params.get('redirect')
-      router.replace(redirect || '/')
+      router.replace(safeReturnPath(params.get('redirect')) || '/')
     } else {
-      // Zustand stale 상태 → 초기화 후 로그인 페이지 유지
       logout()
     }
   }, [isLoggedIn, logout, router])
 
+  const close = useCallback(() => {
+    setOpen(false)
+    const hasRedirect = new URLSearchParams(window.location.search).has('redirect')
+    // 앱 안 이동(Link)은 document.referrer가 바뀌지 않으므로,
+    // 이 문서를 처음 연 주소로 판단: /login 이 아니면 앱 안에서 넘어온 것
+    let fromApp = false
+    try {
+      const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined
+      const firstPath = nav ? new URL(nav.name).pathname : '/login'
+      if (firstPath !== '/login') fromApp = true
+      else {
+        const ref = document.referrer ? new URL(document.referrer) : null
+        fromApp = !!ref && ref.origin === window.location.origin && ref.pathname !== '/login' && window.history.length > 1
+      }
+    } catch {}
+    setTimeout(() => {
+      if (!hasRedirect && fromApp) router.back()
+      else router.replace('/')
+    }, 180)
+  }, [router])
+
+  const login = () => {
+    const redirect = new URLSearchParams(window.location.search).get('redirect')
+    kakaoLogin(safeReturnPath(redirect) ?? undefined)
+  }
+
   return (
-    <div style={{
-      display: 'flex', flexDirection: 'column',
-      alignItems: 'center', justifyContent: 'center',
-      minHeight: '100vh',
-      background: '#FFFFFF',
-      padding: '20px',
-    }}>
-      <div style={{
-        background: 'white', borderRadius: 24,
-        padding: '48px 32px', width: '100%', maxWidth: 380,
-        textAlign: 'center',
-        boxShadow: '0 8px 40px rgba(0,0,0,0.08)',
-        border: '0.5px solid #EAEBEC',
-      }}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/banmo-logo.png" alt="반모"
-          style={{ height: 90, width: 'auto', display: 'block', margin: '0 auto 16px' }} />
-
-        <h1 style={{ fontSize: 22, fontWeight: 700, marginBottom: 6, color: '#1C1C1C' }}>
-          반모
-        </h1>
-        <p style={{ color: '#888', fontSize: 14, marginBottom: 40, lineHeight: 1.6 }}>
-          반주자와 연주자를 연결하는<br/>음악 매칭 플랫폼
-        </p>
-
-        <button onClick={kakaoLogin} style={{
-          width: '100%', padding: '15px',
-          background: '#FEE500', border: 'none',
-          borderRadius: 12, fontSize: 16,
-          fontWeight: 700, cursor: 'pointer',
-          display: 'flex', alignItems: 'center',
-          justifyContent: 'center', gap: 8,
-          color: '#191919',
-          boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
-        }}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="https://developers.kakao.com/assets/img/about/logos/kakaolink/kakaolink_btn_small.png"
-            alt="카카오" width={22} height={22}
-          />
-          카카오로 1초 로그인
-        </button>
-
-        <p style={{
-          marginTop: 20, fontSize: 12,
-          color: '#9CA3AF', lineHeight: 1.6,
-        }}>
-          카카오 계정으로 간편하게 시작하세요.<br/>
-          별도 가입 없이 바로 이용 가능해요.
-        </p>
-      </div>
-
-      <p style={{
-        marginTop: 20, fontSize: 11,
-        color: '#9CA3AF', textAlign: 'center', lineHeight: 1.6,
-      }}>
-        로그인 시 <a href="/terms" style={{ color: '#888' }}>이용약관</a> 및{' '}
-        <a href="/privacy" style={{ color: '#888' }}>개인정보처리방침</a>에 동의하게 됩니다
-      </p>
+    <div style={{ minHeight: '100dvh', background: '#F7F7F8' }}>
+      <LoginSheetPanel open={open} onClose={close} onLogin={login} standalone />
     </div>
   )
 }

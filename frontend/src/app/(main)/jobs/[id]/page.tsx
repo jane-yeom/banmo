@@ -21,6 +21,7 @@ import StatusBadge, { postStatusBadge } from '@/components/common/StatusBadge';
 import LoginGate from '@/components/common/LoginGate';
 import PostInquiries from '@/components/post/PostInquiries';
 import { StaffBadge, GradeText } from '@/components/common/GradeStaff';
+import { useLoginSheet } from '@/store/loginSheet.store';
 const ResumeViewer = dynamic(() => import('@/components/common/ResumeViewer'), { ssr: false });
 // TODO: 유료 기능 활성화시 주석 해제
 // import PremiumModal from '@/components/payment/PremiumModal';
@@ -178,7 +179,7 @@ export default function JobDetailPage() {
   });
 
   const handleFavorite = () => {
-    if (!user) { router.push(`/login?redirect=${encodeURIComponent(window.location.pathname)}`); return; }
+    if (!user) { useLoginSheet.getState().show('즐겨찾기하려면 로그인이 필요해요'); return; }
     favMutation.mutate();
   };
 
@@ -192,7 +193,7 @@ export default function JobDetailPage() {
   });
 
   const handleChat = async () => {
-    if (!user) { router.push(`/login?redirect=${encodeURIComponent(window.location.pathname)}`); return; }
+    if (!user) { useLoginSheet.getState().show('채팅하려면 로그인이 필요해요'); return; }
     if (!post) return;
     try {
       const room = await createRoom.mutateAsync({ receiverId: post.author.id, postId: post.id });
@@ -642,7 +643,7 @@ export default function JobDetailPage() {
               {canApply && post.status !== 'CLOSED' && (
                 <button
                   onClick={() => {
-                    if (!user) { router.push(`/login?redirect=${encodeURIComponent(window.location.pathname)}`); return; }
+                    if (!user) { useLoginSheet.getState().show('지원하려면 로그인이 필요해요'); return; }
                     setShowApply(true);
                   }}
                   className="flex-1 rounded-xl py-3.5 text-base font-semibold transition-colors"

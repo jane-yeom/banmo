@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
+import { takeLoginReturn } from '@/lib/kakao';
 
 function CallbackContent() {
   const searchParams = useSearchParams();
@@ -60,9 +61,11 @@ function CallbackContent() {
 
         setTimeout(() => {
           if (isNewUser) {
+            takeLoginReturn(); // 신규 가입은 프로필 설정부터
             router.replace('/welcome');
           } else {
-            router.replace('/');
+            // 로그인 전에 보던 화면으로 (없으면 홈)
+            router.replace(takeLoginReturn() ?? '/');
           }
         }, 300);
       } catch (error: any) {

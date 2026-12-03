@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>로그인 화면 나가기 시안</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Noto Sans KR', sans-serif; background: #ECEDEF; color: #171719; padding: 36px 32px 36px; width: 1250px; -webkit-font-smoothing: antialiased; }
+  h1 { font-size: 22px; font-weight: 700; }
+  .lead { font-size: 13px; color: #70737C; margin: 6px 0 24px; }
+  .row { display: flex; gap: 26px; align-items: flex-start; }
+  .col { width: 375px; }
+  .cap { font-size: 15px; font-weight: 700; height: 52px; }
+  .cap small { display: block; font-size: 12px; font-weight: 400; color: #70737C; margin-top: 3px; }
+  .phone { position: relative; width: 375px; height: 720px; background: #fff; border-radius: 36px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,.10), 0 0 0 1px rgba(0,0,0,.05); }
+  .ico { width: 24px; height: 24px; stroke: #171719; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .logo { height: 96px; display: block; margin: 0 auto; }
+  .name { font-size: 22px; font-weight: 700; text-align: center; margin-top: 14px; }
+  .desc { font-size: 14px; color: #70737C; text-align: center; margin-top: 6px; line-height: 1.6; }
+  .kakao { height: 54px; border-radius: 14px; background: #FEE500; color: #191600; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .kakao i { width: 20px; height: 18px; background: #191600; border-radius: 50% 50% 50% 50% / 55% 55% 45% 45%; display: inline-block; position: relative; }
+  .terms { font-size: 11px; color: #989BA2; text-align: center; line-height: 1.6; }
+  .terms u { color: #70737C; }
+  .hl { outline: 2px dashed #FF6B6B; outline-offset: 4px; border-radius: 10px; }
+  .note { font-size: 12px; color: #37383C; line-height: 1.7; margin-top: 12px; }
+  .note b { color: #171719; }
+
+  /* A */
+  .a-top { height: 56px; display: flex; align-items: center; justify-content: flex-end; padding: 0 14px; }
+  .a-body { padding: 70px 28px 0; }
+  .skip { display: block; text-align: center; font-size: 14px; color: #70737C; margin-top: 18px; text-decoration: underline; text-underline-offset: 3px; }
+
+  /* B: sheet */
+  .bg { position: absolute; inset: 0; padding: 14px 16px; background: #F7F7F8; }
+  .bg .bar { height: 46px; border-radius: 23px; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.04); }
+  .bg .card { height: 92px; border-radius: 12px; background: #fff; margin-top: 12px; box-shadow: 0 0 0 1px rgba(0,0,0,.05); padding: 14px 16px; }
+  .bg .card div { height: 12px; border-radius: 4px; background: #E9EAEC; width: 70%; }
+  .bg .card div + div { width: 90%; margin-top: 10px; background: #F1F2F4; }
+  .dim { position: absolute; inset: 0; background: rgba(23,23,25,.36); }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; background: #fff; border-radius: 26px 26px 0 0; padding: 10px 22px 28px; }
+  .grab { width: 38px; height: 5px; border-radius: 3px; background: #D7D8DB; margin: 0 auto 6px; }
+  .sheet-x { position: absolute; right: 14px; top: 14px; width: 36px; height: 36px; border-radius: 18px; display: grid; place-items: center; }
+
+  /* C */
+  .c-top { height: 56px; display: flex; align-items: center; gap: 4px; padding: 0 8px; border-bottom: 1px solid #F1F2F4; }
+  .c-top span { font-size: 17px; font-weight: 700; }
+  .c-body { padding: 56px 28px 0; }
+  .ghost { height: 52px; border-radius: 14px; border: 1px solid #E1E2E4; color: #37383C; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center; margin-top: 10px; }
+  .why { margin-top: 26px; background: #F7F7F8; border-radius: 14px; padding: 14px 16px; font-size: 13px; color: #37383C; line-height: 1.9; }
+  .why b { font-weight: 700; }
+
+  .foot { margin-top: 22px; background: #fff; border-radius: 14px; padding: 16px 18px; font-size: 13px; line-height: 1.8; color: #37383C; }
+  .foot b { color: #171719; }
+</style>
+</head>
+<body>
+<h1>로그인 화면 · 로그인 안 하고 나가는 길 시안</h1>
+<p class="lead">빨간 점선이 새로 생기는 "나가는 길"이에요. 세 시안 모두 앱 안에서 들어왔으면 직전 화면으로, 주소로 바로 들어왔으면 홈으로 보내요.</p>
+
+<div class="row">
+  <!-- A -->
+  <div class="col">
+    <div class="cap">A. 닫기(X) + "둘러볼게요"<small>지금 화면은 그대로, 오른쪽 위 X와 버튼 아래 글자 링크만 추가</small></div>
+    <div class="phone">
+      <div class="a-top"><span class="hl" style="display:grid;place-items:center;width:40px;height:40px"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></span></div>
+      <div class="a-body">
+        <img class="logo" src="../frontend/public/banmo-logo.png" alt="">
+        <div class="name">반모</div>
+        <div class="desc">반주자와 연주자를 연결하는<br>음악 매칭 플랫폼</div>
+        <div class="kakao" style="margin-top:44px"><i></i>카카오로 1초 로그인</div>
+        <span class="skip hl">로그인 없이 둘러볼게요</span>
+      </div>
+      <p class="terms" style="position:absolute;left:24px;right:24px;bottom:30px">로그인 시 <u>이용약관</u> 및 <u>개인정보처리방침</u>에 동의하게 됩니다</p>
+    </div>
+    <p class="note">가장 적게 바뀌고 익숙한 방식이에요. <b>X는 "닫는다"는 느낌</b>이라 모달처럼 떠 있는 로그인에 잘 맞아요.</p>
+  </div>
+
+  <!-- B -->
+  <div class="col">
+    <div class="cap">B. 아래에서 올라오는 로그인 시트<small>보던 화면 위에 시트로 뜨고, 바깥을 누르거나 내리면 닫힘</small></div>
+    <div class="phone">
+      <div class="bg">
+        <div class="bar"></div>
+        <div class="card"><div></div><div></div></div>
+        <div class="card"><div></div><div></div></div>
+        <div class="card"><div></div><div></div></div>
+        <div class="card"><div></div><div></div></div>
+      </div>
+      <div class="dim hl" style="outline-offset:-6px;border-radius:30px"></div>
+      <div class="sheet">
+        <div class="grab"></div>
+        <span class="sheet-x hl"><svg class="ico" viewBox="0 0 24 24" style="width:20px;height:20px"><path d="M6 6l12 12M18 6 6 18"/></svg></span>
+        <img class="logo" src="../frontend/public/banmo-logo.png" alt="" style="height:64px;margin-top:14px">
+        <div class="name" style="font-size:19px;margin-top:10px">댓글을 남기려면 로그인이 필요해요</div>
+        <div class="desc" style="font-size:13px">카카오로 1초면 시작할 수 있어요</div>
+        <div class="kakao" style="margin-top:22px"><i></i>카카오로 1초 로그인</div>
+        <span class="skip hl" style="margin-top:14px">다음에 할게요</span>
+        <p class="terms" style="margin-top:14px">로그인 시 <u>이용약관</u> 및 <u>개인정보처리방침</u>에 동의하게 됩니다</p>
+      </div>
+    </div>
+    <p class="note">보던 글이 뒤에 그대로 보여서 <b>"잠깐 로그인만 하고 돌아온다"</b>는 느낌이에요. 왜 로그인이 필요한지(댓글·지원·글쓰기)를 문구로 알려 줄 수 있어요.</p>
+  </div>
+
+  <!-- C -->
+  <div class="col">
+    <div class="cap">C. 뒤로가기 헤더 + "먼저 둘러보기" 버튼<small>다른 화면과 같은 위쪽 뒤로가기, 카카오 아래 테두리 버튼</small></div>
+    <div class="phone">
+      <div class="c-top"><span class="hl" style="display:grid;place-items:center;width:40px;height:40px"><svg class="ico" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></span><span>로그인</span></div>
+      <div class="c-body">
+        <img class="logo" src="../frontend/public/banmo-logo.png" alt="">
+        <div class="name">반모</div>
+        <div class="desc">반주자와 연주자를 연결하는<br>음악 매칭 플랫폼</div>
+        <div class="kakao" style="margin-top:36px"><i></i>카카오로 1초 로그인</div>
+        <div class="ghost hl">먼저 둘러보기</div>
+        <div class="why">공고·커뮤니티 글은 로그인 없이 볼 수 있어요.<br><b>지원 · 채팅 · 글쓰기</b>는 로그인 후에 할 수 있어요.</div>
+      </div>
+      <p class="terms" style="position:absolute;left:24px;right:24px;bottom:30px">로그인 시 <u>이용약관</u> 및 <u>개인정보처리방침</u>에 동의하게 됩니다</p>
+    </div>
+    <p class="note">다른 화면과 <b>같은 자리에 뒤로가기</b>가 있어 헷갈리지 않아요. 둘러보기 버튼이 커서 나가는 길이 가장 분명해요.</p>
+  </div>
+</div>
+
+<div class="foot">
+  <b>공통으로 처리할 것</b> · 글쓰기처럼 로그인이 꼭 필요한 화면에서 넘어온 경우, 뒤로 가면 다시 로그인 화면으로 튕기니 그때는 <b>홈으로</b> 보내요.
+  <br><b>추천</b> · 지금 구조(로그인 전용 페이지)를 유지한다면 <b>A</b>가 가장 간단하고, 공고 지원·댓글처럼 "하다가 로그인"이 많은 서비스라 장기적으로는 <b>B(시트)</b>가 이탈이 가장 적어요.
+</div>
+</body>
+</html>

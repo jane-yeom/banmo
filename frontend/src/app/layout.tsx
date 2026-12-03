@@ -4,6 +4,7 @@ import Script from 'next/script';
 import { Toaster } from 'react-hot-toast';
 import './globals.css';
 import ReactQueryProvider from '@/components/providers/ReactQueryProvider';
+import LoginSheet from '@/components/auth/LoginSheet';
 import AuthRestorer from '@/components/providers/AuthRestorer';
 import FCMProvider from '@/components/providers/FCMProvider';
 
@@ -72,6 +73,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <main style={{ paddingBottom: 80 }}>
             {children}
           </main>
+          <LoginSheet />
           <Toaster
             position="bottom-center"
             toastOptions={{

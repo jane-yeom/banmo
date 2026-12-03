@@ -12,7 +12,38 @@
  * 카카오 계정(이메일) 로그인 — 브라우저 리다이렉트 방식.
  * 인증 후 /auth/callback?code=xxx 로 돌아옵니다.
  */
-export function kakaoLogin(): void {
+const RETURN_KEY = 'banmo_login_return';
+
+/** 같은 사이트 안 주소만 ("/"로 시작, "//"·"/\" 제외) — 다른 사이트로 보내기 방지 */
+export function safeReturnPath(path: string | null | undefined): string | null {
+  if (!path || path[0] !== '/' || path[1] === '/' || path[1] === '\\') return null;
+  return path;
+}
+
+/** 카카오 로그인을 마치고 돌아온 뒤, 로그인 전에 보던 주소를 한 번만 꺼냄 */
+export function takeLoginReturn(): string | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const v = sessionStorage.getItem(RETURN_KEY);
+    sessionStorage.removeItem(RETURN_KEY);
+    return safeReturnPath(v);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * @param returnTo 로그인 후 돌아올 주소. 비우면 지금 보던 주소로 돌아옴
+ */
+export function kakaoLogin(returnTo?: string): void {
+  if (typeof window !== 'undefined') {
+    const here = `${window.location.pathname}${window.location.search}`;
+    const target = safeReturnPath(returnTo) ?? (window.location.pathname === '/login' ? null : here);
+    try {
+      if (target) sessionStorage.setItem(RETURN_KEY, target);
+      else sessionStorage.removeItem(RETURN_KEY);
+    } catch {}
+  }
   const REST_API_KEY = process.env.NEXT_PUBLIC_KAKAO_REST_API_KEY;
   const REDIRECT_URI =
     typeof window !== 'undefined'

@@ -1,13 +1,16 @@
 import React from 'react'
 import { render, screen, fireEvent } from '@testing-library/react'
 
+const mockReplace = jest.fn()
+const mockBack = jest.fn()
 jest.mock('next/navigation', () => ({
-  useRouter: () => ({ push: jest.fn(), replace: jest.fn() }),
+  useRouter: () => ({ push: jest.fn(), replace: mockReplace, back: mockBack }),
   usePathname: () => '/',
 }))
 
 jest.mock('@/lib/kakao', () => ({
   kakaoLogin: jest.fn(),
+  safeReturnPath: (p: string | null) => (p && p.startsWith('/') && !p.startsWith('//') ? p : null),
 }))
 
 jest.mock('@/store/auth.store', () => ({
@@ -54,6 +57,30 @@ describe('로그인 페이지 (모바일)', () => {
 
   it('안내 문구가 표시된다', () => {
     render(<LoginPage />)
-    expect(screen.getByText(/카카오 계정으로 간편하게 시작하세요/)).toBeInTheDocument()
+    expect(screen.getByText(/카카오로 1초면 시작할 수 있어요/)).toBeInTheDocument()
+  })
+
+  it('닫기(X)와 "다음에 할게요"로 로그인 없이 나갈 수 있다', () => {
+    jest.useFakeTimers()
+    render(<LoginPage />)
+    fireEvent.click(screen.getByLabelText('닫기'))
+    jest.advanceTimersByTime(300)
+    // 주소로 바로 들어온 경우 → 홈
+    expect(mockReplace).toHaveBeenCalledWith('/')
+    mockReplace.mockClear()
+    fireEvent.click(screen.getByText('다음에 할게요'))
+    jest.advanceTimersByTime(300)
+    expect(mockReplace).toHaveBeenCalledWith('/')
+    jest.useRealTimers()
+  })
+
+  it('redirect가 있으면 로그인 후 그 주소로 돌아오도록 넘긴다', () => {
+    const { kakaoLogin } = require('@/lib/kakao')
+    kakaoLogin.mockClear()
+    window.history.pushState({}, '', '/login?redirect=%2Fwrite%2Fboard')
+    render(<LoginPage />)
+    fireEvent.click(screen.getByText('카카오로 1초 로그인'))
+    expect(kakaoLogin).toHaveBeenCalledWith('/write/board')
+    window.history.pushState({}, '', '/')
   })
 })

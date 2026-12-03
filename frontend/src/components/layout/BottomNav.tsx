@@ -5,6 +5,8 @@ import { usePathname, useRouter } from 'next/navigation';
 import { Plus, House, Briefcase, MessageCircle } from 'lucide-react';
 import CategoryIcon from '@/components/common/CategoryIcons';
 import { useChatStore } from '@/store/chat.store';
+import { useAuthStore } from '@/store/auth.store';
+import { useLoginSheet } from '@/store/loginSheet.store';
 
 /**
  * 하단 탭바 — 리퀴드 글래스 (밝은 유리 캡슐)
@@ -56,6 +58,7 @@ function writeHref(pathname: string): string {
 export default function BottomNav() {
   const pathname = usePathname();
   const router = useRouter();
+  const isLoggedIn = useAuthStore((s) => s.isLoggedIn);
   const { unreadCount } = useChatStore();
 
   const hideOn = ['/login', '/welcome', '/auth/callback', '/admin'];
@@ -127,7 +130,12 @@ export default function BottomNav() {
           <button
             type="button"
             aria-label="글쓰기"
-            onClick={() => router.push(writeHref(pathname))}
+            onClick={() => {
+              const href = writeHref(pathname);
+              // 비로그인: 글쓰기 화면으로 튕기지 않고, 보던 화면 위에 로그인 시트
+              if (!isLoggedIn) useLoginSheet.getState().show('글을 쓰려면 로그인이 필요해요', href);
+              else router.push(href);
+            }}
             className="glass-plus"
             style={{
               width: 46, height: 46, borderRadius: 23, cursor: 'pointer',
