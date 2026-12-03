@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>반모 로고 시안 비교</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Noto Sans KR', sans-serif; background: #ECEDEF; color: #171719; padding: 36px 32px 36px; width: 1250px; -webkit-font-smoothing: antialiased; }
+  h1 { font-size: 22px; font-weight: 700; }
+  .lead { font-size: 13px; color: #70737C; margin: 6px 0 24px; }
+  .row { display: flex; gap: 26px; }
+  .col { width: 375px; }
+  .cap { font-size: 15px; font-weight: 700; margin-bottom: 10px; }
+  .cap small { display: block; font-size: 12px; font-weight: 400; color: #70737C; margin-top: 3px; }
+  .card { background: #fff; border-radius: 20px; box-shadow: 0 0 0 1px rgba(0,0,0,.05); }
+  .hero { height: 300px; display: grid; place-items: center; }
+  .hero img { max-width: 250px; max-height: 250px; }
+  .label { font-size: 11px; font-weight: 600; color: #989BA2; margin: 18px 0 8px; }
+  .header { height: 60px; display: flex; align-items: center; gap: 18px; padding: 0 16px; }
+  .header img { height: 36px; width: auto; }
+  .header span { font-size: 14px; color: #37383C; font-weight: 500; }
+  .icons { display: flex; align-items: flex-end; gap: 18px; padding: 16px; }
+  .app { width: 72px; height: 72px; border-radius: 18px; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.12), 0 0 0 1px rgba(0,0,0,.05); display: grid; place-items: center; }
+  .app img { width: 56px; height: 56px; object-fit: contain; }
+  .tab { display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; background: #F1F2F4; border-radius: 10px 10px 0 0; font-size: 12px; color: #37383C; }
+  .tab img { width: 16px; height: 16px; object-fit: contain; }
+  .fav32 { width: 32px; height: 32px; object-fit: contain; }
+  .small { font-size: 11px; color: #989BA2; text-align: center; margin-top: 4px; }
+  .verdict { margin-top: 14px; font-size: 13px; line-height: 1.7; color: #37383C; }
+  .verdict b { color: #171719; }
+  .foot { margin-top: 22px; background: #fff; border-radius: 14px; padding: 16px 18px; font-size: 13px; line-height: 1.8; color: #37383C; }
+  .foot b { color: #171719; }
+</style>
+</head>
+<body>
+<h1>반모 로고 시안 비교</h1>
+<p class="lead">크게 볼 때와, 실제로 쓰이는 크기(헤더 36px · 앱 아이콘 · 브라우저 탭 16px)에서 어떻게 보이는지 함께 비교해요.</p>
+
+<div class="row">
+  <div class="col">
+    <div class="cap">① 글자 있음 (지금 로고)<small>하트 + 피아노 + banmo</small></div>
+    <div class="card hero"><img src="a-with-wordmark.png" alt=""></div>
+    <div class="label">헤더 (높이 36px)</div>
+    <div class="card header"><img src="a-with-wordmark.png" alt=""><span>공고</span><span>커뮤니티</span><span>공연·연습실</span></div>
+    <div class="label">앱 아이콘 · 브라우저 탭</div>
+    <div class="card icons">
+      <div><div class="app"><img src="a-with-wordmark.png" alt=""></div><div class="small">앱 아이콘</div></div>
+      <div><div class="tab"><img src="a-with-wordmark.png" alt="">반모</div><div class="small">탭 16px</div></div>
+    </div>
+    <p class="verdict">크게 쓰면 이름까지 한 번에 알려 줘서 좋지만, <b>헤더·아이콘 크기에서는 banmo 글자가 뭉개져</b> 읽히지 않아요.</p>
+  </div>
+
+  <div class="col">
+    <div class="cap">② 글자 없음<small>같은 그림에서 banmo만 뺌</small></div>
+    <div class="card hero"><img src="b-symbol-only.png" alt=""></div>
+    <div class="label">헤더 (높이 36px)</div>
+    <div class="card header"><img src="b-symbol-only.png" alt=""><span>공고</span><span>커뮤니티</span><span>공연·연습실</span></div>
+    <div class="label">앱 아이콘 · 브라우저 탭</div>
+    <div class="card icons">
+      <div><div class="app"><img src="b-symbol-only.png" alt=""></div><div class="small">앱 아이콘</div></div>
+      <div><div class="tab"><img src="b-symbol-only.png" alt="">반모</div><div class="small">탭 16px</div></div>
+    </div>
+    <p class="verdict">하트가 커져서 작은 자리에서도 모양이 보여요. 다만 <b>선이 가늘고 피아노 건반이 작아</b> 16px에선 피아노인지 알아보기 어려워요.</p>
+  </div>
+
+  <div class="col">
+    <div class="cap">③ 하트 안에 그랜드피아노 꽉 차게<small>피아노 몸체가 하트 모양을 채우도록 새로 그림</small></div>
+    <div class="card hero"><img src="c-full-piano.png" alt=""></div>
+    <div class="label">헤더 (높이 36px)</div>
+    <div class="card header"><img src="c-full-piano.png" alt=""><span>공고</span><span>커뮤니티</span><span>공연·연습실</span></div>
+    <div class="label">앱 아이콘 · 브라우저 탭</div>
+    <div class="card icons">
+      <div><div class="app"><img src="c-full-piano.png" alt=""></div><div class="small">앱 아이콘</div></div>
+      <div><div class="tab"><img src="c-full-piano.png" alt="">반모</div><div class="small">탭 16px</div></div>
+    </div>
+    <p class="verdict">검은 면이 넓고 건반 띠가 굵어서 <b>가장 작은 크기에서도 "하트 + 건반"이 또렷</b>해요. 대신 원래 로고의 흘러내리는 꼬리 선은 빠졌어요.</p>
+  </div>
+</div>
+
+<div class="foot">
+  <b>추천</b> · 한 가지로 다 쓰기보다 <b>자리마다 나눠 쓰는 것</b>이 좋아요.
+  헤더·앱 아이콘·탭처럼 작은 자리는 글자 없는 심볼(② 또는 ③), 로그인·소개 화면·공유 미리보기처럼 큰 자리는 글자 있는 ①.
+  작은 자리용 심볼로는 16px에서도 알아보기 쉬운 ③이 더 유리해요. 글자를 빼면 헤더에서 이름이 안 보이니, 심볼 옆에 "반모" 글자를 작게 붙이는 방법도 있어요.
+</div>
+</body>
+</html>
