@@ -18,6 +18,7 @@ import StatusBadge, { postStatusBadge } from '@/components/common/StatusBadge';
 import LoginGate from '@/components/common/LoginGate';
 import PostInquiries from '@/components/post/PostInquiries';
 import { StaffBadge, GradeText } from '@/components/common/GradeStaff';
+import { useLoginSheet } from '@/store/loginSheet.store';
 
 const CATEGORY_LABEL: Record<string, string> = {
   PROMO_CONCERT: '공연/연주회',
@@ -52,7 +53,7 @@ export default function PromoDetailPage() {
   const [showReport, setShowReport] = useState(false);
 
   const handleChat = async () => {
-    if (!user) { router.push(`/login?redirect=${encodeURIComponent(window.location.pathname)}`); return; }
+    if (!user) { useLoginSheet.getState().show('채팅하려면 로그인이 필요해요'); return; }
     if (!post) return;
     const room = await createRoom.mutateAsync({ receiverId: post.author.id, postId: post.id });
     router.push(`/chat/${room.id}`);

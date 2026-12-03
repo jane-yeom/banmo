@@ -1,13 +1,12 @@
 'use client';
 
 import { useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import { ArrowUp, MessageCircle } from 'lucide-react';
 import toast from 'react-hot-toast';
 import Avatar from '@/components/common/Avatar';
 import { useAddPostComment, useDeletePostComment, usePostComments, type PostComment } from '@/hooks/usePostComments';
 import { useAuthStore } from '@/store/auth.store';
+import { useLoginSheet } from '@/store/loginSheet.store';
 
 function timeAgo(date: string) {
   const diff = Date.now() - new Date(date).getTime();
@@ -41,7 +40,6 @@ export default function PostInquiries({
 }: { postId: string; isOwner: boolean; variant?: keyof typeof COPY }) {
   const copy = COPY[variant];
   const { user } = useAuthStore();
-  const pathname = usePathname();
   const { data: comments = [], isLoading } = usePostComments(postId);
   const add = useAddPostComment(postId);
   const del = useDeletePostComment(postId);
@@ -194,15 +192,16 @@ export default function PostInquiries({
           </div>
         </div>
       ) : (
-        <Link
-          href={`/login?redirect=${encodeURIComponent(pathname)}`}
+        <button
+          type="button"
+          onClick={() => useLoginSheet.getState().show('문의를 남기려면 로그인이 필요해요')}
           style={{
-            display: 'flex', alignItems: 'center', height: 44, borderRadius: 14,
-            background: '#F4F4F5', padding: '0 16px', fontSize: 14, color: '#70737C', textDecoration: 'none',
+            display: 'flex', alignItems: 'center', width: '100%', height: 44, borderRadius: 14,
+            background: '#F4F4F5', padding: '0 16px', fontSize: 14, color: '#70737C', textAlign: 'left',
           }}
         >
           로그인하고 문의 남기기
-        </Link>
+        </button>
       )}
 
       {/* 목록 */}

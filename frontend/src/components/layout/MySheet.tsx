@@ -135,7 +135,7 @@ export default function MySheet({ open, onClose, onInstall, onLogout }: Props) {
                 로그인하면 공고에 지원하고, 글을 쓰고,<br />음표 등급을 쌓을 수 있어요.
               </p>
             </div>
-            <button type="button" onClick={kakaoLogin} style={{
+            <button type="button" onClick={() => kakaoLogin()} style={{
               width: '100%', height: 52, borderRadius: 14, marginTop: 20,
               background: '#FEE500', color: '#191600', border: 'none',
               fontSize: 16, fontWeight: 700, cursor: 'pointer',

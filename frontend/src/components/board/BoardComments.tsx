@@ -1,13 +1,12 @@
 'use client';
 
 import { useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import { ArrowUp, Check } from 'lucide-react';
 import toast from 'react-hot-toast';
 import Avatar from '@/components/common/Avatar';
 import { useAcceptAnswer, useAddComment, useDeleteComment, type BoardComment } from '@/hooks/useBoard';
 import { useAuthStore } from '@/store/auth.store';
+import { useLoginSheet } from '@/store/loginSheet.store';
 
 /** 답글이 이보다 많으면 처음엔 앞의 2개만 보여 주고 접어 둠 */
 const FOLD_OVER = 3;
@@ -49,7 +48,6 @@ const chipStyle = (dark: boolean): React.CSSProperties => ({
 
 export default function BoardComments({ boardId, isCounsel, isAsker, isSolved, acceptedCommentId, comments, onReport }: Props) {
   const { user } = useAuthStore();
-  const pathname = usePathname();
   const addComment = useAddComment();
   const deleteComment = useDeleteComment();
   const acceptAnswer = useAcceptAnswer();
@@ -305,15 +303,16 @@ export default function BoardComments({ boardId, isCounsel, isAsker, isSolved, a
               </div>
             </>
           ) : (
-            <Link
-              href={`/login?redirect=${encodeURIComponent(pathname)}`}
+            <button
+              type="button"
+              onClick={() => useLoginSheet.getState().show(`${noun}을 남기려면 로그인이 필요해요`)}
               style={{
-                display: 'flex', alignItems: 'center', height: 44, borderRadius: 22,
-                background: '#F4F4F5', padding: '0 16px', fontSize: 14, color: '#70737C',
+                display: 'flex', alignItems: 'center', width: '100%', height: 44, borderRadius: 22,
+                background: '#F4F4F5', padding: '0 16px', fontSize: 14, color: '#70737C', textAlign: 'left',
               }}
             >
               로그인하고 {noun} 남기기
-            </Link>
+            </button>
           )}
         </div>
       </div>

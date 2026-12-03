@@ -14,6 +14,7 @@ import BoardComments from '@/components/board/BoardComments';
 import QuoteMark from '@/components/board/QuoteMark';
 import { useAuthStore } from '@/store/auth.store';
 import apiClient from '@/lib/axios';
+import { useLoginSheet } from '@/store/loginSheet.store';
 
 const TITLE: Record<string, string> = {
   FREE:      '라운지',
@@ -140,7 +141,7 @@ export default function BoardDetailPage() {
 
   const handleLike = () => {
     if (!user) {
-      router.push(`/login?redirect=${encodeURIComponent(`/board/${id}`)}`);
+      useLoginSheet.getState().show('공감하려면 로그인이 필요해요');
       return;
     }
     toggleLike.mutate(board.id, {
