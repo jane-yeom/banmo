@@ -1,6 +1,7 @@
 ﻿'use client';
 
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback, Suspense } from 'react';
+import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import PostCard from '@/components/common/PostCard';
 import { SlidersHorizontal } from 'lucide-react';
@@ -9,18 +10,36 @@ import apiClient from '@/lib/axios';
 import { Post } from '@/types';
 import EmptyState from '@/components/common/EmptyState';
 
-const CATEGORY_TABS = [
-  { value: '',               label: '전체' },
+// 공고 분류: 모집중이에요(구하는 글) / 일자리구해요(하겠다는 글)
+type JobType = 'all' | 'offer' | 'seek';
+// 학원(ACADEMY_*)은 백엔드 분류에 아직 없어 목록에서 뺌 (PRD 알려진 문제 1번)
+const OFFER_TABS = [
   { value: 'JOB_OFFER',     label: '반주자 구함' },
-  { value: 'JOB_SEEK',      label: '반주 지원' },
   { value: 'LESSON_OFFER',  label: '레슨 구함' },
-  { value: 'LESSON_SEEK',   label: '레슨 지원' },
-  { value: 'ACADEMY_OFFER', label: '학원 채용' },
-  { value: 'ACADEMY_SEEK',  label: '학원 취업' },
   { value: 'PERFORMANCE',   label: '공연 도우미' },
   { value: 'AFTERSCHOOL',   label: '방과후 교사' },
   { value: 'ETC',           label: '기타' },
 ];
+const SEEK_TABS = [
+  { value: 'JOB_SEEK',     label: '반주 지원' },
+  { value: 'LESSON_SEEK',  label: '레슨 지원' },
+];
+const TYPE_TABS: { value: JobType; label: string }[] = [
+  { value: 'all',   label: '전체' },
+  { value: 'offer', label: '모집중이에요' },
+  { value: 'seek',  label: '일자리구해요' },
+];
+const SUB_TABS: Record<JobType, { value: string; label: string }[]> = {
+  all: [...OFFER_TABS.filter(t => t.value !== 'ETC'), ...SEEK_TABS, { value: 'ETC', label: '기타' }],
+  offer: OFFER_TABS,
+  seek: SEEK_TABS,
+};
+/** 분류 전체를 볼 때 보내는 카테고리 목록 (홍보 글이 섞이지 않게) */
+const TYPE_CATEGORIES: Record<JobType, string> = {
+  all: SUB_TABS.all.map(t => t.value).join(','),
+  offer: OFFER_TABS.map(t => t.value).join(','),
+  seek: SEEK_TABS.map(t => t.value).join(','),
+};
 
 const REGIONS = ['서울', '경기', '인천', '부산', '대구', '광주', '대전', '울산'];
 
@@ -41,6 +60,18 @@ function SkeletonCard() {
 const LIMIT = 10;
 
 export default function JobsPage() {
+  return (
+    <Suspense fallback={null}>
+      <JobsContent />
+    </Suspense>
+  );
+}
+
+function JobsContent() {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const rawType = searchParams.get('type');
+  const jobType: JobType = rawType === 'offer' || rawType === 'seek' ? rawType : 'all';
   const [category, setCategory] = useState('');
   const [instrument, setInstrument] = useState('');
   const [region, setRegion] = useState('');
@@ -55,13 +86,14 @@ export default function JobsPage() {
   const [initialLoading, setInitialLoading] = useState(true);
 
   const observerRef = useRef<HTMLDivElement>(null);
-  const filterRef = useRef({ category, instrument, region, payMax });
+  const filterRef = useRef({ jobType, category, instrument, region, payMax });
 
   const buildParams = useCallback((p: number) => {
     const params = new URLSearchParams();
     params.set('page', String(p));
     params.set('limit', String(LIMIT));
     if (filterRef.current.category) params.set('category', filterRef.current.category);
+    else params.set('categories', TYPE_CATEGORIES[filterRef.current.jobType]);
     if (filterRef.current.instrument) params.set('instrument', filterRef.current.instrument);
     if (filterRef.current.region) params.set('region', filterRef.current.region);
     if (filterRef.current.payMax < 500000) params.set('payMax', String(filterRef.current.payMax));
@@ -90,14 +122,20 @@ export default function JobsPage() {
 
   // 필터 변경 시 리셋
   useEffect(() => {
-    filterRef.current = { category, instrument, region, payMax };
+    filterRef.current = { jobType, category, instrument, region, payMax };
     setInitialLoading(true);
     setPage(1);
     setHasMore(true);
     setPosts([]);
     loadPage(1, true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [category, instrument, region, payMax]);
+  }, [jobType, category, instrument, region, payMax]);
+
+  // 분류 바꾸기: 주소에도 남겨서 뒤로 가기·공유 때 유지
+  const changeType = (next: JobType) => {
+    setCategory('');
+    router.replace(next === 'all' ? '/jobs' : `/jobs?type=${next}`, { scroll: false });
+  };
 
   // Intersection Observer
   useEffect(() => {
@@ -119,13 +157,37 @@ export default function JobsPage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* 카테고리 탭 */}
-      <div className="sticky top-14 z-40 bg-white border-b border-gray-100 shadow-sm">
+      {/* 분류(전체/모집중/일자리) + 세부 카테고리 */}
+      <div className="sticky top-16 z-40 bg-white border-b border-gray-100 shadow-sm">
+        <div style={{ padding: '10px 16px 0' }}>
+          <div role="tablist" style={{ display: 'flex', background: '#F1F2F4', borderRadius: 10, padding: 4 }}>
+            {TYPE_TABS.map((t) => {
+              const on = jobType === t.value;
+              return (
+                <button
+                  key={t.value}
+                  role="tab"
+                  aria-selected={on}
+                  onClick={() => changeType(t.value)}
+                  style={{
+                    flex: 1, height: 34, border: 'none', borderRadius: 8, cursor: 'pointer',
+                    background: on ? '#FFFFFF' : 'transparent',
+                    boxShadow: on ? '0 1px 3px rgba(0,0,0,0.08)' : 'none',
+                    color: on ? '#171719' : '#70737C',
+                    fontSize: 14, fontWeight: on ? 700 : 500,
+                  }}
+                >
+                  {t.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
         <div
           style={{ display: 'flex', gap: 6, overflowX: 'auto', padding: '10px 16px', msOverflowStyle: 'none', scrollbarWidth: 'none' }}
           className="scrollbar-none"
         >
-          {CATEGORY_TABS.map((tab) => (
+          {[{ value: '', label: '전체' }, ...SUB_TABS[jobType]].map((tab) => (
             <button
               key={tab.value}
               onClick={() => setCategory(tab.value)}

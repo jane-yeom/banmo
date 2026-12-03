@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>반모 탭바 글래스 시안</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap');
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #FFFFFF; font-family: 'Noto Sans KR', -apple-system, sans-serif; color: #171719; -webkit-font-smoothing: antialiased; }
+  .page { width: 1320px; padding: 32px 36px 36px; }
+  h1 { font-size: 28px; font-weight: 800; margin: 0 0 6px; }
+  .lead { font-size: 14px; color: #70737C; margin: 0 0 24px; }
+  .row { display: flex; gap: 24px; }
+  .col { width: 300px; }
+  .cap h2 { font-size: 17px; font-weight: 800; margin: 16px 0 6px; }
+  .cap p { font-size: 12.5px; color: #70737C; margin: 0; line-height: 1.7; }
+
+  .phone { position: relative; width: 300px; height: 640px; border-radius: 32px; overflow: hidden; background: #FFFFFF; border: 1px solid #E1E2E4; }
+  .scroll { position: absolute; left: 0; right: 0; top: 0; padding: 84px 14px 0; }
+  .card { border: 1px solid #E1E2E4; border-radius: 12px; padding: 12px 13px; margin-bottom: 8px; background: #fff; }
+  .chip { font-size: 10.5px; font-weight: 600; color: #37383C; background: #F1F2F4; border-radius: 4px; padding: 3px 6px; }
+  .card h3 { margin: 6px 0 0; font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card .pay { margin-top: 4px; font-size: 12.5px; font-weight: 700; }
+  .poster { height: 120px; border-radius: 12px; margin-bottom: 8px; position: relative; overflow: hidden;
+    background: radial-gradient(120% 90% at 85% 10%, #F2C9A0 0%, rgba(242,201,160,0) 55%),
+                radial-gradient(90% 80% at 10% 100%, #3A4F8C 0%, rgba(58,79,140,0) 60%),
+                linear-gradient(135deg, #1E2A4A 0%, #6B4E7A 55%, #D98E6B 100%); }
+  .poster b { position: absolute; left: 14px; bottom: 12px; color: #fff; font-size: 15px; font-weight: 800; }
+
+  /* 위: 포스터 위 / 아래 칸: 흰 카드 위 — 두 상황을 한 화면에 */
+  .split { position: absolute; left: 0; right: 0; height: 1px; background: repeating-linear-gradient(90deg, #C2C4C8 0 4px, transparent 4px 8px); }
+  .tag { position: absolute; right: 12px; font-size: 10.5px; font-weight: 700; color: #70737C; background: #fff; padding: 1px 6px; border-radius: 4px; border: 1px solid #E1E2E4; }
+
+  .hdr { position: absolute; top: 34px; left: 10px; right: 10px; height: 42px; border-radius: 21px; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; z-index: 4;
+    background: rgba(255,255,255,0.62); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%);
+    border: 1px solid rgba(255,255,255,0.7); box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 8px 24px rgba(23,23,25,.10); }
+  .hdr b { font-size: 15px; font-weight: 800; }
+  .status { position: absolute; top: 0; left: 0; right: 0; height: 32px; display: flex; justify-content: space-between; align-items: center; padding: 0 22px; font-size: 12px; font-weight: 700; z-index: 5; }
+
+  .bar { position: absolute; left: 14px; right: 14px; height: 58px; border-radius: 29px; display: flex; align-items: center; gap: 2px; padding: 0 6px; z-index: 4; }
+  .bar::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
+  .bar > * { position: relative; }
+  .t { flex: 1; height: 46px; border-radius: 23px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 10px; font-weight: 600; }
+  .plus { flex: 1; display: flex; justify-content: center; }
+  .plus i { width: 42px; height: 42px; border-radius: 21px; display: flex; align-items: center; justify-content: center; }
+  svg { display: block; }
+
+  /* ---- 1. 스모크 유리: 옅은 회색 연기 + 강한 블러, 흰 테두리 반사 ---- */
+  .v1 { background: linear-gradient(180deg, rgba(120,122,130,0.42), rgba(70,72,80,0.50));
+        -webkit-backdrop-filter: blur(26px) saturate(200%) brightness(0.92); backdrop-filter: blur(26px) saturate(200%) brightness(0.92);
+        border: 1px solid rgba(255,255,255,0.45);
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.55), inset 0 -1px 0 rgba(255,255,255,0.12), 0 10px 28px rgba(23,23,25,0.18); }
+  .v1::before { background: linear-gradient(180deg, rgba(255,255,255,0.32) 0%, rgba(255,255,255,0) 50%); }
+  .v1 .t { color: rgba(255,255,255,0.86); text-shadow: 0 1px 2px rgba(0,0,0,.25); }
+  .v1 .t.on { color: #fff; background: rgba(255,255,255,0.24); box-shadow: inset 0 1px 0 rgba(255,255,255,.4); }
+  .v1 .plus i { background: #fff; color: #171719; box-shadow: 0 2px 8px rgba(0,0,0,.22); }
+
+  /* ---- 2. 맑은 유리: 헤더와 같은 밝은 유리, 선택은 차콜 알약 ---- */
+  .v2 { background: rgba(255,255,255,0.55);
+        -webkit-backdrop-filter: blur(24px) saturate(190%); backdrop-filter: blur(24px) saturate(190%);
+        border: 1px solid rgba(255,255,255,0.8);
+        box-shadow: inset 0 1px 0 rgba(255,255,255,1), inset 0 -1px 0 rgba(0,0,0,0.05), 0 10px 30px rgba(23,23,25,0.14), 0 1px 2px rgba(23,23,25,.08); }
+  .v2::before { background: linear-gradient(180deg, rgba(255,255,255,0.6) 0%, rgba(255,255,255,0) 45%); }
+  .v2 .t { color: #46474C; }
+  .v2 .t.on { color: #fff; background: #37383C; }
+  .v2 .plus i { background: #37383C; color: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.18); }
+
+  /* ---- 3. 무지개빛 테두리 유리: 맑은 유리 + 은은한 오로라 테두리 ---- */
+  .v3 { background: rgba(255,255,255,0.5);
+        -webkit-backdrop-filter: blur(24px) saturate(200%); backdrop-filter: blur(24px) saturate(200%);
+        border: 1.5px solid transparent;
+        background-clip: padding-box;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,1), 0 10px 30px rgba(23,23,25,0.14); }
+  .v3::after { content: ''; position: absolute; inset: -1.5px; border-radius: inherit; padding: 1.5px; pointer-events: none;
+        background: linear-gradient(120deg, rgba(255,255,255,.95), rgba(196,214,255,.9) 30%, rgba(255,214,236,.85) 55%, rgba(214,255,240,.85) 80%, rgba(255,255,255,.95));
+        -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+  .v3::before { background: linear-gradient(180deg, rgba(255,255,255,0.6) 0%, rgba(255,255,255,0) 45%); }
+  .v3 .t { color: #46474C; }
+  .v3 .t.on { color: #171719; background: rgba(255,255,255,0.85); box-shadow: 0 1px 4px rgba(23,23,25,.12), inset 0 1px 0 #fff; }
+  .v3 .plus i { background: #171719; color: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.2); }
+
+  /* ---- 4. 반투명 블랙 글라스: 지금보다 훨씬 투명 + 진한 반사광 ---- */
+  .v4 { background: rgba(23,23,25,0.52);
+        -webkit-backdrop-filter: blur(30px) saturate(220%); backdrop-filter: blur(30px) saturate(220%);
+        border: 1px solid rgba(255,255,255,0.28);
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), inset 0 0 0 1px rgba(255,255,255,0.04), 0 12px 30px rgba(0,0,0,0.22); }
+  .v4::before { background: linear-gradient(180deg, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0.06) 40%, rgba(255,255,255,0) 60%), radial-gradient(60% 120% at 50% 120%, rgba(255,255,255,0.12), rgba(255,255,255,0)); }
+  .v4 .t { color: rgba(255,255,255,0.82); }
+  .v4 .t.on { color: #fff; background: rgba(255,255,255,0.2); box-shadow: inset 0 1px 0 rgba(255,255,255,.35); }
+  .v4 .plus i { background: #fff; color: #171719; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+  <symbol id="home" viewBox="0 0 24 24"><path fill="currentColor" d="M11.4 2.95a1 1 0 0 1 1.2 0l8.6 6.6a1.5 1.5 0 0 1 .6 1.2V19.5a1.5 1.5 0 0 1-1.5 1.5H15v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5H3.7a1.5 1.5 0 0 1-1.5-1.5v-8.75a1.5 1.5 0 0 1 .6-1.2z"/></symbol>
+  <symbol id="explore" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M9 3.5h6A1.5 1.5 0 0 1 16.5 5v1.5H20A1.5 1.5 0 0 1 21.5 8v11a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 19V8A1.5 1.5 0 0 1 4 6.5h3.5V5A1.5 1.5 0 0 1 9 3.5zm.5 2v1h5v-1z"/></symbol>
+  <symbol id="chat" viewBox="0 0 24 24"><path fill="currentColor" d="M12 3c5.25 0 9.5 3.6 9.5 8.1s-4.25 8.1-9.5 8.1c-.95 0-1.87-.12-2.73-.33l-3.5 1.75a.55.55 0 0 1-.78-.6l.64-3.07C3.7 15.47 2.5 13.4 2.5 11.1 2.5 6.6 6.75 3 12 3z"/></symbol>
+  <symbol id="me" viewBox="0 0 24 24"><path fill="currentColor" d="M12 11.75a4.38 4.38 0 1 0 0-8.75 4.38 4.38 0 0 0 0 8.75zM12 13.25c-4.56 0-8.25 2.62-8.25 5.85v.65c0 .69.56 1.25 1.25 1.25h14c.69 0 1.25-.56 1.25-1.25v-.65c0-3.23-3.69-5.85-8.25-5.85z"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+</defs></svg>
+
+<template id="scene">
+  <div class="scroll">
+    <div class="card"><span class="chip">반주자 구함</span><h3>성악 입시 반주자 구합니다</h3><div class="pay">회당 80,000원</div></div>
+    <div class="card"><span class="chip">공연도우미</span><h3>송년 음악회 피아노 반주</h3><div class="pay">행사당 200,000원</div></div>
+    <div class="card"><span class="chip">레슨 구함</span><h3>초등 바이올린 방문 레슨</h3><div class="pay">월 320,000원</div></div>
+    <div class="poster"><b>연말 연주회 시즌</b></div>
+    <div class="card"><span class="chip">학원 채용</span><h3>피아노 학원 오후 강사</h3><div class="pay">시급 18,000원</div></div>
+    <div class="card"><span class="chip">반주 지원</span><h3>기악 반주 가능합니다</h3><div class="pay">협의</div></div>
+  </div>
+  <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+  <div class="hdr"><b>banmo</b></div>
+</template>
+
+<template id="bar">
+  <div class="t on"><svg width="21" height="21"><use href="#home"/></svg>홈</div>
+  <div class="t"><svg width="21" height="21"><use href="#explore"/></svg>탐색</div>
+  <div class="plus"><i><svg width="22" height="22"><use href="#plus"/></svg></i></div>
+  <div class="t"><svg width="21" height="21"><use href="#chat"/></svg>채팅</div>
+  <div class="t"><svg width="21" height="21"><use href="#me"/></svg>내정보</div>
+</template>
+
+<div class="page">
+  <h1>하단 탭바 글래스 시안 4종</h1>
+  <p class="lead">지금 차콜보다 더 투명하고 맑게 · 위 탭바는 포스터 위, 아래 탭바는 흰 카드 위에 있을 때 모습</p>
+  <div class="row" id="row"></div>
+</div>
+
+<script>
+  const OPTIONS = [
+    ['v1', '1. 스모크 유리', '· 회색 연기가 살짝 낀 유리, 블러를 세게<br>· 흰 테두리와 위쪽 반사광으로 유리 두께감<br>· 지금 차콜 느낌은 남기되 훨씬 가벼움'],
+    ['v2', '2. 맑은 유리', '· 헤더와 같은 밝은 유리로 위아래 통일<br>· 선택된 탭만 차콜 알약, + 도 차콜 원<br>· 가장 깨끗하고 iOS 기본 탭바와 비슷'],
+    ['v3', '3. 오로라 테두리 유리', '· 맑은 유리 + 테두리에 은은한 무지개빛<br>· 선택 탭은 더 밝은 유리 알약으로 볼록하게<br>· 가장 "리퀴드 글래스" 다운 반짝임'],
+    ['v4', '4. 투명 블랙 유리', '· 지금보다 훨씬 투명한 검정 유리 + 진한 반사광<br>· 어두운 톤은 유지, 뒤 색이 더 비침<br>· 흰 화면 위에서는 회색 유리처럼 보임'],
+  ];
+  const row = document.getElementById('row');
+  const scene = document.getElementById('scene');
+  const barTpl = document.getElementById('bar');
+  for (const [cls, title, desc] of OPTIONS) {
+    const col = document.createElement('div'); col.className = 'col';
+    const phone = document.createElement('div'); phone.className = 'phone';
+    phone.appendChild(scene.content.cloneNode(true));
+    // 포스터 위 탭바
+    const b1 = document.createElement('div'); b1.className = 'bar ' + cls; b1.style.top = '362px';
+    b1.appendChild(barTpl.content.cloneNode(true));
+    // 흰 카드 위 탭바 (실제 위치)
+    const b2 = document.createElement('div'); b2.className = 'bar ' + cls; b2.style.bottom = '16px';
+    b2.appendChild(barTpl.content.cloneNode(true));
+    phone.append(b1, b2);
+    col.appendChild(phone);
+    col.insertAdjacentHTML('beforeend', `<div class="cap"><h2>${title}</h2><p>${desc}</p></div>`);
+    row.appendChild(col);
+  }
+</script>
+</body>
+</html>

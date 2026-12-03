@@ -1,7 +1,7 @@
 ﻿'use client';
 
-import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState, useEffect, Suspense } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { X, Heart, Bell, Key, ClipboardList, Inbox, Download, ChevronRight, Calendar, Flame } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -142,11 +142,19 @@ function ApplicantProfileModal({
   );
 }
 
-export default function MyPage() {
+const TAB_KEYS: Tab[] = ['posts', 'applied', 'received'];
+
+function MyPageContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { user, logout, isRestoring } = useAuthStore();
   const qc = useQueryClient();
   const [tab, setTab] = useState<Tab>('posts');
+  // 내 정보 시트에서 ?tab=applied 처럼 들어오면 그 탭을 열어 둠
+  const tabParam = searchParams.get('tab');
+  useEffect(() => {
+    if (tabParam && (TAB_KEYS as string[]).includes(tabParam)) setTab(tabParam as Tab);
+  }, [tabParam]);
   const [selectedApplicantId, setSelectedApplicantId] = useState<string | null>(null);
   const [showInstall, setShowInstall] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -244,7 +252,7 @@ export default function MyPage() {
         onClose={() => setSelectedApplicantId(null)}
       />
     )}
-    <SubHeader title="마이페이지" />
+    <SubHeader title="내 정보" />
     <div className="mx-auto max-w-2xl px-4 py-8">
 
       {/* 프로필 헤더 */}
@@ -595,5 +603,13 @@ function Empty({ text }: { text: string }) {
       <Inbox size={40} color="#9CA3AF" style={{ marginBottom: 8 }} />
       <p className="text-sm">{text}</p>
     </div>
+  );
+}
+
+export default function MyPage() {
+  return (
+    <Suspense fallback={null}>
+      <MyPageContent />
+    </Suspense>
   );
 }

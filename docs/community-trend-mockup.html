@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>반모 커뮤니티 트렌드 시안</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Noto Sans KR', sans-serif; background: #ECEDEF; color: #171719; padding: 36px 32px 40px; -webkit-font-smoothing: antialiased; }
+  h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.4px; }
+  .lead { font-size: 13px; color: #70737C; margin: 6px 0 26px; }
+  .row { display: flex; gap: 28px; align-items: flex-start; }
+  .col { width: 375px; }
+  .cap { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .cap small { display: block; font-weight: 400; color: #70737C; font-size: 12px; margin-top: 2px; line-height: 1.5; }
+  .phone { position: relative; width: 375px; height: 780px; background: #fff; border-radius: 36px; overflow: hidden; margin-top: 12px; box-shadow: 0 20px 50px rgba(0,0,0,.10), 0 0 0 1px rgba(0,0,0,.05); }
+  .scroll { position: absolute; inset: 0; overflow: hidden; }
+
+  /* glass */
+  .glass { background: rgba(255,255,255,.72); backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%); border: 1px solid rgba(255,255,255,.8); box-shadow: 0 8px 24px rgba(0,0,0,.08), inset 0 1px 0 rgba(255,255,255,.9); }
+
+  .header { position: absolute; top: 0; left: 0; right: 0; padding: 10px 12px 4px; z-index: 5; }
+  .header .cap2 { height: 52px; border-radius: 26px; display: flex; align-items: center; padding: 0 10px 0 16px; gap: 14px; }
+  .logo { font-weight: 800; font-size: 17px; letter-spacing: -0.5px; flex: 1; }
+  .ico { width: 22px; height: 22px; stroke: #37383C; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+  .badge { width: 34px; height: 34px; border-radius: 50%; background: #F4F4F5; border: 1px solid #E1E2E4; position: relative; overflow: hidden; flex: none; }
+  .badge i { position: absolute; left: 6px; right: 6px; height: 1px; background: #989BA2; }
+  .badge b { position: absolute; width: 7px; height: 5px; border-radius: 50%; background: #171719; transform: rotate(-20deg); }
+  .badge.s { width: 22px; height: 22px; }
+  .badge.s i { left: 4px; right: 4px; }
+  .badge.s b { width: 5px; height: 4px; }
+
+  .content { padding: 74px 16px 120px; }
+  .seg { display: flex; background: #F1F2F4; border-radius: 12px; padding: 3px; }
+  .seg div { flex: 1; text-align: center; font-size: 14px; padding: 8px 0; border-radius: 9px; color: #70737C; font-weight: 500; }
+  .seg .on { background: #fff; color: #171719; font-weight: 700; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+
+  .rooms { display: flex; gap: 8px; margin: 14px -16px 0; padding: 0 16px; overflow: hidden; }
+  .room { flex: none; border: 1px solid #E1E2E4; border-radius: 14px; padding: 9px 12px; min-width: 92px; }
+  .room .n { font-size: 13px; font-weight: 600; }
+  .room .m { font-size: 11px; color: #989BA2; margin-top: 2px; }
+  .room.on { background: #37383C; border-color: #37383C; }
+  .room.on .n { color: #fff; } .room.on .m { color: #C2C4C8; }
+  .room .dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #FF5B4D; margin-left: 4px; vertical-align: 2px; }
+
+  .hot { margin-top: 16px; background: #F7F7F8; border-radius: 16px; padding: 14px 14px 12px; }
+  .hot .t { font-size: 12px; font-weight: 700; color: #70737C; display: flex; justify-content: space-between; }
+  .hot ol { list-style: none; margin-top: 8px; }
+  .hot li { font-size: 14px; padding: 5px 0; display: flex; gap: 10px; }
+  .hot li span { font-weight: 700; width: 12px; color: #171719; }
+  .hot li em { font-style: normal; color: #989BA2; font-size: 12px; margin-left: auto; }
+
+  .sorts { display: flex; justify-content: space-between; align-items: center; margin: 18px 0 8px; font-size: 13px; color: #70737C; }
+  .sorts b { color: #171719; }
+
+  .card { border: 1px solid #EEEFF1; border-radius: 16px; padding: 14px; margin-bottom: 10px; }
+  .who { display: flex; align-items: center; gap: 7px; font-size: 12px; color: #70737C; }
+  .who strong { color: #37383C; font-weight: 600; }
+  .grade { font-size: 11px; color: #46474C; background: #F1F2F4; border-radius: 6px; padding: 1px 6px; font-weight: 500; }
+  .card h3 { font-size: 15px; font-weight: 700; margin-top: 9px; letter-spacing: -0.2px; }
+  .card p { font-size: 13px; color: #46474C; margin-top: 4px; line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .meta { display: flex; gap: 12px; margin-top: 10px; font-size: 12px; color: #989BA2; align-items: center; }
+  .tag { font-size: 11px; color: #70737C; background: #F4F4F5; border-radius: 6px; padding: 2px 7px; }
+  .meta .r { margin-left: auto; display: flex; gap: 10px; }
+
+  .tabbar { position: absolute; left: 12px; right: 12px; bottom: 18px; height: 62px; border-radius: 31px; display: flex; align-items: center; justify-content: space-around; padding: 0 8px; z-index: 5; }
+  .tab { display: flex; flex-direction: column; align-items: center; font-size: 10px; color: #46474C; gap: 2px; width: 58px; padding: 6px 0; border-radius: 22px; }
+  .tab.on { background: rgba(23,23,25,.07); color: #171719; font-weight: 600; }
+  .plus { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.9); box-shadow: 0 4px 14px rgba(0,0,0,.12), inset 0 0 0 1px rgba(0,0,0,.05); }
+
+  /* detail */
+  .sub { position: absolute; top: 0; left: 0; right: 0; height: 56px; display: flex; align-items: center; padding: 0 12px; gap: 8px; background: rgba(255,255,255,.9); border-bottom: 1px solid #F1F2F4; z-index: 5; font-weight: 600; font-size: 16px; }
+  .dcontent { padding: 70px 18px 130px; }
+  .roomlabel { font-size: 12px; color: #70737C; font-weight: 600; }
+  .dcontent h2 { font-size: 19px; font-weight: 700; margin-top: 6px; letter-spacing: -0.4px; line-height: 1.4; }
+  .author { display: flex; align-items: center; gap: 10px; margin-top: 14px; padding-bottom: 14px; border-bottom: 1px solid #F1F2F4; }
+  .author .nm { font-size: 14px; font-weight: 600; }
+  .author .sc { font-size: 12px; color: #70737C; margin-top: 1px; }
+  .body { font-size: 15px; line-height: 1.75; color: #2A2B2F; margin-top: 14px; }
+  .react { display: flex; gap: 8px; margin-top: 16px; }
+  .react div { border: 1px solid #E1E2E4; border-radius: 18px; padding: 6px 12px; font-size: 13px; color: #46474C; }
+  .react .on { border-color: #37383C; color: #171719; font-weight: 600; }
+  .ctitle { font-size: 14px; font-weight: 700; margin: 22px 0 6px; }
+  .cm { display: flex; gap: 9px; padding: 10px 0; }
+  .cm .txt { flex: 1; }
+  .cm .top { font-size: 12px; color: #70737C; display: flex; gap: 6px; align-items: center; }
+  .cm .top strong { color: #37383C; }
+  .cm .top .mine { font-size: 10px; color: #fff; background: #37383C; border-radius: 5px; padding: 0 5px; }
+  .cm .c { font-size: 14px; line-height: 1.6; margin-top: 3px; color: #2A2B2F; }
+  .cm .act { font-size: 12px; color: #989BA2; margin-top: 5px; display: flex; gap: 12px; }
+  .reply { margin-left: 15px; padding-left: 16px; border-left: 2px solid #EEEFF1; }
+  .more { margin-left: 33px; font-size: 12px; color: #70737C; font-weight: 600; padding: 2px 0 8px; }
+
+  .inputbar { position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 12px 26px; background: rgba(255,255,255,.92); backdrop-filter: blur(16px); border-top: 1px solid #F1F2F4; z-index: 5; }
+  .replying { font-size: 12px; color: #70737C; margin: 0 4px 8px; display: flex; justify-content: space-between; }
+  .ib { display: flex; gap: 8px; align-items: center; }
+  .ib .f { flex: 1; height: 44px; border-radius: 22px; background: #F4F4F5; display: flex; align-items: center; padding: 0 16px; font-size: 14px; color: #989BA2; }
+  .send { width: 44px; height: 44px; border-radius: 50%; background: #37383C; display: grid; place-items: center; }
+
+  /* write */
+  .wcontent { padding: 70px 18px 120px; }
+  .lab { font-size: 13px; font-weight: 600; margin: 18px 0 8px; }
+  .lab span { font-weight: 400; color: #989BA2; }
+  .pick { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pick div { font-size: 13px; border: 1px solid #E1E2E4; border-radius: 10px; padding: 8px 12px; color: #46474C; }
+  .pick .on { border-color: #37383C; background: #37383C; color: #fff; font-weight: 600; }
+  .field { border: 1px solid #E1E2E4; border-radius: 12px; padding: 13px 14px; font-size: 15px; color: #171719; }
+  .field.focus { border-color: #37383C; box-shadow: 0 0 0 3px rgba(55,56,60,.08); }
+  .field.ph { color: #989BA2; }
+  .field.area { height: 170px; line-height: 1.7; }
+  .hint { font-size: 13px; color: #70737C; margin-top: 6px; }
+  .tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tags div { font-size: 13px; background: #F1F2F4; border-radius: 8px; padding: 5px 8px 5px 10px; display: flex; gap: 6px; align-items: center; color: #37383C; }
+  .tags div b { color: #70737C; font-weight: 500; }
+  .anon { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; padding: 12px 14px; background: #F7F7F8; border-radius: 12px; font-size: 14px; }
+  .anon small { display: block; font-size: 12px; color: #70737C; margin-top: 2px; }
+  .toggle { width: 44px; height: 26px; border-radius: 13px; background: #D7D8DB; position: relative; }
+  .toggle::after { content: ''; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+  .submit { position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 16px 28px; background: #fff; border-top: 1px solid #F1F2F4; }
+  .submit div { height: 52px; border-radius: 14px; background: #37383C; color: #fff; font-size: 16px; font-weight: 700; display: grid; place-items: center; }
+
+  .notes { margin-top: 30px; display: grid; grid-template-columns: repeat(3, 375px); gap: 28px; }
+  .note { font-size: 12.5px; color: #46474C; line-height: 1.7; }
+  .note b { color: #171719; }
+  .n1 { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: #37383C; color: #fff; font-size: 11px; font-weight: 700; margin-right: 4px; }
+</style>
+</head>
+<body>
+<h1>반모 커뮤니티 · 트렌드 적용 시안</h1>
+<p class="lead">대화 중심 · 차분한 화면 · 엄지 영역 · 신뢰 신호 — 지금의 흰 톤과 밝은 유리 하단바는 그대로 유지</p>
+
+<div class="row">
+  <!-- 1. 목록 -->
+  <div class="col">
+    <div class="cap">① 목록 — 주제방 + 인기 질문<small>태그를 "주제방"으로 키우고, 이번 주 인기 질문을 위에 모아 보여 줌</small></div>
+    <div class="phone"><div class="scroll">
+      <div class="header"><div class="cap2 glass">
+        <div class="logo">banmo</div>
+        <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <svg class="ico" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+        <div class="badge"><i style="top:9px"></i><i style="top:13px"></i><i style="top:17px"></i><i style="top:21px"></i><i style="top:25px"></i><b style="left:15px;top:15px"></b></div>
+      </div></div>
+      <div class="content">
+        <div class="seg"><div class="on">자유게시판</div><div>익명게시판</div></div>
+        <div class="rooms">
+          <div class="room on"><div class="n">전체</div><div class="m">새 글 24</div></div>
+          <div class="room"><div class="n">반주자 라운지<span class="dot"></span></div><div class="m">1.2천명</div></div>
+          <div class="room"><div class="n">레슨 고민</div><div class="m">840명</div></div>
+          <div class="room"><div class="n">콩쿨·입시</div><div class="m">610명</div></div>
+        </div>
+        <div class="hot">
+          <div class="t"><span>이번 주 인기 질문</span><span style="font-weight:500">더보기 ›</span></div>
+          <ol>
+            <li><span>1</span>리허설 몇 번 하고 들어가세요?<em>댓글 38</em></li>
+            <li><span>2</span>입시 반주비, 요즘 시세 어떤가요<em>댓글 27</em></li>
+            <li><span>3</span>악보 넘김이 없을 때 꿀팁<em>댓글 19</em></li>
+          </ol>
+        </div>
+        <div class="sorts"><span>최신 글</span><b>최신순 ▾</b></div>
+        <div class="card">
+          <div class="who"><div class="badge s"><i style="top:5px"></i><i style="top:8px"></i><i style="top:11px"></i><i style="top:14px"></i><i style="top:17px"></i><b style="left:9px;top:9px"></b></div><strong>졸린쇼팽</strong><span class="grade">4분음표 · 82</span><span>· 12분 전</span></div>
+          <h3>성악 반주 처음 맡았는데 호흡 맞추는 법</h3>
+          <p>다음 주에 첫 성악 반주를 하게 됐어요. 기악이랑 다르게 숨 쉬는 타이밍을 맞춰야 한다는데, 다들 어떻게 연습하시나요?</p>
+          <div class="meta"><span class="tag">반주자 라운지</span><div class="r"><span>댓글 7</span><span>공감 12</span></div></div>
+        </div>
+        <div class="card">
+          <div class="who"><div class="badge s"><i style="top:5px"></i><i style="top:8px"></i><i style="top:11px"></i><i style="top:14px"></i><i style="top:17px"></i><b style="left:6px;top:12px"></b></div><strong>춤추는헨델</strong><span class="grade">8분음표 · 64</span><span>· 1시간 전</span></div>
+          <h3>초등 레슨생 연습 안 해 올 때 어떻게 하세요</h3>
+          <p>3주째 같은 곡이에요. 부모님께 말씀드려야 할지 고민입니다.</p>
+        </div>
+      </div>
+      <div class="tabbar glass">
+        <div class="tab"><svg class="ico" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21H3z"/></svg>홈</div>
+        <div class="tab"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>공고</div>
+        <div class="plus"><svg class="ico" viewBox="0 0 24 24" style="stroke-width:2.2"><path d="M12 5v14M5 12h14"/></svg></div>
+        <div class="tab on"><svg class="ico" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5M15 15c3 0 6 1.5 6 4.5"/></svg>커뮤니티</div>
+        <div class="tab"><svg class="ico" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z"/></svg>채팅</div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- 2. 상세 -->
+  <div class="col">
+    <div class="cap">② 상세 — 대댓글 + 아래 댓글창<small>답글은 들여쓰기 선으로, 댓글 입력은 엄지가 닿는 아래에 고정</small></div>
+    <div class="phone"><div class="scroll">
+      <div class="sub"><svg class="ico" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>반주자 라운지</div>
+      <div class="dcontent">
+        <div class="roomlabel">자유게시판 · 반주자 라운지</div>
+        <h2>성악 반주 처음 맡았는데 호흡 맞추는 법</h2>
+        <div class="author">
+          <div class="badge"><i style="top:9px"></i><i style="top:13px"></i><i style="top:17px"></i><i style="top:21px"></i><i style="top:25px"></i><b style="left:15px;top:15px"></b></div>
+          <div><div class="nm">졸린쇼팽 <span class="grade">4분음표</span></div><div class="sc">신뢰 82 · 매칭 후기 14건 · 12분 전</div></div>
+        </div>
+        <div class="body">다음 주에 첫 성악 반주를 하게 됐어요. 기악이랑 다르게 숨 쉬는 타이밍을 맞춰야 한다는데, 다들 어떻게 연습하시나요?</div>
+        <div class="react"><div class="on">공감 12</div><div>저장</div></div>
+        <div class="ctitle">댓글 7</div>
+        <div class="cm">
+          <div class="badge s"><i style="top:5px"></i><i style="top:8px"></i><i style="top:11px"></i><i style="top:14px"></i><i style="top:17px"></i><b style="left:11px;top:6px"></b></div>
+          <div class="txt"><div class="top"><strong>노래하는바흐</strong><span class="grade">2분음표</span>· 8분 전</div>
+          <div class="c">성악가 숨소리를 같이 들으면서 프레이즈 끝을 기다려 주세요. 리허설 때 숨 쉬는 곳에 V 표시 해 두면 편해요.</div>
+          <div class="act"><span>공감 5</span><span>답글 달기</span></div></div>
+        </div>
+        <div class="reply">
+          <div class="cm">
+            <div class="badge s"><i style="top:5px"></i><i style="top:8px"></i><i style="top:11px"></i><i style="top:14px"></i><i style="top:17px"></i><b style="left:9px;top:9px"></b></div>
+            <div class="txt"><div class="top"><strong>졸린쇼팽</strong><span class="mine">작성자</span>· 5분 전</div>
+            <div class="c">V 표시 좋네요! 악보에 바로 해 볼게요.</div>
+            <div class="act"><span>공감 1</span><span>답글 달기</span></div></div>
+          </div>
+        </div>
+        <div class="more">└ 답글 2개 더 보기</div>
+      </div>
+      <div class="inputbar">
+        <div class="replying"><span>노래하는바흐님에게 답글</span><span>취소</span></div>
+        <div class="ib"><div class="f">답글을 입력해 주세요</div><div class="send"><svg class="ico" viewBox="0 0 24 24" style="stroke:#fff"><path d="M12 19V5M5 12l7-7 7 7"/></svg></div></div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- 3. 글쓰기 -->
+  <div class="col">
+    <div class="cap">③ 글쓰기 — 주제방 고르기 + 아래 등록 버튼<small>자유/익명은 스위치 하나로, 등록은 화면 아래 가로로 꽉 차게</small></div>
+    <div class="phone"><div class="scroll">
+      <div class="sub"><svg class="ico" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>커뮤니티 글쓰기</div>
+      <div class="wcontent">
+        <div class="lab" style="margin-top:4px">주제방</div>
+        <div class="pick"><div class="on">반주자 라운지</div><div>레슨 고민</div><div>콩쿨·입시</div><div>연주 후기</div><div>잡담</div></div>
+        <div class="lab">제목</div>
+        <div class="field">성악 반주 처음 맡았는데 호흡 맞추는 법</div>
+        <div class="lab">내용</div>
+        <div class="field area focus">다음 주에 첫 성악 반주를 하게 됐어요. 기악이랑 다르게 숨 쉬는 타이밍을 맞춰야 한다는데|</div>
+        <div class="lab">태그 <span>(선택)</span></div>
+        <div class="tags"><div>#성악반주 <b>✕</b></div><div>#호흡 <b>✕</b></div></div>
+        <div class="anon"><div>익명으로 올리기<small>닉네임 대신 "익명"으로 보여요</small></div><div class="toggle"></div></div>
+      </div>
+      <div class="submit"><div>등록하기</div></div>
+    </div></div>
+  </div>
+</div>
+
+<div class="notes">
+  <div class="note"><span class="n1">1</span><b>대화 중심</b> — 태그를 "주제방"으로 키우면 관심사별 소모임처럼 느껴져요. 인기 질문 3개를 위에 두면 처음 온 사람도 바로 참여할 거리가 생겨요.</div>
+  <div class="note"><span class="n1">2</span><b>신뢰 신호</b> — 작성자 옆에 오선지 배지와 음표 등급, 상세에서는 신뢰 점수·매칭 후기 수까지. 답글은 들여쓰기 선으로 대화 흐름을 보여 줘요.</div>
+  <div class="note"><span class="n1">3</span><b>엄지 영역</b> — 댓글창과 등록 버튼을 화면 아래에 고정 (UX 목록 C1). 자유/익명 선택은 글쓰기 안 스위치로 (C5), 선택 칸은 "(선택)" 표기 (B2).</div>
+</div>
+</body>
+</html>

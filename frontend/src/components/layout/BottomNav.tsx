@@ -1,127 +1,146 @@
 ﻿'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { useAuthStore } from '@/store/auth.store';
+import { usePathname, useRouter } from 'next/navigation';
+import { Plus, House, Briefcase, MessageCircle } from 'lucide-react';
+import CategoryIcon from '@/components/common/CategoryIcons';
 import { useChatStore } from '@/store/chat.store';
 
-// 무채색 화이트 톤 (Montage coolNeutral 기준)
+/**
+ * 하단 탭바 — 리퀴드 글래스 (밝은 유리 캡슐)
+ * - 홈 · 공고 · (+) · 커뮤니티 · 채팅
+ * - 선택된 탭은 유리 안의 옅은 회색 알약
+ * - 가운데 + 는 한 단계 밝은 유리 원, 지금 화면에 맞는 글쓰기로 바로 이동
+ * - 내정보는 헤더 오른쪽 위 등급 배지에서
+ */
 const COLOR_ACTIVE = '#171719';
-const COLOR_ICON_INACTIVE = '#C2C4C8';
-const COLOR_LABEL_INACTIVE = '#989BA2';
-const LINE = 'rgba(112, 115, 124, 0.16)';
-
-type IconName = 'home' | 'explore' | 'write' | 'chat' | 'me';
-
-// 채워진(solid) 아이콘 — 24x24
-const ICON_PATHS: Record<IconName, string> = {
-  home:
-    'M11.4 2.95a1 1 0 0 1 1.2 0l8.6 6.6a1.5 1.5 0 0 1 .6 1.2V19.5a1.5 1.5 0 0 1-1.5 1.5H15v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5H3.7a1.5 1.5 0 0 1-1.5-1.5v-8.75a1.5 1.5 0 0 1 .6-1.2z',
-  explore:
-    'M9 3.5h6A1.5 1.5 0 0 1 16.5 5v1.5H20A1.5 1.5 0 0 1 21.5 8v11a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 19V8A1.5 1.5 0 0 1 4 6.5h3.5V5A1.5 1.5 0 0 1 9 3.5zm.5 2v1h5v-1z',
-  write:
-    'M16.3 3.3a2 2 0 0 1 2.83 0l1.57 1.57a2 2 0 0 1 0 2.83L9.6 18.8a1 1 0 0 1-.47.27l-4.9 1.3a.6.6 0 0 1-.73-.73l1.3-4.9a1 1 0 0 1 .27-.47zM12 19.5h8a1 1 0 1 1 0 2h-8a1 1 0 1 1 0-2z',
-  chat:
-    'M12 3c5.25 0 9.5 3.6 9.5 8.1s-4.25 8.1-9.5 8.1c-.95 0-1.87-.12-2.73-.33l-3.5 1.75a.55.55 0 0 1-.78-.6l.64-3.07C3.7 15.47 2.5 13.4 2.5 11.1 2.5 6.6 6.75 3 12 3z',
-  me:
-    'M12 11.75a4.38 4.38 0 1 0 0-8.75 4.38 4.38 0 0 0 0 8.75zM12 13.25c-4.56 0-8.25 2.62-8.25 5.85v.65c0 .69.56 1.25 1.25 1.25h14c.69 0 1.25-.56 1.25-1.25v-.65c0-3.23-3.69-5.85-8.25-5.85z',
-};
-
-function NavIcon({ name, color }: { name: IconName; color: string }) {
-  return (
-    <svg width={24} height={24} viewBox="0 0 24 24" aria-hidden="true">
-      <path d={ICON_PATHS[name]} fill={color} fillRule="evenodd" clipRule="evenodd" />
-    </svg>
-  );
-}
+const COLOR_INACTIVE = '#46474C';
 
 interface Tab {
-  icon: IconName;
+  key: string;
   label: string;
   href: string;
-  match: string;
+  /** 이 주소들로 시작하면 선택된 탭 */
+  match: string[];
+  icon: (color: string, active: boolean) => JSX.Element;
   showBadge?: boolean;
+}
+
+const TABS_LEFT: Tab[] = [
+  { key: 'home', label: '홈', href: '/', match: ['/'],
+    icon: (c, a) => <House size={22} color={c} strokeWidth={a ? 2.1 : 1.8} /> },
+  { key: 'jobs', label: '공고', href: '/jobs', match: ['/jobs'],
+    icon: (c, a) => <Briefcase size={22} color={c} strokeWidth={a ? 2.1 : 1.8} /> },
+];
+const TABS_RIGHT: Tab[] = [
+  { key: 'board', label: '커뮤니티', href: '/board', match: ['/board'],
+    icon: (c, a) => <CategoryIcon name="board" size={23} color={c} strokeWidth={a ? 2 : 1.7} /> },
+  { key: 'chat', label: '채팅', href: '/chat', match: ['/chat'], showBadge: true,
+    icon: (c, a) => <MessageCircle size={22} color={c} strokeWidth={a ? 2.1 : 1.8} /> },
+];
+
+/** 지금 화면에 맞는 글쓰기 주소 */
+function writeHref(pathname: string): string {
+  if (pathname.startsWith('/board')) {
+    const type = new URLSearchParams(window.location.search).get('type') === 'ANONYMOUS' ? 'ANONYMOUS' : 'FREE';
+    return `/write/board?type=${type}`;
+  }
+  if (pathname.startsWith('/promo')) return '/write/promo';
+  if (pathname.startsWith('/jobs')) {
+    const type = new URLSearchParams(window.location.search).get('type');
+    return type === 'offer' || type === 'seek' ? `/write/jobs?type=${type}` : '/write';
+  }
+  return '/write';
 }
 
 export default function BottomNav() {
   const pathname = usePathname();
-  const { isLoggedIn } = useAuthStore();
+  const router = useRouter();
   const { unreadCount } = useChatStore();
-
-  const tabs: Tab[] = [
-    { icon: 'home', label: '홈', href: '/', match: '/' },
-    { icon: 'explore', label: '탐색', href: '/jobs', match: '/jobs' },
-    { icon: 'write', label: '글쓰기', href: '/write', match: '/write' },
-    { icon: 'chat', label: '채팅', href: '/chat', match: '/chat', showBadge: true },
-    { icon: 'me', label: '내정보', href: isLoggedIn ? '/mypage' : '/login', match: '/mypage' },
-  ];
 
   const hideOn = ['/login', '/welcome', '/auth/callback', '/admin'];
   if (hideOn.some((p) => pathname.startsWith(p))) return null;
+  // 커뮤니티 글 상세: 아래에 댓글 입력창이 붙으므로 하단바를 숨김
+  if (/^\/board\/(?!write(\/|$))[^/]+$/.test(pathname)) return null;
+
+  const renderTab = (tab: Tab) => {
+    const isActive = tab.match.some((m) => (m === '/' ? pathname === '/' : pathname.startsWith(m)));
+    const color = isActive ? COLOR_ACTIVE : COLOR_INACTIVE;
+    return (
+      <Link
+        key={tab.key}
+        href={tab.href}
+        aria-current={isActive ? 'page' : undefined}
+        style={{
+          flex: 1, minWidth: 0, height: 48,
+          display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2,
+          borderRadius: 24,
+          background: isActive ? 'rgba(23, 23, 25, 0.07)' : 'transparent',
+          textDecoration: 'none',
+          WebkitTapHighlightColor: 'transparent',
+          transition: 'background .15s',
+        }}
+      >
+        <div style={{ position: 'relative', lineHeight: 0 }}>
+          {tab.icon(color, isActive)}
+          {tab.showBadge && unreadCount > 0 && (
+            <span
+              style={{
+                position: 'absolute', top: -4, right: -10,
+                minWidth: 16, height: 16, padding: '0 4px',
+                background: '#FF4242', color: '#FFFFFF',
+                borderRadius: 99, border: '1.5px solid #FFFFFF',
+                fontSize: 10, fontWeight: 700, lineHeight: '13px',
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+              }}
+            >
+              {unreadCount > 9 ? '9+' : unreadCount}
+            </span>
+          )}
+        </div>
+        <span style={{ fontSize: 10.5, lineHeight: '13px', color, fontWeight: isActive ? 700 : 500, whiteSpace: 'nowrap' }}>
+          {tab.label}
+        </span>
+      </Link>
+    );
+  };
 
   return (
     <nav
+      aria-label="하단 메뉴"
       style={{
-        position: 'fixed', bottom: 0, left: 0, right: 0,
-        background: '#FFFFFF',
-        borderTop: `1px solid ${LINE}`,
-        zIndex: 50,
+        position: 'fixed', left: 0, right: 0, zIndex: 50,
+        bottom: 'calc(env(safe-area-inset-bottom, 0px) + 12px)',
+        padding: '0 14px', pointerEvents: 'none',
       }}
     >
-      <div style={{ display: 'flex', height: 56, alignItems: 'stretch', maxWidth: 600, margin: '0 auto' }}>
-        {tabs.map((tab) => {
-          const isActive = tab.match === '/' ? pathname === '/' : pathname.startsWith(tab.match);
-
-          return (
-            <Link
-              key={tab.label}
-              href={tab.href}
-              aria-current={isActive ? 'page' : undefined}
-              style={{
-                flex: 1,
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: 3,
-                textDecoration: 'none',
-                WebkitTapHighlightColor: 'transparent',
-              }}
-            >
-              <div style={{ position: 'relative', lineHeight: 0 }}>
-                <NavIcon name={tab.icon} color={isActive ? COLOR_ACTIVE : COLOR_ICON_INACTIVE} />
-                {tab.showBadge && unreadCount > 0 && (
-                  <span
-                    style={{
-                      position: 'absolute', top: -3, right: -9,
-                      minWidth: 16, height: 16, padding: '0 4px',
-                      background: '#FF4242', color: '#FFFFFF',
-                      borderRadius: 99, border: '1.5px solid #FFFFFF',
-                      fontSize: 10, fontWeight: 700, lineHeight: '13px',
-                      display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    }}
-                  >
-                    {unreadCount > 9 ? '9+' : unreadCount}
-                  </span>
-                )}
-              </div>
-              <span
-                style={{
-                  fontSize: 11,
-                  lineHeight: '14px',
-                  letterSpacing: '-0.01em',
-                  color: isActive ? COLOR_ACTIVE : COLOR_LABEL_INACTIVE,
-                  fontWeight: isActive ? 600 : 500,
-                }}
-              >
-                {tab.label}
-              </span>
-            </Link>
-          );
-        })}
+      <div
+        className="glass-light"
+        style={{
+          pointerEvents: 'auto',
+          maxWidth: 440, margin: '0 auto', height: 62, borderRadius: 31,
+          display: 'flex', alignItems: 'center', gap: 2, padding: '0 6px',
+        }}
+      >
+        {TABS_LEFT.map(renderTab)}
+        <div style={{ flex: 1, display: 'flex', justifyContent: 'center' }}>
+          <button
+            type="button"
+            aria-label="글쓰기"
+            onClick={() => router.push(writeHref(pathname))}
+            className="glass-plus"
+            style={{
+              width: 46, height: 46, borderRadius: 23, cursor: 'pointer',
+              color: '#171719',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              WebkitTapHighlightColor: 'transparent',
+            }}
+          >
+            <Plus size={24} strokeWidth={2.2} />
+          </button>
+        </div>
+        {TABS_RIGHT.map(renderTab)}
       </div>
-      {/* safe-area 여백 */}
-      <div style={{ height: 'env(safe-area-inset-bottom)', background: '#FFFFFF' }} />
     </nav>
   );
 }

@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>반모 라운지 + 고민상담소 시안</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Noto Sans KR', sans-serif; background: #ECEDEF; color: #171719; padding: 36px 32px 40px; -webkit-font-smoothing: antialiased; width: 1660px; }
+  h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.4px; }
+  .lead { font-size: 13px; color: #70737C; margin: 6px 0 24px; }
+  .row { display: flex; gap: 26px; align-items: flex-start; }
+  .col { width: 375px; }
+  .cap { font-size: 13px; font-weight: 600; height: 44px; }
+  .cap small { display: block; font-weight: 400; color: #70737C; font-size: 12px; margin-top: 2px; }
+  .phone { position: relative; width: 375px; height: 790px; background: #fff; border-radius: 36px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,.10), 0 0 0 1px rgba(0,0,0,.05); }
+  .glass { background: rgba(255,255,255,.72); backdrop-filter: blur(20px) saturate(180%); border: 1px solid rgba(255,255,255,.8); box-shadow: 0 8px 24px rgba(0,0,0,.08), inset 0 1px 0 rgba(255,255,255,.9); }
+  .ico { width: 22px; height: 22px; stroke: #37383C; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+  .header { position: absolute; top: 0; left: 0; right: 0; padding: 10px 12px 4px; z-index: 5; }
+  .hcap { height: 52px; border-radius: 26px; display: flex; align-items: center; padding: 0 10px 0 16px; gap: 14px; }
+  .logo { font-weight: 800; font-size: 17px; letter-spacing: -0.5px; flex: 1; }
+  .badge { width: 34px; height: 34px; border-radius: 50%; background: #F4F4F5; border: 1px solid #E1E2E4; position: relative; overflow: hidden; flex: none; }
+  .badge i { position: absolute; left: 6px; right: 6px; height: 1px; background: #989BA2; }
+  .badge b { position: absolute; width: 7px; height: 5px; border-radius: 50%; background: #171719; transform: rotate(-20deg); left: 15px; top: 15px; }
+  .badge.s { width: 24px; height: 24px; } .badge.s i { left: 4px; right: 4px; } .badge.s b { width: 5px; height: 4px; left: 10px; top: 10px; }
+  .anon { width: 24px; height: 24px; border-radius: 50%; background: #EEEFF1; display: grid; place-items: center; font-size: 11px; font-weight: 700; color: #989BA2; flex: none; }
+  .anon.l { width: 34px; height: 34px; font-size: 14px; }
+
+  .content { padding: 74px 16px 120px; }
+  .seg { display: flex; background: #F1F2F4; border-radius: 12px; padding: 3px; }
+  .seg div { flex: 1; text-align: center; font-size: 14px; padding: 8px 0; border-radius: 9px; color: #70737C; font-weight: 500; }
+  .seg .on { background: #fff; color: #171719; font-weight: 700; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .seg small { font-size: 11px; font-weight: 400; color: #989BA2; margin-left: 3px; }
+
+  .intro { margin-top: 14px; border-radius: 16px; padding: 14px 16px; background: #F7F7F8; display: flex; gap: 12px; align-items: center; }
+  .intro .t { font-size: 15px; font-weight: 700; }
+  .intro .d { font-size: 12px; color: #70737C; margin-top: 2px; line-height: 1.5; }
+  .intro .btn { margin-left: auto; flex: none; background: #37383C; color: #fff; font-size: 13px; font-weight: 700; border-radius: 18px; padding: 8px 13px; }
+
+  .chips { display: flex; gap: 6px; margin: 14px -16px 0; padding: 0 16px; overflow: hidden; }
+  .chip { flex: none; font-size: 13px; color: #46474C; border: 1px solid #E1E2E4; border-radius: 16px; padding: 6px 11px; }
+  .chip.on { background: #37383C; border-color: #37383C; color: #fff; font-weight: 600; }
+  .rooms { display: flex; gap: 8px; margin: 14px -16px 0; padding: 0 16px; overflow: hidden; }
+  .room { flex: none; border: 1px solid #E1E2E4; border-radius: 14px; padding: 9px 12px; min-width: 92px; }
+  .room .n { font-size: 13px; font-weight: 600; } .room .m { font-size: 11px; color: #989BA2; margin-top: 2px; }
+  .room.on { background: #37383C; border-color: #37383C; } .room.on .n { color: #fff; } .room.on .m { color: #C2C4C8; }
+
+  .subtabs { display: flex; gap: 18px; margin-top: 16px; border-bottom: 1px solid #EEEFF1; }
+  .subtabs div { font-size: 14px; color: #989BA2; padding: 0 0 9px; font-weight: 500; }
+  .subtabs .on { color: #171719; font-weight: 700; box-shadow: inset 0 -2px 0 #171719; }
+  .subtabs b { font-weight: 700; color: #FF5B4D; margin-left: 2px; }
+
+  .qcard { padding: 14px 2px; border-bottom: 1px solid #F1F2F4; }
+  .qtop { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #989BA2; }
+  .kind { font-size: 11px; color: #46474C; background: #F1F2F4; border-radius: 6px; padding: 1px 7px; font-weight: 500; }
+  .qt { display: flex; gap: 8px; margin-top: 7px; }
+  .q { font-size: 16px; font-weight: 800; color: #37383C; line-height: 1.35; }
+  .qt h3 { font-size: 15px; font-weight: 700; line-height: 1.45; letter-spacing: -0.2px; }
+  .qcard p { font-size: 13px; color: #70737C; margin: 4px 0 0 20px; line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .qmeta { display: flex; align-items: center; gap: 8px; margin: 9px 0 0 20px; font-size: 12px; color: #989BA2; }
+  .senior { font-size: 11px; font-weight: 700; color: #37383C; background: #fff; border: 1px solid #37383C; border-radius: 6px; padding: 0 6px; }
+  .solved { font-size: 11px; font-weight: 700; color: #fff; background: #37383C; border-radius: 6px; padding: 1px 6px; }
+  .wait { font-size: 11px; font-weight: 600; color: #FF5B4D; }
+
+  .card { border: 1px solid #EEEFF1; border-radius: 16px; padding: 14px; margin-bottom: 10px; }
+  .who { display: flex; align-items: center; gap: 7px; font-size: 12px; color: #70737C; }
+  .who strong { color: #37383C; font-weight: 600; }
+  .grade { font-size: 11px; color: #46474C; background: #F1F2F4; border-radius: 6px; padding: 1px 6px; font-weight: 500; }
+  .card h3 { font-size: 15px; font-weight: 700; margin-top: 9px; }
+  .card p { font-size: 13px; color: #46474C; margin-top: 4px; line-height: 1.55; }
+  .meta { display: flex; gap: 12px; margin-top: 10px; font-size: 12px; color: #989BA2; }
+  .meta .r { margin-left: auto; display: flex; gap: 10px; }
+  .tag { font-size: 11px; color: #70737C; background: #F4F4F5; border-radius: 6px; padding: 2px 7px; }
+  .photo { height: 120px; border-radius: 12px; margin-top: 10px; background: linear-gradient(135deg,#3B3C41,#7A7C84); }
+  .weekq { margin-top: 14px; border-radius: 16px; padding: 14px 16px; border: 1px solid #E1E2E4; }
+  .weekq .l { font-size: 11px; font-weight: 700; color: #70737C; }
+  .weekq .t { font-size: 15px; font-weight: 700; margin-top: 4px; }
+  .weekq .d { font-size: 12px; color: #989BA2; margin-top: 4px; }
+
+  .tabbar { position: absolute; left: 12px; right: 12px; bottom: 18px; height: 62px; border-radius: 31px; display: flex; align-items: center; justify-content: space-around; padding: 0 8px; z-index: 5; }
+  .tab { display: flex; flex-direction: column; align-items: center; font-size: 10px; color: #46474C; gap: 2px; width: 58px; padding: 6px 0; border-radius: 22px; }
+  .tab.on { background: rgba(23,23,25,.07); color: #171719; font-weight: 600; }
+  .plus { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.9); box-shadow: 0 4px 14px rgba(0,0,0,.12), inset 0 0 0 1px rgba(0,0,0,.05); }
+
+  /* 상세 */
+  .sub { position: absolute; top: 0; left: 0; right: 0; height: 56px; display: flex; align-items: center; padding: 0 12px; gap: 8px; background: rgba(255,255,255,.92); border-bottom: 1px solid #F1F2F4; z-index: 5; font-weight: 600; font-size: 16px; }
+  .dc { padding: 70px 18px 120px; }
+  .qhead { display: flex; gap: 8px; margin-top: 8px; }
+  .qhead .q { font-size: 22px; }
+  .qhead h2 { font-size: 18px; font-weight: 700; line-height: 1.45; letter-spacing: -0.3px; }
+  .qbody { font-size: 14.5px; line-height: 1.7; color: #2A2B2F; margin-top: 10px; }
+  .qinfo { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #989BA2; margin-top: 12px; padding-bottom: 14px; border-bottom: 8px solid #F7F7F8; margin-left: -18px; margin-right: -18px; padding-left: 18px; padding-right: 18px; }
+  .metoo { margin-left: auto; font-size: 12px; font-weight: 600; color: #46474C; border: 1px solid #E1E2E4; border-radius: 14px; padding: 4px 10px; }
+  .atitle { font-size: 14px; font-weight: 700; margin: 16px 0 8px; display: flex; justify-content: space-between; }
+  .atitle span { font-weight: 500; color: #989BA2; font-size: 12px; }
+  .ans { border: 1px solid #EEEFF1; border-radius: 16px; padding: 14px; margin-bottom: 10px; }
+  .ans.best { border: 1.5px solid #37383C; box-shadow: 0 6px 16px rgba(0,0,0,.06); }
+  .besttag { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; color: #171719; margin-bottom: 9px; }
+  .ans .txt { font-size: 14px; line-height: 1.65; color: #2A2B2F; margin-top: 8px; }
+  .ans .act { display: flex; gap: 12px; margin-top: 9px; font-size: 12px; color: #989BA2; }
+  .pickbtn { margin-left: auto; font-size: 12px; font-weight: 700; color: #37383C; border: 1px solid #37383C; border-radius: 14px; padding: 3px 10px; }
+  .answerbar { position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 12px 26px; background: rgba(255,255,255,.94); border-top: 1px solid #F1F2F4; z-index: 5; display: flex; gap: 8px; align-items: center; }
+  .answerbar .f { flex: 1; height: 44px; border-radius: 22px; background: #F4F4F5; display: flex; align-items: center; padding: 0 16px; font-size: 14px; color: #989BA2; }
+  .send { width: 44px; height: 44px; border-radius: 50%; background: #D7D8DB; display: grid; place-items: center; }
+
+  /* 쓰기 */
+  .wc { padding: 70px 18px 120px; }
+  .lab { font-size: 13px; font-weight: 600; margin: 18px 0 8px; }
+  .lab span { font-weight: 400; color: #989BA2; }
+  .pick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .pick div { font-size: 13px; border: 1px solid #E1E2E4; border-radius: 12px; padding: 10px 12px; color: #46474C; }
+  .pick div small { display: block; font-size: 11px; color: #989BA2; margin-top: 1px; }
+  .pick .on { border: 1.5px solid #37383C; color: #171719; font-weight: 600; }
+  .field { border: 1px solid #E1E2E4; border-radius: 12px; padding: 13px 14px; font-size: 15px; }
+  .field.ph { color: #989BA2; }
+  .field.area { height: 130px; line-height: 1.6; border-color: #37383C; box-shadow: 0 0 0 3px rgba(55,56,60,.08); }
+  .safe { margin-top: 14px; background: #F7F7F8; border-radius: 12px; padding: 12px 14px; font-size: 12.5px; color: #46474C; line-height: 1.6; display: flex; gap: 10px; }
+  .help { margin-top: 10px; border: 1px solid #E1E2E4; border-radius: 12px; padding: 11px 14px; font-size: 12.5px; color: #46474C; line-height: 1.6; }
+  .help b { color: #171719; }
+  .submit { position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 16px 28px; background: #fff; border-top: 1px solid #F1F2F4; }
+  .submit div { height: 52px; border-radius: 14px; background: #37383C; color: #fff; font-size: 16px; font-weight: 700; display: grid; place-items: center; }
+
+  .table { margin-top: 30px; background: #fff; border-radius: 18px; padding: 18px 22px; display: grid; grid-template-columns: 150px 1fr 1fr; font-size: 13px; color: #46474C; }
+  .table div { padding: 9px 10px; border-bottom: 1px solid #F1F2F4; line-height: 1.5; }
+  .table .h { font-weight: 700; color: #171719; }
+  .table .k { color: #70737C; font-weight: 600; }
+  .table div:nth-last-child(-n+3) { border-bottom: none; }
+</style>
+</head>
+<body>
+<h1>반모 커뮤니티 · 라운지 + 고민상담소 시안</h1>
+<p class="lead">자유게시판 = 사람이 보이는 <b>라운지</b> · 익명게시판 = 이야기가 중심인 <b>고민상담소</b> — 고민은 익명, 답변은 등급이 보이는 "선배 답변"</p>
+
+<div class="row">
+  <!-- 1 라운지 -->
+  <div class="col">
+    <div class="cap">① 라운지 (자유) — 사람과 대화<small>주제방 · 이번 주 질문 · 사진 있는 후기, 작성자 등급이 보임</small></div>
+    <div class="phone">
+      <div class="header"><div class="hcap glass">
+        <div class="logo">banmo</div>
+        <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <svg class="ico" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+        <div class="badge"><i style="top:9px"></i><i style="top:13px"></i><i style="top:17px"></i><i style="top:21px"></i><i style="top:25px"></i><b></b></div>
+      </div></div>
+      <div class="content">
+        <div class="seg"><div class="on">라운지</div><div>고민상담소</div></div>
+        <div class="rooms">
+          <div class="room on"><div class="n">전체</div><div class="m">새 글 24</div></div>
+          <div class="room"><div class="n">반주자 라운지</div><div class="m">1.2천명</div></div>
+          <div class="room"><div class="n">연주 후기</div><div class="m">640명</div></div>
+          <div class="room"><div class="n">잡담</div><div class="m">980명</div></div>
+        </div>
+        <div class="weekq">
+          <div class="l">이번 주 질문</div>
+          <div class="t">내 인생 반주곡은? 🎹</div>
+          <div class="d">답한 사람 86명 · 금요일까지</div>
+        </div>
+        <div class="card" style="margin-top:14px">
+          <div class="who"><div class="badge s"><i style="top:5px"></i><i style="top:8px"></i><i style="top:11px"></i><i style="top:14px"></i><i style="top:17px"></i><b></b></div><strong>졸린쇼팽</strong><span class="grade">4분음표</span><span>· 1시간 전</span></div>
+          <h3>어제 슈만 리더크라이스 반주 후기</h3>
+          <div class="photo"></div>
+          <div class="meta"><span class="tag">연주 후기</span><div class="r"><span>댓글 12</span><span>공감 31</span></div></div>
+        </div>
+        <div class="card">
+          <div class="who"><div class="badge s"><i style="top:5px"></i><i style="top:8px"></i><i style="top:11px"></i><i style="top:14px"></i><i style="top:17px"></i><b style="left:7px;top:12px"></b></div><strong>춤추는헨델</strong><span class="grade">8분음표</span><span>· 3시간 전</span></div>
+          <h3>강남 시간제 연습실 괜찮은 곳 공유해요</h3>
+        </div>
+      </div>
+      <div class="tabbar glass">
+        <div class="tab"><svg class="ico" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21H3z"/></svg>홈</div>
+        <div class="tab"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>공고</div>
+        <div class="plus"><svg class="ico" viewBox="0 0 24 24" style="stroke-width:2.2"><path d="M12 5v14M5 12h14"/></svg></div>
+        <div class="tab on"><svg class="ico" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5M15 15c3 0 6 1.5 6 4.5"/></svg>커뮤니티</div>
+        <div class="tab"><svg class="ico" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z"/></svg>채팅</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2 상담소 목록 -->
+  <div class="col">
+    <div class="cap">② 고민상담소 (익명) — 질문과 답변<small>고민 종류 · "답변 기다려요"가 먼저 · 선배 답변/해결됨 표시</small></div>
+    <div class="phone">
+      <div class="header"><div class="hcap glass">
+        <div class="logo">banmo</div>
+        <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <svg class="ico" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+        <div class="badge"><i style="top:9px"></i><i style="top:13px"></i><i style="top:17px"></i><i style="top:21px"></i><i style="top:25px"></i><b></b></div>
+      </div></div>
+      <div class="content">
+        <div class="seg"><div>라운지</div><div class="on">고민상담소</div></div>
+        <div class="intro">
+          <div><div class="t">혼자 끙끙대지 마세요</div><div class="d">이름 없이 묻고, 먼저 겪은 선배가 답해요</div></div>
+          <div class="btn">고민 쓰기</div>
+        </div>
+        <div class="chips"><div class="chip on">전체</div><div class="chip">반주비·계약</div><div class="chip">사람 관계</div><div class="chip">진로·입시</div><div class="chip">마음</div></div>
+        <div class="subtabs"><div class="on">답변 기다려요<b>5</b></div><div>답변 달렸어요</div><div>해결됐어요</div></div>
+        <div class="qcard">
+          <div class="qtop"><span class="kind">반주비·계약</span>· 12분 전 <span class="wait" style="margin-left:auto">아직 답변 없음</span></div>
+          <div class="qt"><span class="q">Q</span><h3>반주료 깎아달라는 요청, 어떻게 거절하세요?</h3></div>
+          <p>견적 드렸더니 너무 비싸다고 하세요. 이미 최소한으로 드렸는데…</p>
+          <div class="qmeta"><span>나도 궁금해요 9</span></div>
+        </div>
+        <div class="qcard">
+          <div class="qtop"><span class="kind">사람 관계</span>· 1시간 전</div>
+          <div class="qt"><span class="q">Q</span><h3>콩쿠르 당일 반주자가 연락두절됐어요</h3></div>
+          <p>오늘 콩쿠르인데 반주자분이 갑자기 연락이 안 돼요 ㅠㅠ</p>
+          <div class="qmeta"><span>답변 3</span><span class="senior">선배 답변</span><span>나도 궁금해요 4</span></div>
+        </div>
+        <div class="qcard">
+          <div class="qtop"><span class="kind">반주비·계약</span>· 어제</div>
+          <div class="qt"><span class="q">Q</span><h3>연습 횟수 계속 추가하는 분, 어떻게 말할까요</h3></div>
+          <div class="qmeta"><span class="solved">해결됨</span><span>답변 7</span><span class="senior">선배 답변</span></div>
+        </div>
+      </div>
+      <div class="tabbar glass">
+        <div class="tab"><svg class="ico" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21H3z"/></svg>홈</div>
+        <div class="tab"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>공고</div>
+        <div class="plus"><svg class="ico" viewBox="0 0 24 24" style="stroke-width:2.2"><path d="M12 5v14M5 12h14"/></svg></div>
+        <div class="tab on"><svg class="ico" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5M15 15c3 0 6 1.5 6 4.5"/></svg>커뮤니티</div>
+        <div class="tab"><svg class="ico" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z"/></svg>채팅</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3 상담 상세 -->
+  <div class="col">
+    <div class="cap">③ 고민 상세 — 도움된 답변이 맨 위<small>질문은 익명, 답변자는 등급 공개 · 글쓴이가 "도움됐어요" 선택</small></div>
+    <div class="phone">
+      <div class="sub"><svg class="ico" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>고민상담소</div>
+      <div class="dc">
+        <span class="kind">반주비·계약</span>
+        <div class="qhead"><span class="q">Q</span><h2>연습 횟수 계속 추가하는 분, 어떻게 말할까요</h2></div>
+        <div class="qbody">처음에 연습 3회라고 했는데 자꾸 한 번만 더 하자고 하세요. 관계 안 상하게 말하는 방법이 있을까요?</div>
+        <div class="qinfo"><div class="anon">익</div>익명 · 어제<span class="metoo">나도 궁금해요 12</span></div>
+        <div class="atitle">답변 7 <span>도움된 순</span></div>
+        <div class="ans best">
+          <div class="besttag"><svg class="ico" viewBox="0 0 24 24" style="width:16px;height:16px;stroke:#171719;stroke-width:2.4"><path d="M20 6 9 17l-5-5"/></svg>글쓴이가 도움됐다고 했어요</div>
+          <div class="who"><div class="badge s"><i style="top:5px"></i><i style="top:8px"></i><i style="top:11px"></i><i style="top:14px"></i><i style="top:17px"></i><b style="left:10px;top:4px"></b></div><strong>노래하는바흐</strong><span class="grade">2분음표 · 신뢰 91</span><span class="senior">선배 답변</span></div>
+          <div class="txt">처음 견적 때 "기본 3회, 추가 1회당 ○만원"을 미리 적어 두세요. 이미 시작했다면 "다음부터는 추가 회차 비용이 있어요"라고 이번 회차 끝나고 바로 말하는 게 덜 어색해요.</div>
+          <div class="act"><span>공감 18</span><span>답글 2</span></div>
+        </div>
+        <div class="ans">
+          <div class="who"><div class="badge s"><i style="top:5px"></i><i style="top:8px"></i><i style="top:11px"></i><i style="top:14px"></i><i style="top:17px"></i><b style="left:7px;top:12px"></b></div><strong>춤추는헨델</strong><span class="grade">8분음표</span><span>· 5시간 전</span></div>
+          <div class="txt">저는 카톡으로 미리 일정표를 보내 드려요. 글로 남겨 두면 말 꺼내기가 쉬워요.</div>
+          <div class="act"><span>공감 6</span><span class="pickbtn">도움됐어요</span></div>
+        </div>
+      </div>
+      <div class="answerbar"><div class="f">경험을 나눠 주세요 (닉네임으로 답변돼요)</div><div class="send"><svg class="ico" viewBox="0 0 24 24" style="stroke:#fff"><path d="M12 19V5M5 12l7-7 7 7"/></svg></div></div>
+    </div>
+  </div>
+
+  <!-- 4 고민 쓰기 -->
+  <div class="col">
+    <div class="cap">④ 고민 쓰기 — 익명이 기본<small>고민 종류 먼저 · "마음"을 고르면 전문 상담 안내</small></div>
+    <div class="phone">
+      <div class="sub"><svg class="ico" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>고민 쓰기</div>
+      <div class="wc">
+        <div class="lab" style="margin-top:4px">어떤 고민인가요?</div>
+        <div class="pick">
+          <div>반주비·계약<small>견적, 입금, 추가 비용</small></div>
+          <div>사람 관계<small>연주자·학부모·동료</small></div>
+          <div>진로·입시<small>전공, 유학, 취업</small></div>
+          <div class="on">마음<small>번아웃, 무대 긴장</small></div>
+        </div>
+        <div class="lab">제목</div>
+        <div class="field">무대에 서기 전마다 손이 떨려요</div>
+        <div class="lab">내용</div>
+        <div class="field area">요즘 반주 들어가기 전에 너무 긴장돼서 손이 떨려요. 다들 어떻게 이겨내세요?|</div>
+        <div class="safe"><div class="anon">익</div><div><b>익명으로 올라가요.</b> 닉네임·등급·프로필은 보이지 않고, 신고된 글만 운영자가 확인해요.</div></div>
+        <div class="help">혼자 감당하기 힘들다면 <b>자살예방상담 109</b>, <b>정신건강상담 1577-0199</b>에서 24시간 이야기를 들어 드려요.</div>
+      </div>
+      <div class="submit"><div>고민 올리기</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="table">
+  <div class="h"></div><div class="h">라운지 (자유게시판)</div><div class="h">고민상담소 (익명게시판)</div>
+  <div class="k">누가 보이나</div><div>글쓴이 닉네임·등급</div><div>질문은 익명 · 답변자는 등급 공개</div>
+  <div class="k">나누는 기준</div><div>주제방 (반주자 라운지 · 연주 후기 · 잡담…)</div><div>고민 종류 (반주비·계약 · 사람 관계 · 진로·입시 · 마음)</div>
+  <div class="k">정렬</div><div>최신 · 인기, 이번 주 질문</div><div>답변 기다려요 → 답변 달렸어요 → 해결됐어요</div>
+  <div class="k">반응</div><div>댓글 · 대댓글 · 공감</div><div>답변 · "나도 궁금해요" · 글쓴이의 "도움됐어요"</div>
+  <div class="k">보상</div><div>활동 → 등급</div><div>도움됐어요 선택된 답변 → 신뢰 점수 + "선배 답변"</div>
+</div>
+</body>
+</html>

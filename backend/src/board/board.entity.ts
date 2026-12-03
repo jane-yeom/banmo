@@ -16,6 +16,15 @@ export enum BoardType {
   NOTICE = 'NOTICE',
 }
 
+/** 라운지(자유게시판) 주제방 */
+export enum BoardTopic {
+  ACCOMPANIST = 'ACCOMPANIST', // 반주자 라운지
+  LESSON = 'LESSON',           // 레슨 이야기
+  REVIEW = 'REVIEW',           // 연주 후기
+  INFO = 'INFO',               // 정보 공유
+  TALK = 'TALK',               // 잡담
+}
+
 @Entity('boards')
 export class Board {
   @PrimaryGeneratedColumn('uuid')
@@ -60,6 +69,18 @@ export class Board {
 
   @Column({ name: 'like_count', default: 0 })
   likeCount: number;
+
+  /** 라운지 주제방 (고민상담소 글은 없음) */
+  @Column({ type: 'varchar', length: 20, nullable: true })
+  topic: BoardTopic | null;
+
+  /** 고민상담소: 글쓴이가 "도움됐어요"로 고른 답변 */
+  @Column({ type: 'uuid', nullable: true })
+  acceptedCommentId: string | null;
+
+  /** 고민상담소: 도움된 답변을 골라 해결된 고민 */
+  @Column({ default: false })
+  isSolved: boolean;
 
   @CreateDateColumn()
   createdAt: Date;

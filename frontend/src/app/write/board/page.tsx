@@ -3,54 +3,58 @@
 import { useState, useEffect, useRef, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import SubHeader from '@/components/layout/SubHeader';
-import { useAuthStore } from '@/store/auth.store';
-import { useCreateBoardPost } from '@/hooks/useBoard';
+import { useRequireLogin } from '@/hooks/useRequireLogin';
+import { useLeaveConfirm } from '@/hooks/useLeaveConfirm';
+import { useCreateBoardPost, BOARD_TOPICS, type BoardTopic } from '@/hooks/useBoard';
 import toast from 'react-hot-toast';
 import api from '@/lib/axios';
 import { X } from 'lucide-react';
 
-const DRAFT_KEY = 'draft_board';
+// 자유/익명 임시저장을 따로 둠 (익명으로 쓰던 글이 실명 글쓰기에 채워지지 않게)
+const draftKey = (type: string) => `draft_board_${type === 'ANONYMOUS' ? 'ANONYMOUS' : 'FREE'}`;
+
+function readDraft(type: string): { title?: string; content?: string; tags?: string[]; topic?: BoardTopic | null } {
+  if (typeof window === 'undefined') return {};
+  try {
+    // 예전 공용 임시저장(draft_board)은 어느 게시판 글인지 몰라 버림
+    localStorage.removeItem('draft_board');
+    return JSON.parse(localStorage.getItem(draftKey(type)) || '{}');
+  } catch {
+    return {};
+  }
+}
 
 function WriteBoardContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const type = searchParams.get('type') || 'FREE';
-  const { isLoggedIn } = useAuthStore();
+  const ready = useRequireLogin();
   const createPost = useCreateBoardPost();
 
-  const [title, setTitle] = useState(() => {
-    if (typeof window !== 'undefined') {
-      try { return JSON.parse(localStorage.getItem(DRAFT_KEY) || '{}').title || ''; } catch {}
-    }
-    return '';
-  });
-  const [content, setContent] = useState(() => {
-    if (typeof window !== 'undefined') {
-      try { return JSON.parse(localStorage.getItem(DRAFT_KEY) || '{}').content || ''; } catch {}
-    }
-    return '';
-  });
+  const [title, setTitle] = useState<string>(() => readDraft(type).title || '');
+  const [content, setContent] = useState<string>(() => readDraft(type).content || '');
   const [draftSaved, setDraftSaved] = useState(false);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [tagInput, setTagInput] = useState('');
-  const [tags, setTags] = useState<string[]>([]);
+  const [tags, setTags] = useState<string[]>(() => readDraft(type).tags || []);
+  const [topic, setTopic] = useState<BoardTopic | null>(() => readDraft(type).topic ?? null);
   const [tagSuggestions, setTagSuggestions] = useState<string[]>([]);
 
   useEffect(() => {
     if (debounceRef.current) clearTimeout(debounceRef.current);
     debounceRef.current = setTimeout(() => {
       try {
-        localStorage.setItem(DRAFT_KEY, JSON.stringify({ title, content }));
+        localStorage.setItem(draftKey(type), JSON.stringify({ title, content, tags, topic }));
         setDraftSaved(true);
         setTimeout(() => setDraftSaved(false), 2000);
       } catch {}
     }, 2000);
     return () => { if (debounceRef.current) clearTimeout(debounceRef.current); };
-  }, [title, content]);
+  }, [title, content, tags, topic, type]);
 
   const isAnonymous = type === 'ANONYMOUS';
-  const pageTitle = isAnonymous ? '익명게시판 글쓰기' : '자유게시판 글쓰기';
+  const pageTitle = isAnonymous ? '고민 쓰기' : '라운지 글쓰기';
 
   const handleTagInput = async (val: string) => {
     setTagInput(val);
@@ -83,19 +87,27 @@ function WriteBoardContent() {
   };
 
   const submittingRef = useRef<boolean>(false);
+  const dirty = !!(title.trim() || content.trim());
+  const goBack = useLeaveConfirm(dirty && !createPost.isPending);
 
   const handleSubmit = () => {
     if (submittingRef.current) return;
     if (!title.trim() || !content.trim()) {
-      toast.error('제목과 내용을 입력해주세요.');
+      toast.error(isAnonymous ? '고민 제목과 내용을 입력해 주세요.' : '제목과 내용을 입력해 주세요.');
+      return;
+    }
+    if (!isAnonymous && !topic) {
+      toast.error('주제방을 골라 주세요.');
       return;
     }
     submittingRef.current = true;
     createPost.mutate(
-      { type, title, content, isAnonymous, tags },
+      isAnonymous
+        ? { type, title, content, isAnonymous }
+        : { type, title, content, isAnonymous, tags, topic: topic ?? undefined },
       {
         onSuccess: (res) => {
-          localStorage.removeItem(DRAFT_KEY);
+          localStorage.removeItem(draftKey(type));
           const id = res.data?.id || res.data?.data?.id || res.data?.board?.id;
           if (id) {
             router.replace(`/board/${id}`);
@@ -112,15 +124,13 @@ function WriteBoardContent() {
     );
   };
 
-  if (!isLoggedIn) {
-    router.replace('/login');
-    return null;
-  }
+  if (!ready) return null;
 
   return (
     <div style={{ maxWidth: 600, margin: '0 auto', background: 'white', minHeight: '100vh' }}>
       <SubHeader
         title={pageTitle}
+        onBack={goBack}
         rightElement={
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
             {draftSaved && <span style={{ fontSize: 11, color: '#9CA3AF' }}>초안 저장됨</span>}
@@ -134,7 +144,7 @@ function WriteBoardContent() {
                 borderRadius: 99, fontSize: 14,
                 fontWeight: 700, cursor: createPost.isPending ? 'not-allowed' : 'pointer',
               }}>
-              {createPost.isPending ? '등록 중...' : '등록'}
+              {createPost.isPending ? '등록 중...' : isAnonymous ? '고민 올리기' : '등록'}
             </button>
           </div>
         }
@@ -142,14 +152,40 @@ function WriteBoardContent() {
 
       <div style={{ padding: '20px 16px 100px', display: 'flex', flexDirection: 'column', gap: 16 }}>
 
-        {isAnonymous && (
-          <div style={{
-            background: '#F9FAFB', border: '1px solid #E5E7EB',
-            borderRadius: 10, padding: '10px 14px',
-          }}>
-            <p style={{ fontSize: 13, color: '#6B7280', margin: 0 }}>
-              익명으로 게시됩니다. 닉네임이 표시되지 않아요.
+        {isAnonymous ? (
+          <div style={{ background: '#F7F7F8', borderRadius: 12, padding: '12px 14px' }}>
+            <p style={{ fontSize: 13, color: '#37383C', margin: 0, lineHeight: 1.6 }}>
+              익명으로 올라가요. 닉네임·등급·프로필은 보이지 않고, 신고된 글만 운영자가 확인해요.
             </p>
+          </div>
+        ) : (
+          /* 라운지 주제방 */
+          <div>
+            <label style={{ fontSize: 13, fontWeight: 700, color: '#444', display: 'block', marginBottom: 8 }}>
+              주제방 <span style={{ color: '#1C1C1C' }}>*</span>
+            </label>
+            <div role="radiogroup" aria-label="주제방" style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+              {BOARD_TOPICS.map((t) => {
+                const on = topic === t.value;
+                return (
+                  <button
+                    key={t.value}
+                    type="button"
+                    role="radio"
+                    aria-checked={on}
+                    onClick={() => setTopic(t.value)}
+                    style={{
+                      height: 36, padding: '0 14px', borderRadius: 18, cursor: 'pointer',
+                      border: `1px solid ${on ? '#37383C' : '#E1E2E4'}`,
+                      background: on ? '#37383C' : '#fff',
+                      color: on ? '#fff' : '#37383C', fontSize: 14, fontWeight: on ? 600 : 500,
+                    }}
+                  >
+                    {t.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         )}
 
@@ -161,7 +197,7 @@ function WriteBoardContent() {
           <input
             value={title}
             onChange={e => setTitle(e.target.value)}
-            placeholder="제목을 입력해주세요"
+            placeholder={isAnonymous ? '어떤 고민인지 한 줄로 적어 주세요' : '제목을 입력해주세요'}
             maxLength={100}
             style={{
               width: '100%', padding: '12px 14px',
@@ -179,7 +215,7 @@ function WriteBoardContent() {
           <textarea
             value={content}
             onChange={e => setContent(e.target.value)}
-            placeholder="내용을 입력해주세요"
+            placeholder={isAnonymous ? '상황을 편하게 털어놓아 주세요. 겪어 본 선배들이 답해 줄 거예요.' : '내용을 입력해주세요'}
             rows={12}
             style={{
               width: '100%', padding: '12px 14px',
@@ -191,7 +227,8 @@ function WriteBoardContent() {
           />
         </div>
 
-        {/* 태그 */}
+        {/* 태그 (라운지만) */}
+        {!isAnonymous && (
         <div>
           <label style={{ fontSize: 13, fontWeight: 700, color: '#444', display: 'block', marginBottom: 8 }}>
             태그
@@ -210,12 +247,12 @@ function WriteBoardContent() {
                   fontSize: 13, fontWeight: 500,
                 }}>
                   <span>#</span>{tag}
-                  <button onClick={() => removeTag(tag)} style={{
+                  <button onClick={() => removeTag(tag)} aria-label={`${tag} 태그 지우기`} style={{
                     background: 'none', border: 'none',
-                    cursor: 'pointer', padding: 0,
-                    display: 'flex', color: 'rgba(255,255,255,0.7)',
+                    cursor: 'pointer', padding: 2, margin: -2,
+                    display: 'flex', color: '#70737C',
                   }}>
-                    <X size={13} />
+                    <X size={14} strokeWidth={2.2} />
                   </button>
                 </div>
               ))}
@@ -287,6 +324,15 @@ function WriteBoardContent() {
             Enter 또는 스페이스바로 태그 추가, 최대 5개
           </p>
         </div>
+        )}
+
+        {isAnonymous && (
+          <p style={{ fontSize: 12, color: '#70737C', margin: 0, lineHeight: 1.6 }}>
+            혼자 감당하기 힘들 만큼 괴롭다면 지금 바로 도움을 받을 수 있어요.
+            {' '}자살예방상담 <a href="tel:109" style={{ color: '#37383C', fontWeight: 600 }}>109</a>
+            {' '}· 정신건강상담 <a href="tel:15770199" style={{ color: '#37383C', fontWeight: 600 }}>1577-0199</a>
+          </p>
+        )}
       </div>
     </div>
   );

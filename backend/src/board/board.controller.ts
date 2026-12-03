@@ -27,8 +27,15 @@ export class BoardController {
     @Query('sort') sort?: string,
     @Query('page') page?: number,
     @Query('limit') limit?: number,
+    @Query('topic') topic?: string,
+    @Query('status') status?: string,
   ) {
-    return this.boardService.findAll({ type, tag, sort, page: page ? +page : undefined, limit: limit ? +limit : undefined });
+    return this.boardService.findAll({ type, tag, sort, topic, status, page: page ? +page : undefined, limit: limit ? +limit : undefined });
+  }
+
+  @Get('topics/summary')
+  getTopicSummary() {
+    return this.boardService.getTopicSummary();
   }
 
   @Get('hot')
@@ -83,10 +90,21 @@ export class BoardController {
     return this.boardService.addComment(user.id, id, dto);
   }
 
+  /** 공감 누르기/취소 */
   @Post(':id/like')
   @UseGuards(AuthGuard('jwt'))
   like(@CurrentUser() user: User, @Param('id') id: string) {
-    return this.boardService.likeBoard(id, user.id);
+    return this.boardService.toggleLike(id, user.id);
+  }
+
+  @Post(':boardId/comments/:commentId/accept')
+  @UseGuards(AuthGuard('jwt'))
+  acceptAnswer(
+    @CurrentUser() user: User,
+    @Param('boardId') boardId: string,
+    @Param('commentId') commentId: string,
+  ) {
+    return this.boardService.acceptAnswer(boardId, commentId, user.id);
   }
 
   @Delete(':boardId/comments/:commentId')

@@ -3,7 +3,8 @@
 import { useState, useEffect, useRef, Suspense } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSearchParams } from 'next/navigation';
-import { useAuthStore } from '@/store/auth.store';
+import { useRequireLogin } from '@/hooks/useRequireLogin';
+import { useLeaveConfirm } from '@/hooks/useLeaveConfirm';
 import api from '@/lib/axios';
 import SubHeader from '@/components/layout/SubHeader';
 import { Info, Calendar } from 'lucide-react';
@@ -82,14 +83,19 @@ const VALID_JOB_CATEGORIES = JOB_CATEGORIES.map(c => c.value);
 
 function WriteJobsContent() {
   const router = useRouter();
-  const { isLoggedIn } = useAuthStore();
+  const ready = useRequireLogin();
   const searchParams = useSearchParams();
   const rawCategory = searchParams.get('category') ?? 'JOB_OFFER';
   const rawType = searchParams.get('type'); // 'offer' | 'seek'
-  const initialCategory = VALID_JOB_CATEGORIES.includes(rawCategory) ? rawCategory : 'JOB_OFFER';
+  const validCategory = VALID_JOB_CATEGORIES.includes(rawCategory) ? rawCategory : 'JOB_OFFER';
+  const isSeekCategory = (c: string) => JOB_CATEGORIES_SEEK.some(s => s.value === c);
   const initialTopType = rawType === 'seek' ? 'seek'
     : rawType === 'offer' ? 'offer'
-    : JOB_CATEGORIES_SEEK.some(c => c.value === initialCategory) ? 'seek' : 'offer';
+    : isSeekCategory(validCategory) ? 'seek' : 'offer';
+  // ?type=seek 로 들어왔는데 카테고리가 구인 쪽이면(또는 반대) 그 분류의 기본값으로 맞춤
+  const initialCategory = validCategory === 'ETC' || (initialTopType === 'seek') === isSeekCategory(validCategory)
+    ? validCategory
+    : initialTopType === 'seek' ? 'JOB_SEEK' : 'JOB_OFFER';
 
   const [topType, setTopType] = useState<'offer' | 'seek'>(initialTopType);
 
@@ -131,6 +137,9 @@ function WriteJobsContent() {
     return () => { if (debounceRef.current) clearTimeout(debounceRef.current); };
   }, [form]);
 
+  const dirty = !!(form.title.trim() || form.content.trim() || form.payText.trim());
+  const goBack = useLeaveConfirm(dirty && !saving);
+
   const handleSubmit = async () => {
     if (!form.title.trim()) return alert('제목을 입력해주세요');
     if (!form.content.trim()) return alert('내용을 입력해주세요');
@@ -156,10 +165,7 @@ function WriteJobsContent() {
     }
   };
 
-  if (!isLoggedIn) {
-    router.replace('/login');
-    return null;
-  }
+  if (!ready) return null;
 
   const guide = CATEGORY_GUIDE[form.category];
   const placeholder = CATEGORY_PLACEHOLDER[form.category] ?? '공고 내용을 자세히 입력해주세요';
@@ -167,7 +173,8 @@ function WriteJobsContent() {
   return (
     <div style={{ maxWidth: 600, margin: '0 auto', background: 'white', minHeight: '100vh' }}>
       <SubHeader
-        title="구인구직 작성"
+        title="공고 작성"
+        onBack={goBack}
         rightElement={
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
             {draftSaved && <span style={{ fontSize: 11, color: '#9CA3AF' }}>초안 저장됨</span>}

@@ -7,6 +7,7 @@ import {
   IsBoolean,
   Min,
   MaxLength,
+  IsUUID,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { PostCategory, PayType, PostStatus } from './post.entity';
@@ -178,4 +179,15 @@ export class PostFilterDto {
   @IsOptional()
   @IsString()
   search?: string;
+}
+
+/** 공고 공개 문의 */
+export class CreatePostCommentDto {
+  @IsString()
+  @MaxLength(1000)
+  content: string;
+
+  @IsOptional()
+  @IsUUID()
+  parentId?: string;
 }

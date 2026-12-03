@@ -31,7 +31,7 @@ type FormData = z.infer<typeof schema>;
 const TOP_TYPES = [
   { value: 'offer', label: '모집중이에요', desc: '반주자·레슨·학원 등 구하는 글' },
   { value: 'seek',  label: '일자리구해요', desc: '반주·레슨·학원취업 등 제공하는 글' },
-  { value: 'promo', label: '홍보해요',   desc: '공연·연습실·콩쿨 정보' },
+  { value: 'promo', label: '공연·연습실', desc: '공연·연습실·콩쿨 정보' },
 ] as const;
 
 const CATEGORIES_BY_TYPE: Record<string, { value: string; label: string }[]> = {

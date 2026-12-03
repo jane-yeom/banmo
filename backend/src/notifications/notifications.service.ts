@@ -256,18 +256,73 @@ export class NotificationsService {
     commentAuthorId: string,
     boardAuthorId: string,
     boardId: string,
+    isAnonymous = false,
   ): Promise<void> {
     if (commentAuthorId === boardAuthorId) return;
-    const commenter = await this.userRepo.findOne({ where: { id: commentAuthorId } });
-    const nickname = commenter?.nickname ?? '누군가';
+    const nickname = await this.displayName(commentAuthorId, isAnonymous);
     await this.create({
       recipientId: boardAuthorId,
-      senderId: commentAuthorId,
+      senderId: isAnonymous ? undefined : commentAuthorId,
       type: NotificationType.COMMENT,
       title: '새 댓글이 달렸습니다',
       body: `${nickname}님이 댓글을 남겼습니다`,
       link: `/board/${boardId}`,
     });
+  }
+
+  async sendReplyNotification(
+    replyAuthorId: string,
+    commentAuthorId: string,
+    boardId: string,
+    isAnonymous = false,
+  ): Promise<void> {
+    if (replyAuthorId === commentAuthorId) return;
+    const nickname = await this.displayName(replyAuthorId, isAnonymous);
+    await this.create({
+      recipientId: commentAuthorId,
+      senderId: isAnonymous ? undefined : replyAuthorId,
+      type: NotificationType.COMMENT,
+      title: '내 댓글에 답글이 달렸습니다',
+      body: `${nickname}님이 답글을 남겼습니다`,
+      link: `/board/${boardId}`,
+    });
+  }
+
+  /** 공고 공개 문의: 공고 작성자에게 새 문의, 문의 작성자에게 답글 */
+  async sendPostCommentNotification(
+    senderId: string,
+    recipientId: string,
+    link: string,
+    isReply: boolean,
+  ): Promise<void> {
+    if (senderId === recipientId) return;
+    const nickname = await this.displayName(senderId, false);
+    await this.create({
+      recipientId,
+      senderId,
+      type: NotificationType.COMMENT,
+      title: isReply ? '내 문의에 답글이 달렸습니다' : '공고에 새 문의가 달렸습니다',
+      body: isReply ? `${nickname}님이 답글을 남겼습니다` : `${nickname}님이 공고에 문의를 남겼습니다`,
+      link,
+    });
+  }
+
+  async sendAnswerAcceptedNotification(answerAuthorId: string, boardId: string): Promise<void> {
+    // 고민을 올린 사람은 익명이므로 보낸 사람을 남기지 않음
+    await this.create({
+      recipientId: answerAuthorId,
+      type: NotificationType.COMMENT,
+      title: '내 답변이 도움됐대요',
+      body: '고민을 올린 분이 내 답변을 골랐어요. 신뢰 점수 +10',
+      link: `/board/${boardId}`,
+    });
+  }
+
+  /** 익명 글·댓글이면 알림에도 닉네임을 드러내지 않음 */
+  private async displayName(userId: string, isAnonymous: boolean): Promise<string> {
+    if (isAnonymous) return '익명';
+    const user = await this.userRepo.findOne({ where: { id: userId } });
+    return user?.nickname ?? '누군가';
   }
 
   async sendFavoritePostNotification(

@@ -18,7 +18,7 @@ import { StaffBadge, GradeText } from '@/components/common/GradeStaff';
 const HERO_BANNERS = [
   { image: '/banners/piano.jpg',  position: '70% 50%', title: '반주 활동을 원하시나요?', action: '기회 찾아보기', href: '/jobs?category=JOB_SEEK' },
   { image: '/banners/flute.jpg',  position: '50% 40%', title: '반주자를 찾고 계신가요?', action: '공고 보러가기', href: '/jobs?category=JOB_OFFER' },
-  { image: '/banners/violin.jpg', position: '50% 35%', title: '공연 소식을 많은 분들께 알려보세요', action: '홍보 보러가기', href: '/promo' },
+  { image: '/banners/violin.jpg', position: '50% 35%', title: '공연 소식을 많은 분들께 알려보세요', action: '공연·연습실 보러가기', href: '/promo' },
 ];
 
 function HeroBanner() {
@@ -236,7 +236,7 @@ const TABS = [
   { key: 'offer',   label: '모집중이에요',      cats: 'JOB_OFFER,LESSON_OFFER,PERFORMANCE,AFTERSCHOOL,ETC', href: '/jobs?type=offer' },
   { key: 'seek',    label: '일자리구해요',      cats: 'JOB_SEEK,LESSON_SEEK', href: '/jobs?type=seek' },
   { key: 'board',   label: '커뮤니티',      cats: '', href: '/board' },
-  { key: 'promo',   label: '홍보해요',        cats: 'PROMO_CONCERT,PROMO_SPACE,PROMO_CONTEST', href: '/promo' },
+  { key: 'promo',   label: '공연·연습실',     cats: 'PROMO_CONCERT,PROMO_SPACE,PROMO_CONTEST', href: '/promo' },
   { key: 'profile', label: '프로필', cats: '', href: '/profiles' },
 ] as const;
 
@@ -323,11 +323,6 @@ export default function HomePage() {
     }).finally(() => setLoading(false));
   }, []);
 
-  const scrollToSection = (key: string) => {
-    const el = sectionRefs.current[key];
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
-
   return (
     <div className={pretendard.className} style={{ minHeight: '100vh', background: '#FFFFFF' }}>
       <Header />
@@ -336,32 +331,33 @@ export default function HomePage() {
         {/* 슬라이딩 배너 */}
         <HeroBanner />
 
-        {/* 앵커 탭 바 (클릭 시 해당 섹션으로 스크롤) */}
-        <div style={{
-          display: 'flex', gap: 6, marginBottom: 24,
-          overflowX: 'auto', scrollbarWidth: 'none',
-          paddingBottom: 2,
+        {/* 바로가기 4칸: 하단바에 없는 공연·연습실도 여기서 바로 */}
+        <nav aria-label="바로가기" style={{
+          display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8,
+          marginBottom: 24,
         }}>
-          {TABS.map(tab => (
-            <button
+          {TABS.filter(t => t.key !== 'profile').map(tab => (
+            <Link
               key={tab.key}
-              onClick={() => scrollToSection(tab.key)}
+              href={tab.href}
               style={{
-                flexShrink: 0,
-                padding: '8px 16px',
-                borderRadius: 99, border: 'none',
-                fontSize: 14, fontWeight: 600, cursor: 'pointer',
-                background: 'white', color: '#374151',
-                boxShadow: '0 1px 3px rgba(0,0,0,0.08)',
-                transition: 'all 0.15s',
-                display: 'flex', alignItems: 'center', gap: 6,
+                display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6,
+                padding: '12px 2px 10px', borderRadius: 14,
+                border: '1px solid #EEEFF1', background: '#FFFFFF',
+                textDecoration: 'none', color: '#37383C',
+                fontSize: 12, fontWeight: 600, letterSpacing: -0.2, whiteSpace: 'nowrap',
               }}
             >
-              <CategoryIcon name={tab.key} size={18} />
+              <span style={{
+                width: 36, height: 36, borderRadius: 11, background: '#F4F4F5',
+                display: 'grid', placeItems: 'center',
+              }}>
+                <CategoryIcon name={tab.key} size={20} color="#37383C" />
+              </span>
               {tab.label}
-            </button>
+            </Link>
           ))}
-        </div>
+        </nav>
 
         {/* 모집중이에요 섹션 */}
         <div ref={el => { sectionRefs.current['offer'] = el; }} style={{ marginBottom: 32, scrollMarginTop: 16 }}>
@@ -444,7 +440,7 @@ export default function HomePage() {
         {/* 소식 섹션 */}
         <div ref={el => { sectionRefs.current['promo'] = el; }} style={{ marginBottom: 32, scrollMarginTop: 16 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-            <h2 style={{ fontSize: 18, fontWeight: 800, color: '#1A1A1A', margin: 0, display: 'flex', alignItems: 'center', gap: 6 }}><CategoryIcon name="promo" size={22} color="#171719" />홍보해요</h2>
+            <h2 style={{ fontSize: 18, fontWeight: 800, color: '#1A1A1A', margin: 0, display: 'flex', alignItems: 'center', gap: 6 }}><CategoryIcon name="promo" size={22} color="#171719" />공연·연습실</h2>
             <Link href="/promo" style={{ fontSize: 13, color: '#1C1C1C', textDecoration: 'none', fontWeight: 500, display: 'flex', alignItems: 'center', gap: 2 }}>
               전체보기 <ChevronRight size={14} strokeWidth={1.8} />
             </Link>

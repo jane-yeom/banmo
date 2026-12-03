@@ -36,12 +36,16 @@ export function middleware(request: NextRequest) {
 
   if (isProtected && !token) {
     const loginUrl = new URL('/login', request.url);
-    loginUrl.searchParams.set('redirect', pathname);
+    loginUrl.searchParams.set('redirect', pathname + request.nextUrl.search);
     return NextResponse.redirect(loginUrl);
   }
 
   if (isAuthOnly && token) {
-    return NextResponse.redirect(new URL('/', request.url));
+    // 이미 로그인됨: 원래 가려던 화면(같은 사이트 안 주소만)으로, 없으면 홈으로
+    const redirect = request.nextUrl.searchParams.get('redirect');
+    // "/"로 시작하고 "//", "/\" 로 시작하지 않는 주소만 (다른 사이트로 보내기 방지)
+    const safe = redirect && /^\/(?![/\\])/.test(redirect) ? redirect : '/';
+    return NextResponse.redirect(new URL(safe, request.url));
   }
 
   return NextResponse.next();
