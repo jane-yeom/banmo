@@ -12,14 +12,37 @@ import {
 } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { PostsService } from './posts.service';
-import { CreatePostDto, PostFilterDto, UpdatePostDto } from './post.dto';
+import { PostCommentsService } from './post-comments.service';
+import { CreatePostCommentDto, CreatePostDto, PostFilterDto, UpdatePostDto } from './post.dto';
 import { CurrentUser } from '../auth/current-user.decorator';
 import { User } from '../users/user.entity';
 import { OptionalJwtGuard } from '../auth/optional-jwt.guard';
 
 @Controller('posts')
 export class PostsController {
-  constructor(private readonly postsService: PostsService) {}
+  constructor(
+    private readonly postsService: PostsService,
+    private readonly postCommentsService: PostCommentsService,
+  ) {}
+
+  /** 공고 공개 문의 목록 (누구나) */
+  @Get(':id/comments')
+  @UseGuards(OptionalJwtGuard)
+  listComments(@Param('id') id: string, @CurrentUser() user?: User) {
+    return this.postCommentsService.list(id, user?.id);
+  }
+
+  @Post(':id/comments')
+  @UseGuards(AuthGuard('jwt'))
+  addComment(@CurrentUser() user: User, @Param('id') id: string, @Body() dto: CreatePostCommentDto) {
+    return this.postCommentsService.add(id, user.id, dto.content, dto.parentId);
+  }
+
+  @Delete(':id/comments/:commentId')
+  @UseGuards(AuthGuard('jwt'))
+  removeComment(@CurrentUser() user: User, @Param('id') id: string, @Param('commentId') commentId: string) {
+    return this.postCommentsService.remove(id, commentId, user.id, user.role);
+  }
 
   @Get()
   findAll(@Query() filter: PostFilterDto) {

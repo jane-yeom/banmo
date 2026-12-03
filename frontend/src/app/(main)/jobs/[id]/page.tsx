@@ -19,6 +19,7 @@ import NoteGradeBadge from '@/components/common/NoteGradeBadge';
 import PayBadge from '@/components/common/PayBadge';
 import StatusBadge, { postStatusBadge } from '@/components/common/StatusBadge';
 import LoginGate from '@/components/common/LoginGate';
+import PostInquiries from '@/components/post/PostInquiries';
 import { StaffBadge, GradeText } from '@/components/common/GradeStaff';
 const ResumeViewer = dynamic(() => import('@/components/common/ResumeViewer'), { ssr: false });
 // TODO: 유료 기능 활성화시 주석 해제
@@ -668,6 +669,9 @@ export default function JobDetailPage() {
             )}
           </div>
         )}
+
+        {/* 공개 문의 (다른 지원자도 볼 수 있음) */}
+        <PostInquiries postId={post.id} isOwner={isOwner} />
         </LoginGate>
       </div>
     </>

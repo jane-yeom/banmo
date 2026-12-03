@@ -37,6 +37,14 @@ export class BoardComment {
   @Column({ default: 0 })
   likeCount: number;
 
+  /** 답글이면 원 댓글 id (한 단계만: 답글의 답글도 원 댓글 아래에 붙음) */
+  @Column({ type: 'uuid', nullable: true })
+  parentId: string | null;
+
+  /** 답글이 달린 댓글을 지우면 내용만 지우고 자리는 남김 */
+  @Column({ default: false })
+  isDeleted: boolean;
+
   @CreateDateColumn()
   createdAt: Date;
 }

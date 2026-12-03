@@ -87,10 +87,15 @@ function WriteJobsContent() {
   const searchParams = useSearchParams();
   const rawCategory = searchParams.get('category') ?? 'JOB_OFFER';
   const rawType = searchParams.get('type'); // 'offer' | 'seek'
-  const initialCategory = VALID_JOB_CATEGORIES.includes(rawCategory) ? rawCategory : 'JOB_OFFER';
+  const validCategory = VALID_JOB_CATEGORIES.includes(rawCategory) ? rawCategory : 'JOB_OFFER';
+  const isSeekCategory = (c: string) => JOB_CATEGORIES_SEEK.some(s => s.value === c);
   const initialTopType = rawType === 'seek' ? 'seek'
     : rawType === 'offer' ? 'offer'
-    : JOB_CATEGORIES_SEEK.some(c => c.value === initialCategory) ? 'seek' : 'offer';
+    : isSeekCategory(validCategory) ? 'seek' : 'offer';
+  // ?type=seek 로 들어왔는데 카테고리가 구인 쪽이면(또는 반대) 그 분류의 기본값으로 맞춤
+  const initialCategory = validCategory === 'ETC' || (initialTopType === 'seek') === isSeekCategory(validCategory)
+    ? validCategory
+    : initialTopType === 'seek' ? 'JOB_SEEK' : 'JOB_OFFER';
 
   const [topType, setTopType] = useState<'offer' | 'seek'>(initialTopType);
 
@@ -168,7 +173,7 @@ function WriteJobsContent() {
   return (
     <div style={{ maxWidth: 600, margin: '0 auto', background: 'white', minHeight: '100vh' }}>
       <SubHeader
-        title="구인구직 작성"
+        title="공고 작성"
         onBack={goBack}
         rightElement={
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>

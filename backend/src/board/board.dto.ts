@@ -1,5 +1,5 @@
-import { IsArray, IsBoolean, IsEnum, IsOptional, IsString, MaxLength } from 'class-validator';
-import { BoardType } from './board.entity';
+import { IsArray, IsBoolean, IsEnum, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
+import { BoardTopic, BoardType } from './board.entity';
 
 export class CreateBoardDto {
   @IsEnum(BoardType)
@@ -20,6 +20,11 @@ export class CreateBoardDto {
   @IsArray()
   @IsString({ each: true })
   tags?: string[];
+
+  /** 라운지 글의 주제방 */
+  @IsOptional()
+  @IsEnum(BoardTopic)
+  topic?: BoardTopic;
 }
 
 export class CreateCommentDto {
@@ -29,4 +34,8 @@ export class CreateCommentDto {
   @IsOptional()
   @IsBoolean()
   isAnonymous?: boolean;
+
+  @IsOptional()
+  @IsUUID()
+  parentId?: string;
 }

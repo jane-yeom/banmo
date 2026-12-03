@@ -6,23 +6,22 @@ import Link from 'next/link';
 import SubHeader from '@/components/layout/SubHeader';
 import { useMutation } from '@tanstack/react-query';
 import Avatar from '@/components/common/Avatar';
-import { AlertCircle, CheckCircle } from 'lucide-react';
+import { GradeText } from '@/components/common/GradeStaff';
+import { AlertCircle, CheckCircle, Heart } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { useBoardPost, useDeleteBoardPost, useAddComment, useDeleteComment } from '@/hooks/useBoard';
+import { useBoardPost, useDeleteBoardPost, useToggleLike, BOARD_TOPICS } from '@/hooks/useBoard';
+import BoardComments from '@/components/board/BoardComments';
+import QuoteMark from '@/components/board/QuoteMark';
 import { useAuthStore } from '@/store/auth.store';
 import apiClient from '@/lib/axios';
 
-const TYPE_LABEL: Record<string, string> = {
-  FREE:      '자유게시판',
-  ANONYMOUS: '익명게시판',
+const TITLE: Record<string, string> = {
+  FREE:      '라운지',
+  ANONYMOUS: '고민상담소',
   NOTICE:    '공지사항',
 };
 
-const TYPE_COLOR: Record<string, string> = {
-  FREE:      'bg-teal-100 text-teal-700',
-  ANONYMOUS: 'bg-gray-100 text-gray-600',
-  NOTICE:    'bg-red-100 text-red-600',
-};
+const TOPIC_LABEL: Record<string, string> = Object.fromEntries(BOARD_TOPICS.map((t) => [t.value, t.label]));
 
 function ReportModal({ targetId, targetType, onClose }: { targetId: string; targetType: string; onClose: () => void }) {
   const [reason, setReason] = useState('');
@@ -33,14 +32,23 @@ function ReportModal({ targetId, targetType, onClose }: { targetId: string; targ
     onSuccess: () => setDone(true),
   });
 
+  const sheet: React.CSSProperties = {
+    width: '100%', maxWidth: 360, background: '#fff', borderRadius: 20, padding: 24,
+    boxShadow: '0 16px 40px rgba(0,0,0,0.16)',
+  };
+  const dim: React.CSSProperties = {
+    position: 'fixed', inset: 0, zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center',
+    background: 'rgba(23,23,25,0.4)', padding: 16,
+  };
+
   if (done) {
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-        <div className="w-full max-w-sm rounded-2xl bg-white p-8 text-center shadow-xl">
-          <div className="mb-3"><CheckCircle size={48} color="#5AAB7A" /></div>
-          <h3 className="mb-2 text-lg font-bold">신고 완료</h3>
-          <p className="mb-6 text-sm text-gray-500">검토 후 조치하겠습니다.</p>
-          <button onClick={onClose} className="w-full rounded-xl bg-teal-600 py-3 text-sm font-semibold text-white hover:bg-teal-700">
+      <div style={dim}>
+        <div style={{ ...sheet, textAlign: 'center', padding: 28 }}>
+          <CheckCircle size={44} color="#37383C" strokeWidth={1.8} style={{ margin: '0 auto 12px' }} />
+          <h3 style={{ fontSize: 17, fontWeight: 700, color: '#171719', margin: 0 }}>신고했어요</h3>
+          <p style={{ fontSize: 14, color: '#70737C', margin: '6px 0 20px' }}>운영자가 확인하고 조치할게요.</p>
+          <button onClick={onClose} style={{ width: '100%', height: 48, borderRadius: 12, background: '#37383C', color: '#fff', fontSize: 15, fontWeight: 600 }}>
             확인
           </button>
         </div>
@@ -49,27 +57,33 @@ function ReportModal({ targetId, targetType, onClose }: { targetId: string; targ
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={onClose}>
-      <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
-        <h3 className="mb-4 text-lg font-bold text-gray-900">신고하기</h3>
+    <div style={dim} onClick={onClose}>
+      <div style={sheet} onClick={(e) => e.stopPropagation()}>
+        <h3 style={{ fontSize: 17, fontWeight: 700, color: '#171719', margin: '0 0 14px' }}>신고하기</h3>
         <textarea
           value={reason}
           onChange={(e) => setReason(e.target.value)}
           rows={4}
-          placeholder="신고 사유를 입력하세요."
-          className="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm focus:outline-none focus:border-teal-400 resize-none mb-4"
+          placeholder="신고 사유를 입력해 주세요."
+          style={{
+            width: '100%', resize: 'none', borderRadius: 12, border: '1px solid #E1E2E4',
+            padding: '10px 12px', fontSize: 14, color: '#171719', outline: 'none', marginBottom: 12,
+          }}
         />
         {reportMutation.isError && (
-          <p className="mb-2 text-xs text-red-500">신고에 실패했습니다. 잠시 후 다시 시도해주세요.</p>
+          <p style={{ fontSize: 12, color: '#E5484D', margin: '0 0 8px' }}>신고하지 못했어요. 잠시 후 다시 시도해 주세요.</p>
         )}
-        <div className="flex gap-2">
-          <button onClick={onClose} className="flex-1 rounded-xl border border-gray-200 py-2.5 text-sm text-gray-600 hover:bg-gray-50">
+        <div style={{ display: 'flex', gap: 8 }}>
+          <button onClick={onClose} style={{ flex: 1, height: 46, borderRadius: 12, border: '1px solid #E1E2E4', background: '#fff', fontSize: 14, color: '#37383C' }}>
             취소
           </button>
           <button
             onClick={() => reportMutation.mutate()}
             disabled={!reason.trim() || reportMutation.isPending}
-            className="flex-1 rounded-xl bg-red-500 py-2.5 text-sm font-semibold text-white hover:bg-red-600 disabled:opacity-60"
+            style={{
+              flex: 1, height: 46, borderRadius: 12, fontSize: 14, fontWeight: 600, color: '#fff',
+              background: reason.trim() ? '#37383C' : '#D7D8DB',
+            }}
           >
             {reportMutation.isPending ? '신고 중...' : '신고하기'}
           </button>
@@ -85,42 +99,10 @@ export default function BoardDetailPage() {
   const { user } = useAuthStore();
   const { data, isLoading } = useBoardPost(id);
   const deleteMutation = useDeleteBoardPost();
-  const addComment = useAddComment();
-  const deleteComment = useDeleteComment();
-  const [comment, setComment] = useState('');
+  const toggleLike = useToggleLike();
   const [showReport, setShowReport] = useState(false);
   const [reportTargetId, setReportTargetId] = useState('');
   const [reportType, setReportType] = useState('');
-
-  const handleDelete = () => {
-    if (!confirm('이 게시글을 삭제하시겠습니까?')) return;
-    deleteMutation.mutate(id, { onSuccess: () => router.push('/board') });
-  };
-
-  const handleComment = () => {
-    if (!comment.trim()) return;
-    addComment.mutate(
-      { boardId: id, content: comment },
-      {
-        onSuccess: () => {
-          setComment('');
-          toast.success('댓글이 등록되었습니다');
-        },
-        onError: () => toast.error('오류가 발생했습니다. 다시 시도해주세요'),
-      }
-    );
-  };
-
-  const handleDeleteComment = (commentId: string) => {
-    if (!confirm('이 댓글을 삭제하시겠습니까?')) return;
-    deleteComment.mutate(
-      { boardId: id, commentId },
-      {
-        onSuccess: () => toast.success('댓글이 삭제되었습니다'),
-        onError: () => toast.error('오류가 발생했습니다. 다시 시도해주세요'),
-      }
-    );
-  };
 
   const openReport = (targetId: string, type: string) => {
     setReportTargetId(targetId);
@@ -130,185 +112,170 @@ export default function BoardDetailPage() {
 
   if (isLoading) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-10 space-y-4">
-        {[1, 2, 3].map((i) => <div key={i} className="h-20 rounded-xl bg-gray-200 animate-pulse" />)}
+      <div style={{ maxWidth: 768, margin: '0 auto', padding: '40px 16px', display: 'flex', flexDirection: 'column', gap: 16 }}>
+        {[1, 2, 3].map((i) => <div key={i} style={{ height: 80, borderRadius: 12, background: '#F4F4F5', animation: 'pulse 1.5s infinite' }} />)}
       </div>
     );
   }
 
   if (!data) {
     return (
-      <div className="flex flex-col items-center justify-center py-32 text-gray-400">
-        <p>게시글을 찾을 수 없습니다.</p>
-        <Link href="/board" className="mt-4 text-teal-600 hover:underline">목록으로</Link>
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '128px 0', color: '#989BA2' }}>
+        <p>게시글을 찾을 수 없어요.</p>
+        <Link href="/board" style={{ marginTop: 16, color: '#37383C', fontWeight: 600 }}>목록으로</Link>
       </div>
     );
   }
 
   const { board, comments } = data;
-  const isOwner = user?.id === board.authorId;
-  const displayName = board.isAnonymous ? '익명' : (board.author?.nickname ?? '익명');
-  const displayAvatar = board.isAnonymous ? null : board.author?.profileImage;
+  const isCounsel = board.type === 'ANONYMOUS';
+  const isOwner = !!board.isMine;
+  const listHref = `/board?type=${board.type === 'ANONYMOUS' ? 'ANONYMOUS' : 'FREE'}`;
+  const topic = board.topic ? TOPIC_LABEL[board.topic] : null;
+
+  const handleDelete = () => {
+    if (!confirm('이 글을 삭제할까요?')) return;
+    deleteMutation.mutate(id, { onSuccess: () => router.push(listHref) });
+  };
+
+  const handleLike = () => {
+    if (!user) {
+      router.push(`/login?redirect=${encodeURIComponent(`/board/${id}`)}`);
+      return;
+    }
+    toggleLike.mutate(board.id, {
+      onError: (e: any) => toast.error(e?.response?.data?.message ?? '잠시 후 다시 시도해 주세요'),
+    });
+  };
+
+  const metaLine = `${new Date(board.createdAt).toLocaleString('ko-KR', { month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' })} · 조회 ${board.viewCount}`;
+
+  const ownerActions = (
+    <div style={{ flexShrink: 0 }}>
+      {isOwner ? (
+        <button onClick={handleDelete} disabled={deleteMutation.isPending} style={{ fontSize: 12, color: '#989BA2' }}>
+          삭제
+        </button>
+      ) : user ? (
+        <button onClick={() => openReport(board.id, 'BOARD')} style={{ fontSize: 12, color: '#989BA2', display: 'flex', alignItems: 'center', gap: 3 }}>
+          <AlertCircle size={13} strokeWidth={1.8} /> 신고
+        </button>
+      ) : null}
+    </div>
+  );
 
   return (
     <>
       {showReport && (
-        <ReportModal
-          targetId={reportTargetId}
-          targetType={reportType}
-          onClose={() => setShowReport(false)}
-        />
+        <ReportModal targetId={reportTargetId} targetType={reportType} onClose={() => setShowReport(false)} />
       )}
 
-      <SubHeader title="게시판" />
-      <div className="mx-auto max-w-3xl px-4 py-8">
+      <SubHeader title={TITLE[board.type] ?? '커뮤니티'} />
+      <div style={{ maxWidth: 768, margin: '0 auto', padding: '20px 16px 120px' }}>
+        {isCounsel ? (
+          <>
+            {/* 고민: 따옴표 + 제목, 익명 */}
+            <QuoteMark size={40} />
+            <h1 style={{ margin: 0, fontSize: 20, fontWeight: 700, color: '#171719', lineHeight: 1.4 }}>{board.title}</h1>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 10, fontSize: 12, color: '#989BA2' }}>
+              {board.isSolved && (
+                <span style={{ fontSize: 11, fontWeight: 700, color: '#fff', background: '#37383C', borderRadius: 4, padding: '3px 6px', lineHeight: 1 }}>해결됨</span>
+              )}
+              <span style={{ flex: 1 }}>익명 · {metaLine}</span>
+              {ownerActions}
+            </div>
 
-        {/* 상단 배지 + 제목 */}
-        <div className="mb-4">
-          <div className="mb-2 flex items-center gap-2">
-            <span className={`rounded-full px-3 py-1 text-xs font-medium ${TYPE_COLOR[board.type] ?? 'bg-gray-100 text-gray-600'}`}>
-              {TYPE_LABEL[board.type] ?? board.type}
-            </span>
-          </div>
-          <h1 className="text-xl font-bold text-gray-900">{board.title}</h1>
+            <div style={{ marginTop: 16, background: '#fff', border: '1px solid #F1F2F4', borderRadius: 14, padding: 18 }}>
+              <p style={{ margin: 0, fontSize: 15, color: '#2A2B2F', lineHeight: 1.7, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{board.content}</p>
+            </div>
 
-          {board.tags && board.tags.length > 0 && (
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 10 }}>
-              {board.tags.map((tag: string) => (
+            {/* 공감 */}
+            <div style={{ display: 'flex', justifyContent: 'center', margin: '16px 0 28px' }}>
+              {isOwner ? (
+                <span style={{ fontSize: 13, color: '#70737C', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                  <Heart size={15} strokeWidth={1.8} />{board.likeCount ?? 0}명이 공감했어요
+                </span>
+              ) : (
                 <button
-                  key={tag}
-                  onClick={() => router.push(`/board?type=${board.type}&tag=${tag}`)}
+                  type="button"
+                  onClick={handleLike}
+                  disabled={toggleLike.isPending}
+                  aria-pressed={!!board.likedByMe}
                   style={{
-                    display: 'flex', alignItems: 'center', gap: 3,
-                    background: '#F4F4F5', color: '#555',
-                    border: 'none', borderRadius: 99,
-                    padding: '5px 12px', fontSize: 13,
-                    fontWeight: 500, cursor: 'pointer',
-                  }}>
-                  <span style={{ color: '#9CA3AF' }}>#</span>
-                  {tag}
+                    height: 40, padding: '0 16px', borderRadius: 20, fontSize: 14, fontWeight: 600,
+                    display: 'inline-flex', alignItems: 'center', gap: 6,
+                    border: `1px solid ${board.likedByMe ? '#37383C' : '#E1E2E4'}`,
+                    background: board.likedByMe ? '#37383C' : '#fff',
+                    color: board.likedByMe ? '#fff' : '#37383C',
+                    transition: 'background .15s',
+                  }}
+                >
+                  <Heart size={16} strokeWidth={2} fill={board.likedByMe ? '#fff' : 'none'} />공감해요 {board.likeCount ?? 0}
                 </button>
-              ))}
+              )}
             </div>
-          )}
-        </div>
-
-        {/* 작성자 정보 */}
-        <div className="mb-5 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <Avatar grade={board.isAnonymous ? null : (board.author as any)?.noteGrade} score={board.isAnonymous ? null : (board.author as any)?.trustScore} size={36} />
-            <div>
-              <p className="text-sm font-semibold text-gray-900">{displayName}</p>
-              <p className="text-xs text-gray-400">
-                {new Date(board.createdAt).toLocaleString('ko-KR')} · 조회 {board.viewCount}
-              </p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            {isOwner ? (
-              <button
-                onClick={handleDelete}
-                disabled={deleteMutation.isPending}
-                className="text-xs text-red-500 hover:underline disabled:opacity-60"
-              >
-                삭제
-              </button>
-            ) : user && (
-              <button
-                onClick={() => openReport(board.id, 'BOARD')}
-                className="text-xs text-gray-400 hover:text-red-500 transition-colors"
-                style={{ display: 'flex', alignItems: 'center', gap: 3 }}
-              >
-                <AlertCircle size={13} strokeWidth={1.8} /> 신고
-              </button>
+          </>
+        ) : (
+          <>
+            {/* 라운지: 주제방 · 제목 · 태그 */}
+            {topic && (
+              <Link href={listHref} style={{
+                display: 'inline-block', fontSize: 12, fontWeight: 600, color: '#37383C',
+                background: '#F1F2F4', borderRadius: 5, padding: '4px 8px', marginBottom: 8, textDecoration: 'none',
+              }}>
+                {topic}
+              </Link>
             )}
-          </div>
-        </div>
+            <h1 style={{ margin: 0, fontSize: 20, fontWeight: 700, color: '#171719', lineHeight: 1.4 }}>{board.title}</h1>
 
-        {/* 본문 */}
-        <div className="mb-8 rounded-xl border border-gray-100 bg-white p-5">
-          <p className="text-sm text-gray-700 whitespace-pre-wrap leading-relaxed">{board.content}</p>
-        </div>
-
-        {/* 댓글 */}
-        <div>
-          <h2 className="mb-3 text-sm font-semibold text-gray-700">
-            댓글 {comments.length}개
-          </h2>
-
-          {/* 댓글 입력 */}
-          {user ? (
-            <div className="mb-4 flex gap-2">
-              <textarea
-                value={comment}
-                onChange={(e) => setComment(e.target.value)}
-                rows={2}
-                placeholder={board.type === 'ANONYMOUS' ? '익명으로 댓글이 달립니다.' : '댓글을 입력하세요.'}
-                className="flex-1 resize-none rounded-xl border border-gray-200 px-3 py-2.5 text-sm focus:outline-none focus:border-teal-400"
-              />
-              <button
-                onClick={handleComment}
-                disabled={!comment.trim() || addComment.isPending}
-                className="self-end rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-teal-700 disabled:opacity-60 whitespace-nowrap"
-              >
-                {addComment.isPending ? '...' : '등록'}
-              </button>
-            </div>
-          ) : (
-            <div className="mb-4 rounded-xl bg-gray-50 border border-gray-100 p-4 text-center text-sm text-gray-500">
-              <Link href="/login" className="text-teal-600 hover:underline">로그인</Link>하면 댓글을 달 수 있습니다.
-            </div>
-          )}
-
-          {/* 댓글 목록 */}
-          <div className="flex flex-col gap-1">
-            {comments.length === 0 ? (
-              <p className="py-6 text-center text-sm text-gray-400">아직 댓글이 없습니다.</p>
-            ) : (
-              comments.map((c) => {
-                const cName = c.isAnonymous ? '익명' : (c.author?.nickname ?? '익명');
-                const cAvatar = c.isAnonymous ? null : c.author?.profileImage;
-                const isCommentOwner = user?.id === c.authorId;
-                return (
-                  <div key={c.id} className="rounded-xl bg-white border border-gray-100 p-3.5">
-                    <div className="flex items-center justify-between mb-1.5">
-                      <div className="flex items-center gap-2">
-                        <Avatar grade={c.isAnonymous ? null : (c.author as any)?.noteGrade} score={c.isAnonymous ? null : (c.author as any)?.trustScore} size={28} />
-                        <span className="text-xs font-semibold text-gray-800">{cName}</span>
-                        <span className="text-xs text-gray-400">
-                          {new Date(c.createdAt).toLocaleString('ko-KR')}
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        {isCommentOwner || user?.role === 'ADMIN' ? (
-                          <button
-                            onClick={() => handleDeleteComment(c.id)}
-                            disabled={deleteComment.isPending}
-                            className="text-xs text-red-400 hover:text-red-600 transition-colors disabled:opacity-50"
-                          >
-                            삭제
-                          </button>
-                        ) : user ? (
-                          <button
-                            onClick={() => openReport(c.id, 'COMMENT')}
-                            className="text-xs text-gray-300 hover:text-red-400 transition-colors"
-                          >
-                            신고
-                          </button>
-                        ) : null}
-                      </div>
-                    </div>
-                    <p className="text-sm text-gray-700 leading-relaxed">{c.content}</p>
-                  </div>
-                );
-              })
+            {board.tags && board.tags.length > 0 && (
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 10 }}>
+                {board.tags.map((tag: string) => (
+                  <button
+                    key={tag}
+                    onClick={() => router.push(`/board?type=${board.type}&tag=${encodeURIComponent(tag)}`)}
+                    style={{ background: '#F4F4F5', color: '#70737C', borderRadius: 14, padding: '5px 11px', fontSize: 13, fontWeight: 500 }}
+                  >
+                    #{tag}
+                  </button>
+                ))}
+              </div>
             )}
-          </div>
-        </div>
 
-        {/* 목록으로 */}
-        <div className="mt-8">
-          <Link href="/board" className="text-sm text-teal-600 hover:underline">
+            {/* 작성자 */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '16px 0' }}>
+              <Avatar grade={board.author?.noteGrade} score={board.author?.trustScore} size={36} />
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <p style={{ margin: 0, fontSize: 14, fontWeight: 600, color: '#171719', display: 'flex', alignItems: 'center', gap: 6 }}>
+                  {board.author?.nickname ?? '알 수 없음'}
+                  {board.author?.noteGrade && (
+                    <GradeText grade={board.author.noteGrade} score={board.author.trustScore} style={{ fontSize: 12 }} />
+                  )}
+                </p>
+                <p style={{ margin: '2px 0 0', fontSize: 12, color: '#989BA2' }}>{metaLine}</p>
+              </div>
+              {ownerActions}
+            </div>
+
+            <div style={{ marginBottom: 28, background: '#fff', border: '1px solid #F1F2F4', borderRadius: 14, padding: 18 }}>
+              <p style={{ margin: 0, fontSize: 15, color: '#2A2B2F', lineHeight: 1.7, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{board.content}</p>
+            </div>
+          </>
+        )}
+
+        {/* 댓글(답변) + 답글 — 입력창은 화면 아래 고정 */}
+        <BoardComments
+          boardId={board.id}
+          isCounsel={isCounsel}
+          isAsker={isOwner}
+          isSolved={!!board.isSolved}
+          acceptedCommentId={board.acceptedCommentId ?? null}
+          comments={comments}
+          onReport={(commentId) => openReport(commentId, 'COMMENT')}
+        />
+
+        <div style={{ marginTop: 28 }}>
+          <Link href={listHref} style={{ fontSize: 14, color: '#70737C' }}>
             ← 목록으로
           </Link>
         </div>

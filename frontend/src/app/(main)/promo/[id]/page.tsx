@@ -16,6 +16,7 @@ import ReportModal from '@/components/common/ReportModal';
 import { DefaultAvatar } from '@/components/common/Icons';
 import StatusBadge, { postStatusBadge } from '@/components/common/StatusBadge';
 import LoginGate from '@/components/common/LoginGate';
+import PostInquiries from '@/components/post/PostInquiries';
 import { StaffBadge, GradeText } from '@/components/common/GradeStaff';
 
 const CATEGORY_LABEL: Record<string, string> = {
@@ -203,6 +204,9 @@ export default function PromoDetailPage() {
             )}
           </div>
         )}
+
+        {/* 공개 문의 (누구나 볼 수 있음) */}
+        <PostInquiries postId={post.id} isOwner={isOwner} variant="promo" />
         </LoginGate>
       </div>
     </>

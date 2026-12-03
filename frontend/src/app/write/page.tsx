@@ -26,8 +26,8 @@ const CATEGORIES = [
   },
   {
     key: 'promo' as const,
-    label: '홍보해요',
-    desc: '공연, 연습실, 콩쿨, 오디션 정보',
+    label: '공연·연습실',
+    desc: '공연, 연습실, 콩쿨 정보를 알려요',
     href: '/write/promo?category=PROMO_CONCERT',
   },
 ];

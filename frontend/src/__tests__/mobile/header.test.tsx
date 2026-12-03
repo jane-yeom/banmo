@@ -9,6 +9,7 @@ jest.mock('next/navigation', () => ({
 
 jest.mock('@tanstack/react-query', () => ({
   useQueryClient: () => ({ invalidateQueries: jest.fn() }),
+  useQuery: () => ({ data: undefined }),
 }))
 
 jest.mock('@/lib/axios', () => ({
@@ -19,8 +20,10 @@ jest.mock('@/lib/axios', () => ({
   },
 }))
 
+const mockKakaoLogin = jest.fn()
 jest.mock('@/lib/kakao', () => ({
   initKakao: jest.fn(),
+  kakaoLogin: () => mockKakaoLogin(),
 }))
 
 jest.mock('@/lib/socket', () => ({
@@ -61,6 +64,16 @@ jest.mock('@/store/chat.store', () => ({
 import Header from '@/components/layout/Header'
 
 // ─── 테스트 ───────────────────────────────────────────────────────────────────
+const loggedIn = (user: Record<string, unknown>) => ({
+  user: { profileImage: null, email: null, role: 'USER', ...user },
+  isLoggedIn: true,
+  setAuth: jest.fn(),
+  logout: mockLogout,
+  accessToken: 'token',
+})
+
+const sheet = () => screen.getByRole('dialog', { hidden: true })
+
 describe('모바일 헤더', () => {
   beforeEach(() => {
     window.innerWidth = 390
@@ -72,137 +85,71 @@ describe('모바일 헤더', () => {
       accessToken: null,
     }
     mockLogout.mockClear()
+    mockKakaoLogin.mockClear()
   })
 
-  it('로고가 렌더링된다 (헤더 + 드로어 2개)', () => {
+  it('로고가 렌더링되고 홈으로 연결된다', () => {
     render(<Header />)
-    const logos = screen.getAllByAltText('반모')
-    expect(logos.length).toBeGreaterThanOrEqual(1)
-    expect(logos[0]).toBeInTheDocument()
+    expect(screen.getByAltText('반모')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: '홈' })).toHaveAttribute('href', '/')
   })
 
-  it('햄버거 메뉴 버튼이 보인다', () => {
-    render(<Header />)
-    const menuBtn = screen.getByRole('button', { name: '메뉴 열기' })
-    expect(menuBtn).toBeInTheDocument()
+  it('PC 메뉴는 하단바와 같은 이름 (공고 · 커뮤니티 · 공연·연습실)', () => {
+    const { container } = render(<Header />)
+    const nav = container.querySelector('nav[aria-label="주 메뉴"]')!
+    expect([...nav.querySelectorAll('a')].map((a) => a.textContent)).toEqual(['공고', '커뮤니티', '공연·연습실'])
   })
 
-  it('드로어에서 X 버튼 클릭시 닫힌다', () => {
+  it('비로그인: 햄버거 대신 로그인 버튼, 누르면 카카오 시작 시트', () => {
     render(<Header />)
-    fireEvent.click(screen.getByRole('button', { name: '메뉴 열기' }))
-    fireEvent.click(screen.getByRole('button', { name: '메뉴 닫기' }))
-    const loginLink = screen.getByText('카카오로 로그인')
-    expect(loginLink).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /메뉴 열기/ })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: '로그인' }))
+    expect(sheet()).toHaveClass('open')
+    fireEvent.click(screen.getByText('카카오로 시작하기'))
+    expect(mockKakaoLogin).toHaveBeenCalled()
   })
 
-  it('비로그인시 드로어에 로그인 버튼이 표시된다', () => {
+  it('로그인: 배지를 누르면 내 정보 시트에 닉네임과 등급', () => {
+    mockAuthState = loggedIn({ nickname: '박바이올린', noteGrade: 'QUARTER', id: 'u2' })
     render(<Header />)
-    fireEvent.click(screen.getByRole('button', { name: '메뉴 열기' }))
-    expect(screen.getByText('카카오로 로그인')).toBeInTheDocument()
-  })
-
-  it('로그인시 닉네임이 드로어에 표시된다', () => {
-    mockAuthState = {
-      user: {
-        nickname: '김피아노유저',
-        noteGrade: 'WHOLE',
-        profileImage: null,
-        id: 'u1',
-        email: null,
-        role: 'USER',
-      },
-      isLoggedIn: true,
-      setAuth: jest.fn(),
-      logout: mockLogout,
-      accessToken: 'token',
-    }
-    render(<Header />)
-    fireEvent.click(screen.getByRole('button', { name: '메뉴 열기' }))
-    const nicknames = screen.getAllByText('김피아노유저')
-    expect(nicknames.length).toBeGreaterThanOrEqual(1)
-  })
-
-  it('로그인시 음표등급이 표시된다', () => {
-    mockAuthState = {
-      user: {
-        nickname: '박바이올린',
-        noteGrade: 'QUARTER',
-        profileImage: null,
-        id: 'u2',
-        email: null,
-        role: 'USER',
-      },
-      isLoggedIn: true,
-      setAuth: jest.fn(),
-      logout: mockLogout,
-      accessToken: 'token',
-    }
-    render(<Header />)
-    fireEvent.click(screen.getByRole('button', { name: '메뉴 열기' }))
+    fireEvent.click(screen.getByRole('button', { name: '내 정보 열기' }))
+    expect(sheet()).toHaveClass('open')
+    expect(screen.getByText('박바이올린')).toBeInTheDocument()
     expect(screen.getAllByLabelText(/4분음표/).length).toBeGreaterThan(0)
   })
 
-  it('로그아웃 버튼 클릭시 logout이 호출된다', () => {
-    mockAuthState = {
-      user: {
-        nickname: '유저',
-        noteGrade: 'HALF',
-        profileImage: null,
-        id: 'u3',
-        email: null,
-        role: 'USER',
-      },
-      isLoggedIn: true,
-      setAuth: jest.fn(),
-      logout: mockLogout,
-      accessToken: 'token',
-    }
+  it('내 정보 시트: 내 것만 있고 하단바 메뉴는 없음', () => {
+    mockAuthState = loggedIn({ nickname: '테스터', noteGrade: 'EIGHTH', id: 'u4' })
     render(<Header />)
-    fireEvent.click(screen.getByRole('button', { name: '메뉴 열기' }))
+    fireEvent.click(screen.getByRole('button', { name: '내 정보 열기' }))
+    const inSheet = sheet()
+    for (const label of ['프로필 편집', '내가 쓴 공고', '지원·매칭 현황', '즐겨찾기', '알림 설정', '앱 설치', '고객센터', '로그아웃']) {
+      expect(inSheet).toHaveTextContent(label)
+    }
+    for (const label of ['커뮤니티', '채팅', '마이페이지', '구인구직']) {
+      expect(inSheet).not.toHaveTextContent(label)
+    }
+  })
+
+  it('로그아웃 버튼 클릭시 logout이 호출된다', () => {
+    mockAuthState = loggedIn({ nickname: '유저', noteGrade: 'HALF', id: 'u3' })
+    render(<Header />)
+    fireEvent.click(screen.getByRole('button', { name: '내 정보 열기' }))
     fireEvent.click(screen.getByText('로그아웃'))
     expect(mockLogout).toHaveBeenCalled()
   })
 
-  it('ESC 키로 드로어가 닫힌다', () => {
+  it('ESC 키로 시트가 닫힌다', () => {
     render(<Header />)
-    fireEvent.click(screen.getByRole('button', { name: '메뉴 열기' }))
+    fireEvent.click(screen.getByRole('button', { name: '로그인' }))
+    expect(sheet()).toHaveClass('open')
     fireEvent.keyDown(window, { key: 'Escape' })
-    expect(screen.queryByText('배경없음')).not.toBeInTheDocument()
+    expect(sheet()).not.toHaveClass('open')
   })
 
-  it('내 계정 메뉴 항목들이 표시된다 (로그인시)', () => {
-    mockAuthState = {
-      user: {
-        nickname: '테스터',
-        noteGrade: 'EIGHTH',
-        profileImage: null,
-        id: 'u4',
-        email: null,
-        role: 'USER',
-      },
-      isLoggedIn: true,
-      setAuth: jest.fn(),
-      logout: mockLogout,
-      accessToken: 'token',
-    }
+  it('HALF 등급 배지가 헤더에 표시된다', () => {
+    mockAuthState = loggedIn({ nickname: '유저2', noteGrade: 'HALF', id: 'u5' })
     render(<Header />)
-    fireEvent.click(screen.getByRole('button', { name: '메뉴 열기' }))
-    expect(screen.getByText('마이페이지')).toBeInTheDocument()
-    expect(screen.getByText('채팅')).toBeInTheDocument()
-    expect(screen.getByText('즐겨찾기')).toBeInTheDocument()
-    expect(screen.getByText('프로필 편집')).toBeInTheDocument()
-  })
-
-  it('HALF 등급이 올바르게 표시된다', () => {
-    mockAuthState = {
-      user: { nickname: '유저2', noteGrade: 'HALF', profileImage: null, id: 'u5', email: null, role: 'USER' },
-      isLoggedIn: true,
-      setAuth: jest.fn(),
-      logout: mockLogout,
-      accessToken: 'token',
-    }
-    render(<Header />)
-    fireEvent.click(screen.getByRole('button', { name: '메뉴 열기' }))
     expect(screen.getAllByLabelText(/2분음표/).length).toBeGreaterThan(0)
   })
 })
