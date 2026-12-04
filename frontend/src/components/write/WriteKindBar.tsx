@@ -65,21 +65,21 @@ export default function WriteKindBar({ current }: { current: WriteKind }) {
         type="button"
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
-        aria-label={`글 종류: ${now.label}, 바꾸기`}
+        aria-label={`주제: ${now.label}, 변경`}
         style={{
           width: '100%', height: 58, borderRadius: 14, border: '1.5px solid #171719', background: '#fff',
           display: 'flex', alignItems: 'center', gap: 10, padding: '0 12px 0 16px', cursor: 'pointer', textAlign: 'left',
         }}
       >
         <span style={{ flex: 1, minWidth: 0 }}>
-          <span style={{ display: 'block', fontSize: 11.5, fontWeight: 600, color: '#989BA2' }}>글 종류</span>
+          <span style={{ display: 'block', fontSize: 11.5, fontWeight: 600, color: '#989BA2' }}>주제</span>
           <span style={{ display: 'block', fontSize: 16, fontWeight: 800, color: '#171719', marginTop: 1 }}>{now.label}</span>
         </span>
         <span style={{
           display: 'inline-flex', alignItems: 'center', gap: 2, height: 32, padding: '0 10px 0 12px', borderRadius: 99,
           background: '#F4F4F5', fontSize: 13, fontWeight: 700, color: '#37383C', flexShrink: 0,
         }}>
-          바꾸기 <ChevronDown size={15} />
+          변경 <ChevronDown size={15} />
         </span>
       </button>
 
@@ -88,7 +88,7 @@ export default function WriteKindBar({ current }: { current: WriteKind }) {
           <div onClick={close} style={{ position: 'absolute', inset: 0, background: 'rgba(23,23,25,0.42)' }} />
           <div
             role="dialog"
-            aria-label="글 종류 고르기"
+            aria-label="주제 고르기"
             style={{
               position: 'absolute', left: 0, right: 0, bottom: 0, maxWidth: 560, margin: '0 auto', maxHeight: '88%', overflowY: 'auto',
               background: '#fff', borderRadius: '24px 24px 0 0', padding: '10px 16px calc(env(safe-area-inset-bottom) + 16px)',
@@ -96,7 +96,7 @@ export default function WriteKindBar({ current }: { current: WriteKind }) {
           >
             <div style={{ width: 40, height: 5, borderRadius: 3, background: '#E1E2E4', margin: '0 auto 14px' }} />
             <h2 style={{ fontSize: 18, fontWeight: 800, color: '#171719', margin: '0 4px 4px' }}>어떤 글을 쓸까요?</h2>
-            <div role="radiogroup" aria-label="글 종류">
+            <div role="radiogroup" aria-label="주제">
               {WRITE_KINDS.map((g) => (
                 <div key={g.group}>
                   <div style={{ fontSize: 12, fontWeight: 700, color: '#989BA2', margin: '14px 4px 4px' }}>{g.group}</div>

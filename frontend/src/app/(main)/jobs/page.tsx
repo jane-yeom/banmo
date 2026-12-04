@@ -12,22 +12,14 @@ import EmptyState from '@/components/common/EmptyState';
 import { useQuery } from '@tanstack/react-query';
 import AuditionList from '@/components/audition/AuditionList';
 import { Audition } from '@/lib/audition';
+import { OFFER_CATEGORIES, SEEK_CATEGORIES, toHashtag } from '@/constants/jobCategories';
 
 // 공고 분류: 모집중이에요(구하는 글) / 일자리구해요(하겠다는 글) / 오디션(합창단 오디션 반주자 찾기)
 type PostType = 'all' | 'offer' | 'seek';
 type JobType = PostType | 'audition';
-// 학원(ACADEMY_*)은 백엔드 분류에 아직 없어 목록에서 뺌 (PRD 알려진 문제 1번)
-const OFFER_TABS = [
-  { value: 'JOB_OFFER',     label: '반주자 구함' },
-  { value: 'LESSON_OFFER',  label: '레슨 구함' },
-  { value: 'PERFORMANCE',   label: '공연 도우미' },
-  { value: 'AFTERSCHOOL',   label: '방과후 교사' },
-  { value: 'ETC',           label: '기타' },
-];
-const SEEK_TABS = [
-  { value: 'JOB_SEEK',     label: '반주 지원' },
-  { value: 'LESSON_SEEK',  label: '레슨 지원' },
-];
+// 세부 분류는 constants/jobCategories.ts 한곳에서 관리 (목록 칩은 이름표를 씀)
+const OFFER_TABS = OFFER_CATEGORIES.filter(c => c.value !== 'ETC').map(c => ({ value: c.value, label: c.badge }));
+const SEEK_TABS = SEEK_CATEGORIES.filter(c => c.value !== 'ETC').map(c => ({ value: c.value, label: c.badge }));
 const TYPE_TABS: { value: JobType; label: string }[] = [
   { value: 'all',   label: '전체' },
   { value: 'offer', label: '모집중이에요' },
@@ -36,8 +28,8 @@ const TYPE_TABS: { value: JobType; label: string }[] = [
 /** 접수 중인 오디션이 있을 때만 붙는 탭 */
 const AUDITION_TAB = { value: 'audition' as const, label: '오디션' };
 const SUB_TABS: Record<PostType, { value: string; label: string }[]> = {
-  all: [...OFFER_TABS.filter(t => t.value !== 'ETC'), ...SEEK_TABS, { value: 'ETC', label: '기타' }],
-  offer: OFFER_TABS,
+  all: [...OFFER_TABS, ...SEEK_TABS, { value: 'ETC', label: '기타' }],
+  offer: [...OFFER_TABS, { value: 'ETC', label: '기타' }],
   seek: SEEK_TABS,
 };
 /** 분류 전체를 볼 때 보내는 카테고리 목록 (홍보 글이 섞이지 않게) */
@@ -87,7 +79,16 @@ function JobsContent() {
     staleTime: 60_000,
   });
   const typeTabs = auditions.length > 0 || jobType === 'audition' ? [...TYPE_TABS, AUDITION_TAB] : TYPE_TABS;
-  const [category, setCategory] = useState('');
+  // 세부 분류도 주소(?category=)에 둠 → 상세의 해시태그를 누르면 그 목록으로 바로 들어옴
+  const rawCategory = searchParams.get('category') ?? '';
+  const category = SUB_TABS[postType].some(t => t.value === rawCategory) ? rawCategory : '';
+  const setCategory = (next: string) => {
+    const q = new URLSearchParams();
+    if (jobType !== 'all') q.set('type', jobType);
+    if (next) q.set('category', next);
+    const qs = q.toString();
+    router.replace(qs ? `/jobs?${qs}` : '/jobs', { scroll: false });
+  };
   const [instrument, setInstrument] = useState('');
   const [region, setRegion] = useState('');
   const [filterOpen, setFilterOpen] = useState(false);
@@ -147,7 +148,6 @@ function JobsContent() {
 
   // 분류 바꾸기: 주소에도 남겨서 뒤로 가기·공유 때 유지
   const changeType = (next: JobType) => {
-    setCategory('');
     router.replace(next === 'all' ? '/jobs' : `/jobs?type=${next}`, { scroll: false });
   };
 
@@ -200,22 +200,23 @@ function JobsContent() {
         </div>
         {jobType === 'audition' ? <div style={{ height: 10 }} /> : (
         <div
-          style={{ display: 'flex', gap: 6, overflowX: 'auto', padding: '10px 16px', msOverflowStyle: 'none', scrollbarWidth: 'none' }}
+          style={{ display: 'flex', gap: 14, overflowX: 'auto', padding: '10px 16px 11px', msOverflowStyle: 'none', scrollbarWidth: 'none' }}
           className="scrollbar-none"
         >
           {[{ value: '', label: '전체' }, ...SUB_TABS[postType]].map((tab) => (
             <button
               key={tab.value}
               onClick={() => setCategory(tab.value)}
+              aria-pressed={category === tab.value}
+              // 해시태그는 바탕 없이 글자만: 고른 것만 검고 굵게
               style={{
-                whiteSpace: 'nowrap', borderRadius: 99, padding: '7px 16px',
-                fontSize: 13, fontWeight: 500, border: 'none', cursor: 'pointer', flexShrink: 0,
-                background: category === tab.value ? '#1C1C1C' : '#F3F4F6',
-                color: category === tab.value ? 'white' : '#4B5563',
-                transition: 'all 0.15s',
+                whiteSpace: 'nowrap', padding: '4px 0', background: 'none',
+                fontSize: 14, fontWeight: category === tab.value ? 800 : 600, border: 'none', cursor: 'pointer', flexShrink: 0,
+                color: category === tab.value ? '#171719' : '#989BA2',
+                transition: 'color 0.15s',
               }}
             >
-              {tab.label}
+              {tab.value ? toHashtag(tab.label) : tab.label}
             </button>
           ))}
         </div>

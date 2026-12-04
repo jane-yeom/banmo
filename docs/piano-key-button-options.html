@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>피아노 건반 버튼 시안</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; background: #EDEDEF; color: #171719; padding: 36px 32px 40px; width: 1280px; }
+  h1 { font-size: 24px; font-weight: 800; }
+  .sub { font-size: 14px; color: #70737C; margin: 6px 0 26px; line-height: 1.6; }
+  .row { display: flex; gap: 24px; }
+  .col { flex: 1; background: #fff; border-radius: 20px; padding: 22px 20px 24px; border: 1px solid #E1E2E4; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 800; color: #fff; background: #171719; border-radius: 6px; padding: 3px 8px; }
+  .cap { font-size: 17px; font-weight: 800; margin: 10px 0 4px; }
+  .capd { font-size: 13px; color: #70737C; line-height: 1.6; min-height: 62px; }
+  .lbl { font-size: 12px; font-weight: 700; color: #989BA2; margin: 20px 0 8px; }
+  .field-l { font-size: 14px; font-weight: 700; color: #37383C; margin-bottom: 8px; }
+  .field { height: 50px; border: 1px solid #E1E2E4; border-radius: 12px; padding: 0 14px; display: flex; align-items: center; font-size: 15px; color: #989BA2; }
+  .bar { margin: 14px -20px 0; padding: 14px 20px 6px; border-top: 1px solid #F1F1F3; }
+  button { font-family: inherit; cursor: pointer; border: none; width: 100%; height: 56px; font-size: 17px; font-weight: 800; letter-spacing: -0.2px; }
+  .pair { display: flex; gap: 10px; }
+  .pair button { height: 52px; font-size: 16px; }
+  .pair .w { flex: 0 0 34%; }
+  .note { font-size: 12.5px; color: #70737C; margin-top: 10px; line-height: 1.6; }
+
+  /* 지금 */
+  .now { background: #171719; color: #fff; border-radius: 14px; }
+
+  /* A. 검은 건반 — 아래 두께 + 위쪽 광택 */
+  .a {
+    position: relative; color: #fff; border-radius: 12px 12px 16px 16px;
+    background: linear-gradient(180deg, #3A3B40 0%, #1E1F23 38%, #111113 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.22),
+      inset 0 -10px 0 #050506,
+      inset 0 -11px 0 rgba(255,255,255,.08),
+      0 6px 14px rgba(0,0,0,.22);
+    padding-bottom: 8px;
+  }
+  .a.pressed {
+    transform: translateY(3px);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.14),
+      inset 0 -5px 0 #050506,
+      inset 0 -6px 0 rgba(255,255,255,.06),
+      0 2px 6px rgba(0,0,0,.2);
+    padding-bottom: 3px;
+  }
+  .aw {
+    color: #171719; border-radius: 10px 10px 14px 14px;
+    background: linear-gradient(180deg, #FFFFFF 0%, #F7F7F8 70%, #ECECEE 100%);
+    border: 1px solid #DADBDE;
+    box-shadow: inset 0 -7px 0 #E4E5E8, 0 4px 10px rgba(0,0,0,.07);
+    padding-bottom: 6px;
+  }
+
+  /* B. 은은하게 — 아래 테두리 한 줄 + 살짝 광택 */
+  .b {
+    color: #fff; border-radius: 14px;
+    background: linear-gradient(180deg, #2C2D31 0%, #171719 55%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 4px 0 #000, 0 7px 14px rgba(0,0,0,.18);
+    transform: translateY(-2px);
+  }
+  .b.pressed { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255,255,255,.1), 0 0 0 #000, 0 2px 4px rgba(0,0,0,.15); }
+  .bw {
+    color: #171719; border-radius: 14px; background: #fff; border: 1px solid #DADBDE;
+    box-shadow: 0 4px 0 #DADBDE, 0 6px 12px rgba(0,0,0,.05); transform: translateY(-2px);
+  }
+
+  /* C. 건반 줄 — 버튼 안에 흰 건반 틈 */
+  .c {
+    position: relative; overflow: hidden; color: #fff; border-radius: 14px;
+    background: linear-gradient(180deg, #2C2D31 0%, #171719 60%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 4px 0 #000, 0 7px 14px rgba(0,0,0,.18);
+    transform: translateY(-2px);
+  }
+  .c::before {
+    content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 12px;
+    background:
+      linear-gradient(180deg, rgba(0,0,0,.35) 0, rgba(0,0,0,0) 3px),
+      repeating-linear-gradient(90deg, #FAFAFA 0 17px, #9FA1A6 17px 18.5px);
+  }
+  .c::after {
+    content: ''; position: absolute; left: 0; right: 0; bottom: 5px; height: 7px;
+    background: repeating-linear-gradient(90deg, transparent 0 12px, #0B0B0C 12px 23px, transparent 23px 37px);
+    border-radius: 0 0 2px 2px;
+  }
+  .c span { position: relative; top: -5px; }
+  .c.pressed { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255,255,255,.1), 0 0 0 #000; }
+
+  .legend { margin-top: 22px; background: #fff; border-radius: 16px; padding: 16px 22px; font-size: 13.5px; line-height: 1.8; color: #37383C; border: 1px solid #E1E2E4; }
+  .legend b { color: #171719; }
+</style>
+</head>
+<body>
+  <h1>피아노 건반 버튼 — 시안</h1>
+  <p class="sub">주 버튼(공고 등록하기·채팅·등록하기 등)을 건반처럼 입체적으로. 누르면 건반처럼 아래로 눌려 들어가요. 각 시안 위는 평소, 아래는 누르고 있을 때예요.</p>
+
+  <div class="row">
+    <div class="col">
+      <span class="tag" style="background:#989BA2">지금</span>
+      <div class="cap">평평한 검정 버튼</div>
+      <div class="capd">지금 쓰는 버튼이에요. 깔끔하지만 눌렀을 때 느낌이 없어요.</div>
+      <div class="lbl">글쓰기 화면</div>
+      <div class="field-l">페이 *</div>
+      <div class="field">예) 시급 15,000원 / 회당 8만원</div>
+      <div class="bar"><button class="now">공고 등록하기</button></div>
+      <div class="lbl">두 버튼</div>
+      <div class="pair"><button class="w" style="background:#F4F4F5;border-radius:14px;color:#37383C">취소</button><button class="now">등록하기</button></div>
+    </div>
+
+    <div class="col">
+      <span class="tag">A</span>
+      <div class="cap">검은 건반</div>
+      <div class="capd">건반 앞면처럼 아래쪽이 두껍고 위가 살짝 빛나요. 보조 버튼은 흰 건반. 가장 "건반" 같지만 무게감이 커요.</div>
+      <div class="lbl">평소</div>
+      <button class="a">공고 등록하기</button>
+      <div class="lbl">누르고 있을 때</div>
+      <button class="a pressed">공고 등록하기</button>
+      <div class="lbl">두 버튼</div>
+      <div class="pair"><button class="w aw">취소</button><button class="a">등록하기</button></div>
+    </div>
+
+    <div class="col">
+      <span class="tag">B</span>
+      <div class="cap">은은한 건반</div>
+      <div class="capd">아래에 얇은 두께만 주고, 누르면 그만큼 쑥 들어가요. 지금 디자인과 가장 잘 어울리고 작은 버튼에도 쓰기 좋아요.</div>
+      <div class="lbl">평소</div>
+      <button class="b">공고 등록하기</button>
+      <div class="lbl">누르고 있을 때</div>
+      <button class="b pressed">공고 등록하기</button>
+      <div class="lbl">두 버튼</div>
+      <div class="pair"><button class="w bw">취소</button><button class="b">등록하기</button></div>
+    </div>
+
+    <div class="col">
+      <span class="tag">C</span>
+      <div class="cap">B + 건반 띠</div>
+      <div class="capd">B에 흰 건반이 늘어선 얇은 띠를 아래에 둘러요. 반모만의 표시가 되지만, 화면 맨 아래 큰 버튼 하나에만 쓰는 걸 추천해요.</div>
+      <div class="lbl">평소</div>
+      <button class="c"><span>공고 등록하기</span></button>
+      <div class="lbl">누르고 있을 때</div>
+      <button class="c pressed"><span>공고 등록하기</span></button>
+      <div class="lbl">두 버튼</div>
+      <div class="pair"><button class="w bw">취소</button><button class="b">등록하기</button></div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <b>공통</b> 누르면 2~3px 아래로 들어가고 그림자가 줄어 "눌린" 느낌이 나요 (진동이 되는 폰은 짧은 진동도 함께 줄 수 있어요).
+    비활성 버튼은 지금처럼 회색 평면으로 둬서, 누를 수 있는 버튼만 입체로 보이게 해요.<br>
+    <b>추천</b> B를 기본 주 버튼으로 앱 전체에 쓰고, 글쓰기·가입처럼 한 화면의 마지막 큰 버튼에만 C를 쓰는 조합.
+  </div>
+</body>
+</html>

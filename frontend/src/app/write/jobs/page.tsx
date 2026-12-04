@@ -11,25 +11,13 @@ import WriteKindBar from '@/components/write/WriteKindBar';
 import SubmitDock, { pointToField } from '@/components/write/SubmitDock';
 import { Info, Calendar } from 'lucide-react';
 import InstrumentSelect from '@/components/common/InstrumentSelect';
+import CategorySheetField from '@/components/write/CategorySheetField';
+import { OFFER_CATEGORIES, SEEK_CATEGORIES, findJobCategory, isSeekCategory } from '@/constants/jobCategories';
 
 const DRAFT_KEY = 'draft_jobs';
 
-// 세부 분류 — 글 종류(모집중이에요/일자리구해요)가 이미 '구함/지원'을 말해 주므로 이름은 짧게
-const JOB_CATEGORIES_OFFER = [
-  { value: 'JOB_OFFER',    label: '반주자' },
-  { value: 'LESSON_OFFER', label: '레슨' },
-  { value: 'ACADEMY_OFFER',label: '학원 채용' },
-  { value: 'PERFORMANCE',  label: '공연 도우미' },
-  { value: 'AFTERSCHOOL',  label: '방과후 교사' },
-  { value: 'ETC',          label: '기타' },
-];
-const JOB_CATEGORIES_SEEK = [
-  { value: 'JOB_SEEK',     label: '반주' },
-  { value: 'LESSON_SEEK',  label: '레슨' },
-  { value: 'ACADEMY_SEEK', label: '학원 취업' },
-  { value: 'ETC',          label: '기타' },
-];
-const JOB_CATEGORIES = [...JOB_CATEGORIES_OFFER, ...JOB_CATEGORIES_SEEK];
+// 세부 분류는 constants/jobCategories.ts 한곳에서 관리
+const JOB_CATEGORIES = [...OFFER_CATEGORIES, ...SEEK_CATEGORIES];
 
 const REGION_MAP: Record<string, string[]> = {
   서울: ['강남구','강동구','강북구','강서구','관악구','광진구','구로구','금천구','노원구','도봉구','동대문구','동작구','마포구','서대문구','서초구','성동구','성북구','송파구','양천구','영등포구','용산구','은평구','종로구','중구','중랑구'],
@@ -52,52 +40,30 @@ const REGION_MAP: Record<string, string[]> = {
 };
 const PROVINCES = Object.keys(REGION_MAP);
 
-const CATEGORY_GUIDE: Record<string, string> = {
-  JOB_OFFER: '반주자/연주자를 구하는 공고예요. 레퍼토리, 일정, 연습 횟수를 상세히 적어주세요.',
-  JOB_SEEK: '반주/연주 활동을 원하는 구직 공고예요. 경력, 가능한 악기, 활동 가능 지역을 적어주세요.',
-  LESSON_OFFER: '레슨 선생님을 구하는 공고예요. 수준, 희망 횟수, 방문/화상 여부를 적어주세요.',
-  LESSON_SEEK: '레슨 가능하다는 공고예요. 전공, 경력, 가능한 수준을 적어주세요.',
-  ACADEMY_OFFER: '음악 학원 선생님을 구하는 공고예요. 악기 종목, 수업 시간, 급여를 상세히 적어주세요.',
-  ACADEMY_SEEK: '음악 학원 취업을 원하는 공고예요. 전공 악기, 경력, 희망 지역을 적어주세요.',
-  PERFORMANCE: '공연 도우미를 구하는 공고예요. 공연 날짜, 장소, 역할을 적어주세요.',
-  AFTERSCHOOL: '방과후 교사를 구하는 공고예요. 학교 위치, 수업 시간, 대상 학년을 적어주세요.',
-  ETC: '기타 음악 관련 공고예요. 내용을 상세히 작성해주세요.',
-};
-
-const CATEGORY_PLACEHOLDER: Record<string, string> = {
-  JOB_OFFER: '예) 매주 화/목 오전 10시 성악 레슨 반주입니다.\n레퍼토리: 이탈리아 가곡, 독일 가곡\n연습 3회 + 본 연주 1회 예정입니다.',
-  JOB_SEEK: '예) 음대 피아노과 졸업 후 반주 활동 중입니다.\n성악, 기악 반주 모두 가능합니다.\n강남/서초 지역 선호합니다.',
-  LESSON_OFFER: '예) 초등학생 피아노 레슨 선생님을 구합니다.\n바이엘 수준이며 주 2회 방문 레슨 원합니다.',
-  LESSON_SEEK: '예) 음대 출신으로 피아노 레슨 가능합니다.\n초급~중급 지도 가능하며 콩쿠르 준비 경험 있습니다.',
-  ACADEMY_OFFER: '예) 피아노 학원 강사를 구합니다.\n초급~중급 학생 지도, 콩쿠르 지도 경험 우대합니다.',
-  ACADEMY_SEEK: '예) 피아노 전공 졸업 후 학원 강사를 희망합니다.\n초급~중급 지도 가능하며 강남/서초 지역을 선호합니다.',
-  PERFORMANCE: '예) 결혼식 피아노 연주자를 구합니다.\n날짜: 2026년 6월 15일 오후 2시\n장소: 서울 강남구 OO웨딩홀',
-  AFTERSCHOOL: '예) 초등학교 방과후 바이올린 강사를 구합니다.\n월~금 오후 2-4시, 학교 내 악기 구비되어 있습니다.',
-  ETC: '예) 음악 관련 기타 공고입니다.\n자세한 내용을 입력해주세요.',
-};
-
 const VALID_JOB_CATEGORIES = JOB_CATEGORIES.map(c => c.value);
+/** 세부 분류가 지금 주제(모집중이에요/일자리구해요)에 맞는지. 비어 있거나 기타면 어느 쪽이든 맞음 */
+const matchesTop = (category: string, top: 'offer' | 'seek') =>
+  !category || category === 'ETC' || isSeekCategory(category) === (top === 'seek');
 
 function WriteJobsContent() {
   const router = useRouter();
   const ready = useRequireLogin();
   const searchParams = useSearchParams();
-  const rawCategory = searchParams.get('category') ?? 'JOB_OFFER';
+  const rawCategory = searchParams.get('category') ?? '';
   const rawType = searchParams.get('type'); // 'offer' | 'seek'
-  const validCategory = VALID_JOB_CATEGORIES.includes(rawCategory) ? rawCategory : 'JOB_OFFER';
-  const isSeekCategory = (c: string) => JOB_CATEGORIES_SEEK.some(s => s.value === c);
+  const validCategory = VALID_JOB_CATEGORIES.includes(rawCategory) ? rawCategory : '';
   const initialTopType = rawType === 'seek' ? 'seek'
     : rawType === 'offer' ? 'offer'
     : isSeekCategory(validCategory) ? 'seek' : 'offer';
-  // ?type=seek 로 들어왔는데 카테고리가 구인 쪽이면(또는 반대) 그 분류의 기본값으로 맞춤
-  const initialCategory = validCategory === 'ETC' || (initialTopType === 'seek') === isSeekCategory(validCategory)
-    ? validCategory
-    : initialTopType === 'seek' ? 'JOB_SEEK' : 'JOB_OFFER';
+  // 세부 분류는 처음엔 비워 두고 '선택'에서 고름. ?type=seek 인데 구인 쪽 분류가 오면(또는 반대) 비움
+  const initialCategory = matchesTop(validCategory, initialTopType) ? validCategory : '';
 
   // 모집중이에요 / 일자리구해요는 글쓰기 맨 위(WriteKindBar)에서 고르고, 주소(?type=)로 들어옴
   const topType: 'offer' | 'seek' = initialTopType;
 
-  type FormState = { category: string; title: string; content: string; instruments: string[]; region: string; regionCity: string; payText: string };
+  type FormState = {
+    category: string; title: string; content: string; instruments: string[]; region: string; regionCity: string; payText: string;
+  };
   const [form, setForm] = useState<FormState>(() => {
     if (typeof window !== 'undefined') {
       try {
@@ -118,11 +84,9 @@ function WriteJobsContent() {
       payText: '',
     };
   });
-  // 위에서 모집중이에요 ↔ 일자리구해요를 바꾸면 세부 분류도 그쪽 기본값으로 (쓰던 내용은 유지)
+  // 위에서 모집중이에요 ↔ 일자리구해요를 바꾸면 맞지 않는 세부 분류는 비움 (쓰던 내용은 유지)
   useEffect(() => {
-    setForm(p => (p.category === 'ETC' || isSeekCategory(p.category) === (topType === 'seek'))
-      ? p
-      : { ...p, category: topType === 'seek' ? 'JOB_SEEK' : 'JOB_OFFER' });
+    setForm(p => (matchesTop(p.category, topType) ? p : { ...p, category: '' }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [topType]);
   const [saving, setSaving] = useState(false);
@@ -147,6 +111,7 @@ function WriteJobsContent() {
 
   const handleSubmit = async () => {
     // 빈 필수 칸이 있으면 그 칸으로 데려가서 알려 줌 (화면 위에서부터 순서대로)
+    if (!form.category) return pointToField('write-category', '세부 분류를 골라 주세요');
     if (!form.title.trim()) return pointToField('write-title', '제목을 입력해 주세요');
     if (!form.payText.trim()) return pointToField('write-pay', '페이를 입력해 주세요');
     if (!form.content.trim()) return pointToField('write-content', '상세 내용을 입력해 주세요');
@@ -173,8 +138,9 @@ function WriteJobsContent() {
 
   if (!ready) return null;
 
-  const guide = CATEGORY_GUIDE[form.category];
-  const placeholder = CATEGORY_PLACEHOLDER[form.category] ?? '공고 내용을 자세히 입력해주세요';
+  const picked = findJobCategory(form.category);
+  const guide = picked?.guide;
+  const placeholder = picked?.placeholder ?? '공고 내용을 자세히 입력해주세요';
 
   return (
     <div style={{ maxWidth: 600, margin: '0 auto', background: 'white', minHeight: '100vh' }}>
@@ -195,23 +161,12 @@ function WriteJobsContent() {
           <label style={{ fontSize: 14, fontWeight: 700, color: '#171719', display: 'block', marginBottom: 10 }}>
             세부 분류 <span style={{ color: '#1C1C1C' }}>*</span>
           </label>
-          {/* 세부 카테고리: 같은 크기 3칸 격자 */}
-          <div role="radiogroup" aria-label="세부 분류" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6 }}>
-            {(topType === 'offer' ? JOB_CATEGORIES_OFFER : JOB_CATEGORIES_SEEK).map(c => (
-              <button key={c.value} type="button" role="radio" aria-checked={form.category === c.value}
-                onClick={() => setForm(p => ({ ...p, category: c.value }))}
-                style={{
-                  height: 44, borderRadius: 12, padding: '0 4px',
-                  border: `${form.category === c.value ? 1.5 : 1}px solid ${form.category === c.value ? '#171719' : '#E1E2E4'}`,
-                  background: form.category === c.value ? '#171719' : '#FFFFFF',
-                  color: form.category === c.value ? '#FFFFFF' : '#37383C',
-                  fontSize: 14, fontWeight: form.category === c.value ? 700 : 600,
-                  cursor: 'pointer', transition: 'all 0.15s',
-                }}>
-                {c.label}
-              </button>
-            ))}
-          </div>
+          <CategorySheetField
+            id="write-category"
+            value={form.category}
+            options={topType === 'offer' ? OFFER_CATEGORIES : SEEK_CATEGORIES}
+            onChange={(v) => setForm(p => ({ ...p, category: v }))}
+          />
           {guide && (
             <div style={{
               marginTop: 10, padding: '10px 12px',

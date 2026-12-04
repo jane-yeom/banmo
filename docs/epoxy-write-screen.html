@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>글쓰기 화면 — 물방울 에폭시 버튼</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; background: #EDEDEF; color: #171719; padding: 36px 32px 40px; width: 1320px; }
+  h1 { font-size: 24px; font-weight: 800; }
+  .sub { font-size: 14px; color: #70737C; margin: 6px 0 24px; line-height: 1.6; }
+  .row { display: flex; gap: 28px; align-items: flex-start; }
+  .cap { font-size: 15px; font-weight: 800; margin-bottom: 4px; }
+  .capd { font-size: 12.5px; color: #70737C; margin-bottom: 12px; line-height: 1.5; min-height: 38px; width: 375px; }
+
+  .phone { width: 375px; height: 812px; background: #fff; border-radius: 36px; overflow: hidden; position: relative; box-shadow: 0 8px 30px rgba(0,0,0,.08); border: 1px solid #E1E2E4; }
+  .top { height: 56px; display: flex; align-items: center; padding: 0 16px; gap: 14px; border-bottom: 1px solid #F1F1F3; }
+  .top b { font-size: 18px; font-weight: 800; flex: 1; }
+  .top small { font-size: 12.5px; color: #70737C; }
+  .body { padding: 16px 16px 0; }
+  .kind { height: 58px; border: 1.5px solid #171719; border-radius: 14px; display: flex; align-items: center; padding: 0 12px 0 16px; }
+  .kind div { flex: 1; }
+  .kind small { display: block; font-size: 11.5px; color: #989BA2; font-weight: 600; }
+  .kind b { font-size: 16px; font-weight: 800; }
+  .kind span { height: 32px; padding: 0 12px; border-radius: 99px; background: #F4F4F5; font-size: 13px; font-weight: 700; color: #37383C; display: flex; align-items: center; }
+  .l { font-size: 14px; font-weight: 700; color: #37383C; margin: 24px 0 10px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .chip { height: 44px; border-radius: 12px; border: 1px solid #E1E2E4; display: flex; align-items: center; justify-content: center; font-size: 14.5px; font-weight: 600; color: #37383C; background: #fff; position: relative; overflow: hidden; }
+  .chip.on { background: #171719; color: #fff; border-color: #171719; font-weight: 800; }
+  .hint { margin-top: 12px; background: #F7F7F8; border-radius: 10px; padding: 10px 12px; font-size: 12.5px; color: #70737C; line-height: 1.6; }
+  .inp { height: 48px; border: 1px solid #E1E2E4; border-radius: 12px; display: flex; align-items: center; padding: 0 14px; font-size: 15px; color: #989BA2; }
+  .two { display: flex; gap: 8px; }
+  .two .inp { flex: 1; }
+  .two .inp.dis { background: #F7F7F8; color: #C2C4C8; }
+
+  .bar { position: absolute; left: 0; right: 0; bottom: 0; background: #fff; border-top: 1px solid #F1F1F3; padding: 12px 16px 22px; }
+  .btn { height: 56px; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 800; color: #fff; position: relative; overflow: hidden; isolation: isolate; }
+  .btn span { position: relative; z-index: 2; }
+  .flat { background: #171719; border-radius: 14px; }
+
+  /* 물방울 에폭시 */
+  .drop {
+    border-radius: 999px; text-shadow: 0 1px 1px rgba(0,0,0,.6);
+    background: radial-gradient(90% 140% at 50% 110%, #3A3B41 0%, #121214 46%, #000 100%);
+    box-shadow:
+      inset 0 2px 2px rgba(255,255,255,.5),
+      inset 0 -3px 6px rgba(255,255,255,.14),
+      inset 0 -16px 22px rgba(0,0,0,.6),
+      0 14px 22px -8px rgba(0,0,0,.55),
+      0 3px 5px rgba(0,0,0,.28);
+  }
+  .drop::before, .drop::after { content: ''; position: absolute; z-index: 1; pointer-events: none; }
+  .drop::before { top: 3px; left: 7%; right: 7%; height: 46%; border-radius: 999px;
+    background: linear-gradient(180deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,.12) 75%, rgba(255,255,255,0) 100%); }
+  .drop::after { bottom: 4px; left: 25%; right: 25%; height: 12px; border-radius: 50%; filter: blur(1px);
+    background: radial-gradient(ellipse at center, rgba(255,255,255,.28), rgba(255,255,255,0) 70%); }
+  .drop.pressed { transform: translateY(2px) scale(.985);
+    box-shadow: inset 0 2px 2px rgba(255,255,255,.3), inset 0 -8px 14px rgba(0,0,0,.65), 0 5px 10px -6px rgba(0,0,0,.5); }
+  .drop.pressed::before { opacity: .55; }
+
+  /* 고른 칩도 작은 물방울로 */
+  .chip.drop { border: none; border-radius: 999px; color: #fff; font-weight: 800; }
+  .chip.drop::before { top: 2px; height: 44%; }
+  .chip.drop::after { height: 8px; bottom: 3px; }
+  .chip.pill { border-radius: 999px; }
+
+  /* 아직 다 못 채웠을 때 */
+  .off { background: #E1E2E4; color: #989BA2; border-radius: 999px; }
+
+  .states { display: flex; gap: 10px; margin-top: 14px; width: 375px; }
+  .states > div { flex: 1; }
+  .states small { display: block; font-size: 11.5px; font-weight: 700; color: #989BA2; margin-bottom: 6px; }
+  .states .btn { height: 48px; font-size: 15px; }
+  .note { margin-top: 22px; background: #fff; border-radius: 16px; padding: 16px 22px; font-size: 13.5px; line-height: 1.8; color: #37383C; border: 1px solid #E1E2E4; }
+  .note b { color: #171719; }
+</style>
+</head>
+<body>
+  <h1>글쓰기 화면 — 물방울 에폭시 버튼</h1>
+  <p class="sub">맨 아래 "공고 등록하기"를 물방울 에폭시로. 오른쪽은 고른 세부 분류 칩까지 같은 재질로 맞춘 버전이에요.</p>
+
+  <div class="row">
+    <!-- 지금 -->
+    <div>
+      <div class="cap">지금</div>
+      <div class="capd">평평한 검정 버튼.</div>
+      <div class="phone">
+        <div class="top"><span style="font-size:22px">‹</span><b>글쓰기</b><small>초안 저장됨</small></div>
+        <div class="body">
+          <div class="kind"><div><small>글 종류</small><b>모집중이에요</b></div><span>바꾸기 ⌄</span></div>
+          <div class="l">세부 분류 *</div>
+          <div class="grid"><div class="chip on">반주자</div><div class="chip">레슨</div><div class="chip">학원 채용</div><div class="chip">공연 도우미</div><div class="chip">방과후 교사</div><div class="chip">기타</div></div>
+          <div class="hint">ⓘ 반주자/연주자를 구하는 공고예요. 레퍼토리, 일정, 연습 횟수를 상세히 적어주세요.</div>
+          <div class="l">제목 *</div>
+          <div class="inp">공고 제목을 입력해주세요</div>
+          <div class="l">활동 지역</div>
+          <div class="two"><div class="inp" style="color:#171719">시/도 선택</div><div class="inp dis">시/구/군 선택</div></div>
+        </div>
+        <div class="bar"><div class="btn flat"><span>공고 등록하기</span></div></div>
+      </div>
+    </div>
+
+    <!-- 물방울: 등록 버튼만 -->
+    <div>
+      <div class="cap">물방울 에폭시 — 등록 버튼만</div>
+      <div class="capd">마지막 버튼 하나만 반짝여서 "여기를 누르면 끝"이 가장 또렷해요.</div>
+      <div class="phone">
+        <div class="top"><span style="font-size:22px">‹</span><b>글쓰기</b><small>초안 저장됨</small></div>
+        <div class="body">
+          <div class="kind"><div><small>글 종류</small><b>모집중이에요</b></div><span>바꾸기 ⌄</span></div>
+          <div class="l">세부 분류 *</div>
+          <div class="grid"><div class="chip on">반주자</div><div class="chip">레슨</div><div class="chip">학원 채용</div><div class="chip">공연 도우미</div><div class="chip">방과후 교사</div><div class="chip">기타</div></div>
+          <div class="hint">ⓘ 반주자/연주자를 구하는 공고예요. 레퍼토리, 일정, 연습 횟수를 상세히 적어주세요.</div>
+          <div class="l">제목 *</div>
+          <div class="inp">공고 제목을 입력해주세요</div>
+          <div class="l">활동 지역</div>
+          <div class="two"><div class="inp" style="color:#171719">시/도 선택</div><div class="inp dis">시/구/군 선택</div></div>
+        </div>
+        <div class="bar"><div class="btn drop"><span>공고 등록하기</span></div></div>
+      </div>
+      <div class="states">
+        <div><small>누르고 있을 때</small><div class="btn drop pressed"><span>공고 등록하기</span></div></div>
+        <div><small>필수 칸이 비었을 때</small><div class="btn off"><span>공고 등록하기</span></div></div>
+      </div>
+    </div>
+
+    <!-- 물방울: 칩까지 -->
+    <div>
+      <div class="cap">물방울 에폭시 — 고른 칩까지</div>
+      <div class="capd">세부 분류 칩도 알약 모양으로 바꾸고, 고른 칩만 물방울로. 화면 전체가 한 재질로 맞춰져요.</div>
+      <div class="phone">
+        <div class="top"><span style="font-size:22px">‹</span><b>글쓰기</b><small>초안 저장됨</small></div>
+        <div class="body">
+          <div class="kind"><div><small>글 종류</small><b>모집중이에요</b></div><span>바꾸기 ⌄</span></div>
+          <div class="l">세부 분류 *</div>
+          <div class="grid"><div class="chip drop"><span>반주자</span></div><div class="chip pill">레슨</div><div class="chip pill">학원 채용</div><div class="chip pill">공연 도우미</div><div class="chip pill">방과후 교사</div><div class="chip pill">기타</div></div>
+          <div class="hint">ⓘ 반주자/연주자를 구하는 공고예요. 레퍼토리, 일정, 연습 횟수를 상세히 적어주세요.</div>
+          <div class="l">제목 *</div>
+          <div class="inp">공고 제목을 입력해주세요</div>
+          <div class="l">활동 지역</div>
+          <div class="two"><div class="inp" style="color:#171719">시/도 선택</div><div class="inp dis">시/구/군 선택</div></div>
+        </div>
+        <div class="bar"><div class="btn drop"><span>공고 등록하기</span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="note">
+    <b>바뀌는 점</b> 버튼 모양이 알약(완전히 둥근 끝)으로 바뀌고, 위에는 빛이 맺히고 아래엔 빛이 고여 레진처럼 봉긋해 보여요. 누르면 살짝 내려앉아요.<br>
+    <b>필수 칸이 비었을 때</b>는 지금처럼 회색 평면이라, 반짝이는 버튼 = 누를 수 있는 버튼으로 바로 구분돼요.
+  </div>
+</body>
+</html>

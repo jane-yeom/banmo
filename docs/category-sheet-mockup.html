@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>세부 분류 — 드롭다운 + 바텀시트 시안</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; background: #EDEDEF; color: #171719; padding: 36px 32px 40px; width: 1320px; }
+  h1 { font-size: 24px; font-weight: 800; }
+  .sub { font-size: 14px; color: #70737C; margin: 6px 0 24px; line-height: 1.6; }
+  .row { display: flex; gap: 28px; align-items: flex-start; }
+  .cap { font-size: 15px; font-weight: 800; margin-bottom: 4px; }
+  .capd { font-size: 12.5px; color: #70737C; margin-bottom: 12px; line-height: 1.5; min-height: 38px; width: 375px; }
+
+  .phone { width: 375px; height: 812px; background: #fff; border-radius: 36px; overflow: hidden; position: relative; box-shadow: 0 8px 30px rgba(0,0,0,.08); border: 1px solid #E1E2E4; }
+  .top { height: 56px; display: flex; align-items: center; padding: 0 16px; gap: 14px; border-bottom: 1px solid #F1F1F3; }
+  .top b { font-size: 18px; font-weight: 800; flex: 1; }
+  .top small { font-size: 12.5px; color: #70737C; }
+  .body { padding: 16px 16px 0; }
+  .kind { height: 58px; border: 1.5px solid #171719; border-radius: 14px; display: flex; align-items: center; padding: 0 12px 0 16px; }
+  .kind div { flex: 1; }
+  .kind small { display: block; font-size: 11.5px; color: #989BA2; font-weight: 600; }
+  .kind b { font-size: 16px; font-weight: 800; }
+  .kind span { height: 32px; padding: 0 12px; border-radius: 99px; background: #F4F4F5; font-size: 13px; font-weight: 700; color: #37383C; display: flex; align-items: center; }
+  .l { font-size: 14px; font-weight: 700; color: #37383C; margin: 22px 0 10px; }
+  .l em { font-style: normal; color: #989BA2; font-weight: 500; }
+
+  /* 드롭다운처럼 생긴 칸 */
+  .field { height: 54px; border: 1px solid #E1E2E4; border-radius: 14px; display: flex; align-items: center; padding: 0 14px 0 16px; gap: 10px; }
+  .field .v { flex: 1; font-size: 16px; font-weight: 700; }
+  .field .v.ph { color: #989BA2; font-weight: 500; }
+  .field .d { font-size: 12.5px; color: #989BA2; font-weight: 500; }
+  .field .ar { font-size: 15px; color: #70737C; }
+  .field.on { border: 1.5px solid #171719; }
+
+  .hint { margin-top: 10px; background: #F7F7F8; border-radius: 10px; padding: 10px 12px; font-size: 12.5px; color: #70737C; line-height: 1.6; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { height: 38px; padding: 0 14px; border-radius: 99px; border: 1px solid #E1E2E4; font-size: 14px; font-weight: 600; color: #37383C; display: flex; align-items: center; }
+  .chip.on { background: #171719; border-color: #171719; color: #fff; }
+  .inp { height: 48px; border: 1px solid #E1E2E4; border-radius: 12px; display: flex; align-items: center; padding: 0 14px; font-size: 15px; color: #989BA2; }
+  .bar { position: absolute; left: 0; right: 0; bottom: 0; background: #fff; border-top: 1px solid #F1F1F3; padding: 12px 16px 22px; }
+  .btn { height: 56px; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 800; color: #fff; background: #171719; border-radius: 14px; }
+  .btn.off { background: #E1E2E4; color: #989BA2; }
+
+  /* 바텀시트 */
+  .dim { position: absolute; inset: 0; background: rgba(23,23,25,.45); }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; background: #fff; border-radius: 24px 24px 0 0; padding: 10px 0 26px; }
+  .grab { width: 40px; height: 4px; border-radius: 99px; background: #D7D8DB; margin: 0 auto 14px; }
+  .sh { display: flex; align-items: center; padding: 0 20px 6px; }
+  .sh b { flex: 1; font-size: 19px; font-weight: 800; }
+  .sh span { font-size: 22px; color: #70737C; }
+  .ssub { padding: 0 20px 10px; font-size: 13px; color: #70737C; }
+  .grp { padding: 14px 20px 6px; font-size: 12px; font-weight: 700; color: #989BA2; }
+  .it { display: flex; align-items: center; padding: 11px 20px; gap: 12px; }
+  .it .t { flex: 1; }
+  .it b { display: block; font-size: 16px; font-weight: 700; }
+  .it small { display: block; font-size: 12.5px; color: #989BA2; margin-top: 2px; }
+  .it .ck { width: 22px; height: 22px; border-radius: 99px; border: 1.5px solid #D7D8DB; }
+  .it.on { background: #F7F7F8; }
+  .it.on b { font-weight: 800; }
+  .it.on .ck { border: none; background: #171719; color: #fff; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+  .it.on .ck::after { content: '✓'; }
+
+  .note { margin-top: 22px; background: #fff; border-radius: 16px; padding: 16px 22px; font-size: 13.5px; line-height: 1.8; color: #37383C; border: 1px solid #E1E2E4; }
+  .note b { color: #171719; }
+</style>
+</head>
+<body>
+  <h1>세부 분류 — 드롭다운 + 바텀시트</h1>
+  <p class="sub">세부 분류를 칸 하나로 줄이고, 누르면 아래에서 목록이 올라와요. "주제 변경"와 같은 방식이에요.</p>
+
+  <div class="row">
+    <!-- 1. 아직 안 고름 -->
+    <div>
+      <div class="cap">① 처음 들어왔을 때</div>
+      <div class="capd">칩 세 줄 → 칸 한 줄로 화면이 가벼워져요.</div>
+      <div class="phone">
+        <div class="top"><span style="font-size:22px">‹</span><b>글쓰기</b><small>초안 저장됨</small></div>
+        <div class="body">
+          <div class="kind"><div><small>주제</small><b>모집중이에요</b></div><span>변경 ⌄</span></div>
+          <div class="l">세부 분류 *</div>
+          <div class="field"><div class="v ph">선택</div><div class="ar">⌄</div></div>
+          <div style="display:flex;align-items:center;gap:8px;margin-top:18px;font-size:14px;font-weight:600;color:#37383C"><span style="width:20px;height:20px;border:1.5px solid #C2C4C8;border-radius:6px;display:inline-block"></span>대타 <span style="color:#989BA2;font-weight:500;font-size:12.5px">예) 이번 주 예배 대타</span></div>
+          <div class="l">제목 *</div>
+          <div class="inp">공고 제목을 입력해주세요</div>
+        </div>
+        <div class="bar"><div class="btn off">공고 등록하기</div></div>
+      </div>
+    </div>
+
+    <!-- 2. 시트 열림 -->
+    <div>
+      <div class="cap">② 칸을 눌렀을 때</div>
+      <div class="capd">아래에서 목록이 올라와요. 이름 밑에 한 줄 설명이 있어 처음 쓰는 사람도 헷갈리지 않아요.</div>
+      <div class="phone">
+        <div class="top"><span style="font-size:22px">‹</span><b>글쓰기</b><small>초안 저장됨</small></div>
+        <div class="body">
+          <div class="kind"><div><small>주제</small><b>모집중이에요</b></div><span>변경 ⌄</span></div>
+          <div class="l">세부 분류 *</div>
+          <div class="field on"><div class="v ph">선택</div><div class="ar">⌃</div></div>
+        </div>
+        <div class="dim"></div>
+        <div class="sheet">
+          <div class="grab"></div>
+          <div class="sh"><b>세부 분류</b><span>×</span></div>
+          <div class="grp">연주·반주</div>
+          <div class="it on"><div class="t"><b>반주자</b><small>예배·레슨·입시·연주회 반주</small></div><div class="ck"></div></div>
+          <div class="it"><div class="t"><b>지휘자</b><small>찬양대·합창단 지휘</small></div><div class="ck"></div></div>
+          <div class="it"><div class="t"><b>솔리스트·성가대원</b><small>예배 솔로, 파트 대원</small></div><div class="ck"></div></div>
+          <div class="it"><div class="t"><b>객원 연주자</b><small>오케스트라·행사 객원</small></div><div class="ck"></div></div>
+          <div class="grp">가르치기</div>
+          <div class="it"><div class="t"><b>레슨 선생님</b><small>개인·입시 레슨</small></div><div class="ck"></div></div>
+          <div class="it"><div class="t"><b>학원 강사</b><small>음악 학원 전임·파트</small></div><div class="ck"></div></div>
+          <div class="it"><div class="t"><b>방과후·늘봄 강사</b><small>학교 방과후·늘봄 수업</small></div><div class="ck"></div></div>
+          <div class="grp"></div>
+          <div class="it" style="padding-top:4px"><div class="t"><b>기타</b></div><div class="ck"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. 고른 뒤 -->
+    <div>
+      <div class="cap">③ 고른 뒤</div>
+      <div class="capd">누르면 바로 닫히고 칸에 들어가요. 오른쪽에 짧은 설명, 아래에 작성 안내가 붙어요.</div>
+      <div class="phone">
+        <div class="top"><span style="font-size:22px">‹</span><b>글쓰기</b><small>초안 저장됨</small></div>
+        <div class="body">
+          <div class="kind"><div><small>주제</small><b>모집중이에요</b></div><span>변경 ⌄</span></div>
+          <div class="l">세부 분류 *</div>
+          <div class="field on"><div class="v">지휘자</div><div class="d">찬양대·합창단 지휘</div><div class="ar">⌄</div></div>
+          <div class="hint">ⓘ 지휘자를 모시는 공고예요. 단체 규모, 연습 요일·시간, 사례비를 적어주세요.</div>
+          <div style="display:flex;align-items:center;gap:8px;margin-top:18px;font-size:14px;font-weight:700;color:#171719"><span style="width:20px;height:20px;background:#171719;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:12px">✓</span>대타</div>
+          <div class="l">제목 *</div>
+          <div class="inp" style="color:#171719">주일 찬양대 지휘 대타 구합니다</div>
+        </div>
+        <div class="bar"><div class="btn">공고 등록하기</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="note">
+    <b>묶음</b> 8개를 "연주·반주 / 가르치기"로 나눠서 길어도 한눈에 찾아요. 일자리구해요 쪽도 같은 모양(반주·지휘·솔리스트·객원 연주 / 레슨·학원 강사)이에요.<br>
+    <b>같이 쓰는 곳</b> 공고 목록의 필터, 글 수정 화면에도 똑같은 시트를 붙일 수 있어요.</div>
+</body>
+</html>

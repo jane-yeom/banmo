@@ -7,10 +7,11 @@ import AdminTable from '@/components/admin/AdminTable';
 import AdminModal from '@/components/admin/AdminModal';
 import Pagination from '@/components/admin/Pagination';
 import { useAdminPosts, AdminPost } from '@/hooks/useAdmin';
+import { JOB_CATEGORY_LABEL } from '@/constants/jobCategories';
 
 const CATEGORY_LABEL: Record<string, string> = {
-  JOB_OFFER: '구인', JOB_SEEK: '구직', LESSON_OFFER: '레슨제공',
-  LESSON_SEEK: '레슨구함', PERFORMANCE: '공연 도우미', AFTERSCHOOL: '방과후 교사',
+
+  ...JOB_CATEGORY_LABEL, // 공고 세부 분류 (constants/jobCategories.ts)
   PROMO_CONCERT: '공연/연주회', PROMO_SPACE: '공간홍보',
   TRADE_LESSON: '레슨교환', TRADE_SPACE: '공간교환',
   TRADE_TICKET: '티켓교환', TRADE_INSTRUMENT: '악기교환',

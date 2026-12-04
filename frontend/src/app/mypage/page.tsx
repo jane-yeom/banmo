@@ -15,6 +15,7 @@ import InstallGuideModal from '@/components/common/InstallGuideModal';
 import { CheckIcon, DefaultAvatar } from '@/components/common/Icons';
 import StatusBadge, { postStatusBadge } from '@/components/common/StatusBadge';
 import { StaffBadge, GradeText } from '@/components/common/GradeStaff';
+import { JOB_CATEGORY_LABEL, activeStatusLabel } from '@/constants/jobCategories';
 
 type AppStatus = 'PENDING' | 'ACCEPTED' | 'REJECTED';
 
@@ -31,9 +32,10 @@ interface Application {
 
 
 const CATEGORY_LABEL: Record<string, string> = {
-  JOB_OFFER: '반주자 구함', JOB_SEEK: '반주 지원',
-  LESSON_OFFER: '레슨 구함', LESSON_SEEK: '레슨 지원',
-  PERFORMANCE: '공연 도우미', AFTERSCHOOL: '방과후 교사',
+
+
+
+  ...JOB_CATEGORY_LABEL, // 공고 세부 분류 (constants/jobCategories.ts)
   PROMO_CONCERT: '공연/연주회', PROMO_SPACE: '연습실', PROMO_CONTEST: '콩쿨',
   TRADE_LESSON: '레슨양도', TRADE_SPACE: '연습실양도',
   TRADE_TICKET: '티켓양도', TRADE_INSTRUMENT: '중고악기',
@@ -571,7 +573,7 @@ function PostRow({ post }: { post: Post }) {
             </p>
           </div>
           <div className="flex items-center gap-2 flex-shrink-0">
-            <StatusBadge status={postStatusBadge(post.status)} />
+            <StatusBadge status={postStatusBadge(post.status)} label={post.status === 'ACTIVE' ? activeStatusLabel(post.category) : undefined} />
             {post.status === 'ACTIVE' && (
               <button
                 onClick={handleClose}

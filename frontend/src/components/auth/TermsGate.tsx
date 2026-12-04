@@ -56,7 +56,7 @@ export default function TermsGate() {
       >
         <h2 style={{ fontSize: 19, fontWeight: 800, color: '#171719', margin: 0 }}>약관에 동의해 주세요</h2>
         <p style={{ fontSize: 13.5, color: '#70737C', lineHeight: 1.6, margin: '6px 0 16px' }}>
-          반모를 계속 쓰려면 한 번만 동의가 필요해요.
+          동의 후 바로 시작할 수 있어요.
         </p>
 
         <button

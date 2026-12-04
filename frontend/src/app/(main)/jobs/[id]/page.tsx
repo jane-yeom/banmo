@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Share2, Heart, MessageCircle, Send, Pencil, Trash2, CheckCircle, RotateCcw, MapPin, Music, Eye, Calendar, ClipboardList, AlertCircle, Users } from 'lucide-react';
+import { Share2, Heart, MessageCircle, Send, Pencil, Trash2, CheckCircle, RotateCcw, MapPin, Music, Eye, Calendar, ClipboardList, AlertCircle, Users, ChevronRight } from 'lucide-react';
 import Avatar from '@/components/common/Avatar';
 import dynamic from 'next/dynamic';
 const ImageGallery = dynamic(() => import('@/components/common/ImageGallery'), { ssr: false });
@@ -21,22 +21,20 @@ import LoginGate from '@/components/common/LoginGate';
 import PostInquiries from '@/components/post/PostInquiries';
 import { StaffBadge, GradeText } from '@/components/common/GradeStaff';
 import { useLoginSheet } from '@/store/loginSheet.store';
+import { JOB_CATEGORY_LABEL, APPLY_CATEGORIES, activeStatusLabel, isSeekCategory, jobCategoryHref, toHashtag } from '@/constants/jobCategories';
 const ResumeViewer = dynamic(() => import('@/components/common/ResumeViewer'), { ssr: false });
 // TODO: 유료 기능 활성화시 주석 해제
 // import PremiumModal from '@/components/payment/PremiumModal';
 
 const CATEGORY_LABEL: Record<string, string> = {
-  JOB_OFFER: '반주자 구함', JOB_SEEK: '반주 지원',
-  LESSON_OFFER: '레슨 구함', LESSON_SEEK: '레슨 지원',
-  PERFORMANCE: '공연 도우미', AFTERSCHOOL: '방과후 교사',
-  ACADEMY_OFFER: '학원 채용', ACADEMY_SEEK: '학원 취업',
+
+  ...JOB_CATEGORY_LABEL, // 공고 세부 분류 (constants/jobCategories.ts)
   PROMO_CONCERT: '공연/연주회', PROMO_SPACE: '연습실', PROMO_CONTEST: '콩쿨',
   TRADE_LESSON: '레슨 양도', TRADE_SPACE: '연습실 양도',
   TRADE_TICKET: '티켓 양도', TRADE_INSTRUMENT: '중고 악기',
 };
 
-// 지원 가능한 카테고리
-const APPLY_CATEGORIES = new Set(['JOB_OFFER', 'LESSON_OFFER', 'PERFORMANCE', 'AFTERSCHOOL']);
+// 지원 가능한 카테고리는 constants/jobCategories.ts 의 APPLY_CATEGORIES
 
 function ApplyModal({
   postId,
@@ -390,18 +388,18 @@ export default function JobDetailPage() {
           </div>
         )}
 
-        {/* 카테고리 + 상태 */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 12 }}>
-          <span style={{ display: 'inline-flex', alignItems: 'center', height: 28, padding: '0 11px', borderRadius: 8, background: '#F1F2F4', color: '#171719', fontSize: 13, fontWeight: 600 }}>
-            {CATEGORY_LABEL[post.category] ?? post.category}
-          </span>
-          <span style={{
-            display: 'inline-flex', alignItems: 'center', height: 28, padding: '0 10px', borderRadius: 8,
-            fontSize: 12.5, fontWeight: 700,
-            background: post.status === 'ACTIVE' ? '#171719' : '#E1E2E4',
-            color: post.status === 'ACTIVE' ? '#FFFFFF' : '#70737C',
-          }}>
-            {post.status === 'ACTIVE' ? '모집중' : post.status === 'CLOSED' ? '마감' : '숨김'}
+        {/* 해시태그 + 상태 */}
+        <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 6, marginBottom: 12 }}>
+          {/* 해시태그: 누르면 그 분류의 공고 목록으로 */}
+          <Link
+            href={jobCategoryHref(post.category) ?? '/jobs'}
+            style={{ display: 'inline-flex', alignItems: 'center', height: 26, padding: '0 10px', borderRadius: 99, background: '#F4F4F5', color: '#46474C', fontSize: 13, fontWeight: 600, textDecoration: 'none' }}
+          >
+            {toHashtag(CATEGORY_LABEL[post.category] ?? post.category)}
+          </Link>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, height: 26, padding: '0 4px', fontSize: 13, fontWeight: 700, color: post.status === 'ACTIVE' ? '#171719' : '#989BA2' }}>
+            <span aria-hidden="true" style={{ width: 6, height: 6, borderRadius: 99, background: post.status === 'ACTIVE' ? '#171719' : '#C2C4C8' }} />
+            {post.status === 'ACTIVE' ? activeStatusLabel(post.category) : post.status === 'CLOSED' ? '마감' : '숨김'}
           </span>
         </div>
 
@@ -426,7 +424,7 @@ export default function JobDetailPage() {
         {/* 마감된 공고 안내 */}
         {post.status === 'CLOSED' && (
           <div style={{ background: '#F4F4F5', borderRadius: 12, padding: '12px 16px', marginTop: 16, fontSize: 14, color: '#37383C', fontWeight: 500 }}>
-            이 공고는 마감되었어요. 더 이상 지원을 받지 않아요.
+            {isSeekCategory(post.category) ? '이 글은 마감되었어요.' : '이 공고는 마감되었어요. 더 이상 지원을 받지 않아요.'}
           </div>
         )}
 
@@ -439,7 +437,7 @@ export default function JobDetailPage() {
           <div style={{ padding: '16px 18px 14px' }}>
             <div style={{ fontSize: 13, fontWeight: 700, color: '#37383C' }}>{payHeading(post)}</div>
             <div style={{
-              fontSize: 26, fontWeight: 800, letterSpacing: '-0.4px', color: '#171719', marginTop: 2, lineHeight: 1.3,
+              fontSize: 20, fontWeight: 800, letterSpacing: '-0.3px', color: '#171719', marginTop: 2, lineHeight: 1.35,
               textDecoration: post.status === 'CLOSED' ? 'line-through' : 'none', wordBreak: 'keep-all',
             }}>
               {payValue(post)}
@@ -472,23 +470,17 @@ export default function JobDetailPage() {
           </div>
         )}
 
-        {/* 작성자 프로필 */}
-        <div className="mb-8 flex items-center gap-4 rounded-2xl bg-white p-4" style={{ border: '1px solid #E1E2E4' }}>
-          <StaffBadge grade={post.author.noteGrade} score={post.author.trustScore} size={52} />
-          <div className="flex-1 min-w-0">
-            <p style={{ fontSize: 16, fontWeight: 700, color: '#171719', margin: 0 }}>{post.author.nickname ?? '익명'}</p>
-            <div className="mt-1">
-              <GradeText grade={post.author.noteGrade} score={post.author.trustScore} />
-            </div>
-          </div>
-          <Link
-            href={`/profile/${post.author.id}`}
-            className="flex-shrink-0"
-            style={{ fontSize: 13, fontWeight: 600, color: '#171719', border: '1px solid #D7D8DB', borderRadius: 99, padding: '7px 12px', textDecoration: 'none' }}
-          >
-            프로필 보기
-          </Link>
-        </div>
+        {/* 작성자 프로필 — 한 줄로 */}
+        <Link
+          href={`/profile/${post.author.id}`}
+          className="mb-8"
+          style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 0', borderTop: '1px solid #F1F1F3', borderBottom: '1px solid #F1F1F3', textDecoration: 'none' }}
+        >
+          <StaffBadge grade={post.author.noteGrade} score={post.author.trustScore} size={34} />
+          <span style={{ fontSize: 14.5, fontWeight: 700, color: '#171719', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{post.author.nickname ?? '익명'}</span>
+          <GradeText grade={post.author.noteGrade} score={post.author.trustScore} style={{ fontSize: 12.5, color: '#989BA2', fontWeight: 500, whiteSpace: 'nowrap' }} />
+          <ChevronRight size={18} strokeWidth={2} color="#989BA2" style={{ marginLeft: 'auto', flexShrink: 0 }} />
+        </Link>
 
         {/* 지원자 목록 탭 (작성자에게만 표시) */}
         {isOwner && (
@@ -758,13 +750,14 @@ function payValue(post: any): string {
 }
 
 function SummaryCell({ icon: Icon, label, value, divider }: { icon: React.ElementType; label: string; value: string; divider?: boolean }) {
+  // 아이콘은 이름 옆에 작게, 값은 칸 왼쪽 끝에서 시작
   return (
-    <div style={{ display: 'flex', gap: 9, alignItems: 'flex-start', padding: '12px 18px', borderLeft: divider ? '1px solid #E1E2E4' : 'none', minWidth: 0 }}>
-      <Icon size={18} strokeWidth={1.9} color="#171719" style={{ marginTop: 2, flexShrink: 0 }} />
-      <div style={{ minWidth: 0 }}>
-        <div style={{ fontSize: 12, fontWeight: 600, color: '#70737C' }}>{label}</div>
-        <div style={{ fontSize: 15, fontWeight: 700, color: '#171719', wordBreak: 'keep-all' }}>{value}</div>
+    <div style={{ padding: '12px 18px 13px', borderLeft: divider ? '1px solid #E1E2E4' : 'none', minWidth: 0 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 12, fontWeight: 600, color: '#70737C' }}>
+        <Icon size={13} strokeWidth={2} color="#70737C" style={{ flexShrink: 0 }} />
+        {label}
       </div>
+      <div style={{ fontSize: 15, fontWeight: 700, color: '#171719', marginTop: 3, lineHeight: 1.45, wordBreak: 'keep-all' }}>{value}</div>
     </div>
   );
 }

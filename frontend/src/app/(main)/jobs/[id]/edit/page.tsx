@@ -13,6 +13,8 @@ import { useAuthStore } from '@/store/auth.store';
 import apiClient from '@/lib/axios';
 import { CloseIcon } from '@/components/common/Icons';
 import InstrumentSelect from '@/components/common/InstrumentSelect';
+import CategorySheetField from '@/components/write/CategorySheetField';
+import { OFFER_CATEGORIES, SEEK_CATEGORIES, SEEK_VALUES } from '@/constants/jobCategories';
 
 const MIN_HOURLY = 10320; // 2026년 최저시급 (매년 1월 갱신)
 const MAX_IMAGES = 5;
@@ -30,24 +32,15 @@ const schema = z.object({
 type FormData = z.infer<typeof schema>;
 
 const TOP_TYPES = [
-  { value: 'offer', label: '모집중이에요', desc: '반주자·레슨·학원 등 구하는 글' },
-  { value: 'seek',  label: '일자리구해요', desc: '반주·레슨·학원취업 등 제공하는 글' },
+  { value: 'offer', label: '모집중이에요', desc: '반주자·지휘자·레슨 등 구하는 글' },
+  { value: 'seek',  label: '일자리구해요', desc: '반주·지휘·레슨 등 할게요' },
   { value: 'promo', label: '공연·연습실', desc: '공연·연습실·콩쿨 정보' },
 ] as const;
 
 const CATEGORIES_BY_TYPE: Record<string, { value: string; label: string }[]> = {
-  offer: [
-    { value: 'JOB_OFFER',    label: '반주자 구함' },
-    { value: 'LESSON_OFFER', label: '레슨 구함' },
-    { value: 'PERFORMANCE',  label: '공연도우미 구인' },
-    { value: 'AFTERSCHOOL',  label: '방과후 교사 구인' },
-    { value: 'ETC',          label: '기타' },
-  ],
-  seek: [
-    { value: 'JOB_SEEK',     label: '반주 지원' },
-    { value: 'LESSON_SEEK',  label: '레슨 지원' },
-    { value: 'ETC',          label: '기타' },
-  ],
+  // 공고 세부 분류는 constants/jobCategories.ts 한곳에서 관리
+  offer: OFFER_CATEGORIES.map(c => ({ value: c.value, label: c.badge })),
+  seek: SEEK_CATEGORIES.map(c => ({ value: c.value, label: c.badge })),
   promo: [
     { value: 'PROMO_CONCERT', label: '공연/연주회' },
     { value: 'PROMO_SPACE',   label: '연습실' },
@@ -56,7 +49,7 @@ const CATEGORIES_BY_TYPE: Record<string, { value: string; label: string }[]> = {
 };
 
 function getTopType(category: string): 'offer' | 'seek' | 'promo' {
-  if (CATEGORIES_BY_TYPE.seek.some(c => c.value === category)) return 'seek';
+  if (SEEK_VALUES.includes(category)) return 'seek';
   if (CATEGORIES_BY_TYPE.promo.some(c => c.value === category)) return 'promo';
   return 'offer';
 }
@@ -129,6 +122,7 @@ export default function JobEditPage() {
     defaultValues: { payType: 'NEGOTIABLE', payMin: 0 },
   });
 
+  const category = watch('category');
   const payType = watch('payType');
   const payMin = watch('payMin');
   const province = watch('province');
@@ -251,17 +245,25 @@ export default function JobEditPage() {
               </button>
             ))}
           </div>
-          {/* 세부 카테고리 */}
-          <div className="flex flex-wrap gap-2">
-            {CATEGORIES_BY_TYPE[topType].map((cat) => (
-              <label key={cat.value} className="cursor-pointer">
-                <input type="radio" value={cat.value} {...register('category')} className="sr-only peer" />
-                <span className="block rounded-full border px-3 py-1.5 text-xs peer-checked:border-[#171719] peer-checked:bg-[#171719] peer-checked:text-white peer-checked:font-semibold transition-colors border-[#E1E2E4] text-[#37383C]">
-                  {cat.label}
-                </span>
-              </label>
-            ))}
-          </div>
+          {/* 세부 카테고리: 공고는 바텀시트에서, 공연·연습실은 칩으로 */}
+          {topType === 'promo' ? (
+            <div className="flex flex-wrap gap-2">
+              {CATEGORIES_BY_TYPE.promo.map((cat) => (
+                <label key={cat.value} className="cursor-pointer">
+                  <input type="radio" value={cat.value} {...register('category')} className="sr-only peer" />
+                  <span className="block rounded-full border px-3 py-1.5 text-xs peer-checked:border-[#171719] peer-checked:bg-[#171719] peer-checked:text-white peer-checked:font-semibold transition-colors border-[#E1E2E4] text-[#37383C]">
+                    {cat.label}
+                  </span>
+                </label>
+              ))}
+            </div>
+          ) : (
+            <CategorySheetField
+              value={category}
+              options={topType === 'seek' ? SEEK_CATEGORIES : OFFER_CATEGORIES}
+              onChange={(v) => setValue('category', v, { shouldValidate: true })}
+            />
+          )}
         </Field>
 
         {/* 제목 */}

@@ -13,6 +13,7 @@ import { pretendard } from './fonts/pretendard';
 import { DefaultAvatar } from '@/components/common/Icons';
 import CategoryIcon from '@/components/common/CategoryIcons';
 import { StaffBadge, GradeText } from '@/components/common/GradeStaff';
+import { JOB_CATEGORY_LABEL, OFFER_VALUES, SEEK_VALUES } from '@/constants/jobCategories';
 
 // 상단 사진 배너 (사진 위에 앱 폰트로 문구 표시)
 const HERO_BANNERS = [
@@ -121,11 +122,7 @@ function HeroBanner() {
 // 섹션 카드 컴포넌트
 function SectionCard({ post }: { post: any }) {
   const categoryMap: Record<string, string> = {
-    JOB_OFFER: '반주자 구함', JOB_SEEK: '반주 지원',
-    LESSON_OFFER: '레슨 구함', LESSON_SEEK: '레슨 지원',
-    PERFORMANCE: '공연 도우미', AFTERSCHOOL: '방과후 교사',
-    ACADEMY_OFFER: '학원 채용', ACADEMY_SEEK: '학원 취업',
-    ETC: '기타',
+    ...JOB_CATEGORY_LABEL, // 공고 세부 분류 (constants/jobCategories.ts)
     PROMO_CONCERT: '공연/연주회', PROMO_SPACE: '연습실', PROMO_CONTEST: '콩쿨',
     TRADE_LESSON: '레슨양도', TRADE_SPACE: '연습실양도',
     TRADE_TICKET: '티켓양도', TRADE_INSTRUMENT: '중고악기',
@@ -233,7 +230,7 @@ function SectionTitle({ type, title, href }: {
 }
 
 const TABS = [
-  { key: 'offer',   label: '모집중이에요',      cats: 'JOB_OFFER,LESSON_OFFER,PERFORMANCE,AFTERSCHOOL,ETC', href: '/jobs?type=offer' },
+  { key: 'offer',   label: '모집중이에요',      cats: OFFER_VALUES.join(','), href: '/jobs?type=offer' },
   { key: 'seek',    label: '일자리구해요',      cats: 'JOB_SEEK,LESSON_SEEK', href: '/jobs?type=seek' },
   { key: 'board',   label: '커뮤니티',      cats: '', href: '/board' },
   { key: 'promo',   label: '공연·연습실',     cats: 'PROMO_CONCERT,PROMO_SPACE,PROMO_CONTEST', href: '/promo' },
@@ -301,8 +298,8 @@ export default function HomePage() {
     (Array.isArray(res.data) ? res.data : []);
 
   useEffect(() => {
-    const OFFER_CATS = 'JOB_OFFER,LESSON_OFFER,PERFORMANCE,AFTERSCHOOL,ETC';
-    const SEEK_CATS  = 'JOB_SEEK,LESSON_SEEK';
+    const OFFER_CATS = OFFER_VALUES.join(',');
+    const SEEK_CATS  = SEEK_VALUES.join(',');
     const PROMO_CATS = 'PROMO_CONCERT,PROMO_SPACE,PROMO_CONTEST';
     Promise.allSettled([
       api.get(`/posts?limit=5&status=ACTIVE&categories=${OFFER_CATS}`),

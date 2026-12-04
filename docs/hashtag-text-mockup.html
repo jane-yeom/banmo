@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>해시태그 — 글자만 시안</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; background: #EDEDEF; color: #171719; padding: 36px 32px 40px; width: 1320px; }
+  h1 { font-size: 24px; font-weight: 800; }
+  .sub { font-size: 14px; color: #70737C; margin: 6px 0 24px; line-height: 1.6; }
+  .row { display: flex; gap: 28px; align-items: flex-start; }
+  .cap { font-size: 15px; font-weight: 800; margin-bottom: 4px; }
+  .capd { font-size: 12.5px; color: #70737C; margin-bottom: 12px; line-height: 1.5; min-height: 38px; width: 375px; }
+
+  .phone { width: 375px; height: 600px; background: #F7F7F8; border-radius: 36px; overflow: hidden; position: relative; box-shadow: 0 8px 30px rgba(0,0,0,.08); border: 1px solid #E1E2E4; }
+  .phone.w { background: #fff; }
+  .hd { background: #fff; padding: 14px 16px 0; border-bottom: 1px solid #F1F1F3; }
+  .seg { display: flex; background: #F1F2F4; border-radius: 10px; padding: 4px; }
+  .seg span { flex: 1; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #70737C; font-weight: 500; }
+  .seg span.on { background: #fff; color: #171719; font-weight: 700; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+
+  /* 글자만 해시태그 */
+  .tags { display: flex; gap: 14px; padding: 12px 0 11px; white-space: nowrap; overflow: hidden; font-size: 14px; }
+  .tags span { color: #989BA2; font-weight: 600; }
+  .tags span.on { color: #171719; font-weight: 800; }
+  /* A: 고른 것 아래 밑줄 */
+  .a .tags { padding-bottom: 0; }
+  .a .tags span { padding-bottom: 10px; border-bottom: 2px solid transparent; }
+  .a .tags span.on { border-bottom-color: #171719; }
+
+  .cnt { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px 6px; font-size: 13px; color: #70737C; }
+  .cnt b { font-size: 12.5px; color: #37383C; border: 1px solid #E1E2E4; background: #fff; border-radius: 8px; padding: 5px 10px; font-weight: 600; }
+  .card { background: #fff; border-radius: 14px; margin: 8px 16px; padding: 14px 16px; border: 1px solid #F1F1F3; }
+  .card .lb { display: inline-block; font-size: 12px; font-weight: 600; color: #46474C; background: #F1F2F4; border-radius: 99px; padding: 3px 10px; margin-bottom: 8px; }
+  .card .t { font-size: 15px; font-weight: 700; line-height: 1.4; }
+  .card .m { display: flex; justify-content: space-between; margin-top: 8px; font-size: 12.5px; color: #989BA2; }
+  .card .m b { color: #171719; }
+
+  /* 상세 */
+  .top { height: 56px; display: flex; align-items: center; padding: 0 16px; gap: 14px; border-bottom: 1px solid #F1F1F3; background: #fff; }
+  .top b { font-size: 18px; font-weight: 800; }
+  .body { padding: 16px 20px; }
+  .dtags { display: flex; align-items: center; gap: 10px; font-size: 14px; margin-bottom: 10px; }
+  .dtags a { color: #3A6FD8; font-weight: 600; text-decoration: none; }
+  .dtags .dk { color: #46474C; }
+  .dtags .st { font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 5px; }
+  .dtags .st::before { content: ''; width: 6px; height: 6px; border-radius: 99px; background: #171719; }
+  .title { font-size: 23px; font-weight: 800; line-height: 1.38; letter-spacing: -.3px; }
+  .meta { font-size: 13px; color: #70737C; margin-top: 8px; }
+  .sum { margin-top: 20px; border: 1.5px solid #171719; border-radius: 18px; padding: 16px 18px; }
+  .sum small { font-size: 13px; font-weight: 700; color: #37383C; }
+  .sum b { display: block; font-size: 20px; font-weight: 800; margin-top: 2px; }
+
+  .note { margin-top: 22px; background: #fff; border-radius: 16px; padding: 16px 22px; font-size: 13.5px; line-height: 1.8; color: #37383C; border: 1px solid #E1E2E4; }
+  .note b { color: #171719; }
+</style>
+</head>
+<body>
+  <h1>해시태그 — 버튼 없이 글자만</h1>
+  <p class="sub">해시태그는 위쪽(목록 분류, 상세 제목 위)에만. 동그란 버튼 바탕을 빼고 글자만 놓아요. 카드는 원래 이름표로 되돌려요.</p>
+
+  <div class="row">
+    <div>
+      <div class="cap">A. 목록 — 고른 태그에 밑줄</div>
+      <div class="capd">고른 해시태그만 검게 + 밑줄. 위의 탭(전체/모집중이에요…)과 이어져 보여요.</div>
+      <div class="phone a">
+        <div class="hd">
+          <div class="seg"><span>전체</span><span class="on">모집중이에요</span><span>일자리구해요</span><span>오디션</span></div>
+          <div class="tags"><span>전체</span><span class="on">#반주자구함</span><span>#지휘자구함</span><span>#솔리스트구함</span><span>#객원연주자구함</span></div>
+        </div>
+        <div class="cnt">총 8건 <b>필터</b></div>
+        <div class="card"><span class="lb">반주자 구함</span><div class="t">12월 독주회 피아노 반주자 구해요 (바이올린)</div><div class="m">서울 서초구<b>회당 15만원</b></div></div>
+        <div class="card"><span class="lb">반주자 구함</span><div class="t">송파 잠실 교회 성가대 반주자 모십니다</div><div class="m">서울 송파구<b>월 60만원</b></div></div>
+        <div class="card"><span class="lb">반주자 구함</span><div class="t">성악 입시 반주 (주 1회)</div><div class="m">경기 성남시<b>회당 5만원</b></div></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="cap">B. 목록 — 고른 태그만 굵게</div>
+      <div class="capd">밑줄 없이 굵기·색만 달라요. 가장 가볍고 인스타그램 글 속 해시태그에 가까워요.</div>
+      <div class="phone">
+        <div class="hd">
+          <div class="seg"><span>전체</span><span class="on">모집중이에요</span><span>일자리구해요</span><span>오디션</span></div>
+          <div class="tags"><span>전체</span><span class="on">#반주자구함</span><span>#지휘자구함</span><span>#솔리스트구함</span><span>#객원연주자구함</span></div>
+        </div>
+        <div class="cnt">총 8건 <b>필터</b></div>
+        <div class="card"><span class="lb">반주자 구함</span><div class="t">12월 독주회 피아노 반주자 구해요 (바이올린)</div><div class="m">서울 서초구<b>회당 15만원</b></div></div>
+        <div class="card"><span class="lb">반주자 구함</span><div class="t">송파 잠실 교회 성가대 반주자 모십니다</div><div class="m">서울 송파구<b>월 60만원</b></div></div>
+        <div class="card"><span class="lb">반주자 구함</span><div class="t">성악 입시 반주 (주 1회)</div><div class="m">경기 성남시<b>회당 5만원</b></div></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="cap">상세 — 제목 위 해시태그</div>
+      <div class="capd">버튼 바탕 없이 글자만. 누르면 그 분류 목록으로 가요. 색은 두 가지 중 고를 수 있어요.</div>
+      <div class="phone w">
+        <div class="top"><span style="font-size:22px">‹</span><b>공고 상세</b></div>
+        <div class="body">
+          <div class="dtags"><a class="dk">#반주할게요</a><span class="st">구직중</span></div>
+          <div style="font-size:11.5px;color:#989BA2;margin:-4px 0 10px">↑ 회색 글자 (화면 톤 그대로)</div>
+          <div class="dtags"><a>#반주할게요</a><span class="st">구직중</span></div>
+          <div style="font-size:11.5px;color:#989BA2;margin:-4px 0 14px">↑ 파란 글자 (인스타그램처럼 '누를 수 있음'이 또렷)</div>
+          <div class="title">바이올린 반주 전문 피아니스트 구직</div>
+          <div class="meta">12월 1일 · 조회 5</div>
+          <div class="sum"><small>회당</small><b>8만원 ~ 15만원</b></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="note">
+    <b>카드</b> 해시태그를 빼고 원래 이름표("반주자 구함")로 되돌려요. 카드를 누르면 글 상세로만 가요.<br>
+    <b>목록 해시태그</b> 옆으로 밀어서 더 볼 수 있는 건 지금과 같아요. 바탕이 없어 한 화면에 태그가 더 많이 보여요.
+  </div>
+</body>
+</html>

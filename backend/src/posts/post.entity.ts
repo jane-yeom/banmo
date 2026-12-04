@@ -11,12 +11,21 @@ import {
 import { User } from '../users/user.entity';
 
 export enum PostCategory {
-  JOB_OFFER = 'JOB_OFFER',
-  JOB_SEEK = 'JOB_SEEK',
-  LESSON_OFFER = 'LESSON_OFFER',
-  LESSON_SEEK = 'LESSON_SEEK',
-  PERFORMANCE = 'PERFORMANCE',
-  AFTERSCHOOL = 'AFTERSCHOOL',
+  // ── 공고: 구해요 ──
+  JOB_OFFER = 'JOB_OFFER',             // 반주자
+  CONDUCTOR_OFFER = 'CONDUCTOR_OFFER', // 지휘자
+  SOLOIST_OFFER = 'SOLOIST_OFFER',     // 솔리스트·성가대원
+  PERFORMANCE = 'PERFORMANCE',         // 객원 연주자 (예전 이름: 공연 도우미)
+  LESSON_OFFER = 'LESSON_OFFER',       // 레슨 선생님
+  ACADEMY_OFFER = 'ACADEMY_OFFER',     // 학원 강사
+  AFTERSCHOOL = 'AFTERSCHOOL',         // 방과후·늘봄 강사
+  // ── 공고: 할게요 ──
+  JOB_SEEK = 'JOB_SEEK',               // 반주
+  CONDUCTOR_SEEK = 'CONDUCTOR_SEEK',   // 지휘
+  SOLOIST_SEEK = 'SOLOIST_SEEK',       // 솔리스트
+  PLAYER_SEEK = 'PLAYER_SEEK',         // 객원 연주
+  LESSON_SEEK = 'LESSON_SEEK',         // 레슨
+  ACADEMY_SEEK = 'ACADEMY_SEEK',       // 학원 강사
   ETC = 'ETC',
   PROMO_CONCERT = 'PROMO_CONCERT',
   PROMO_SPACE = 'PROMO_SPACE',
