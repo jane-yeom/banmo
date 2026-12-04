@@ -5,8 +5,33 @@ import { initFirebase, requestNotificationPermission, onForegroundMessage } from
 import apiClient from '@/lib/axios';
 import { PUSH_GRANTED_EVENT } from '@/components/common/NotificationPrompt';
 
+/** 반모 화면을 지금 보고 있는지 서비스워커에 알림 → 보고 있을 땐 휴대폰 알림 대신 화면 안 알림만 */
+function reportVisibility() {
+  if (typeof navigator === 'undefined' || !navigator.serviceWorker?.controller) return;
+  const visible = document.visibilityState === 'visible' && document.hasFocus();
+  navigator.serviceWorker.controller.postMessage({ type: 'APP_VISIBILITY', visible });
+}
+
 export function useFCM() {
   const { isLoggedIn, isRestoring } = useAuthStore();
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !('serviceWorker' in navigator)) return;
+    const hidden = () => navigator.serviceWorker.controller?.postMessage({ type: 'APP_VISIBILITY', visible: false });
+    reportVisibility();
+    document.addEventListener('visibilitychange', reportVisibility);
+    window.addEventListener('focus', reportVisibility);
+    window.addEventListener('blur', hidden);
+    window.addEventListener('pagehide', hidden);
+    navigator.serviceWorker.addEventListener('controllerchange', reportVisibility);
+    return () => {
+      document.removeEventListener('visibilitychange', reportVisibility);
+      window.removeEventListener('focus', reportVisibility);
+      window.removeEventListener('blur', hidden);
+      window.removeEventListener('pagehide', hidden);
+      navigator.serviceWorker.removeEventListener('controllerchange', reportVisibility);
+    };
+  }, []);
 
   useEffect(() => {
     // isRestoring 완료 후에만 실행 (iOS PWA 콜드 스타트 대응)
