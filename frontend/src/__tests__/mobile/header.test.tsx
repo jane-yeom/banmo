@@ -1,5 +1,5 @@
 import React from 'react'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 
 // ─── mocks ────────────────────────────────────────────────────────────────────
 jest.mock('next/navigation', () => ({
@@ -100,20 +100,20 @@ describe('모바일 헤더', () => {
     expect([...nav.querySelectorAll('a')].map((a) => a.textContent)).toEqual(['공고', '커뮤니티', '공연·연습실'])
   })
 
-  it('비로그인: 햄버거 대신 로그인 버튼, 누르면 카카오 시작 시트', () => {
+  it('비로그인: 햄버거 대신 로그인 버튼, 누르면 카카오 시작 시트', async () => {
     render(<Header />)
     expect(screen.queryByRole('button', { name: /메뉴 열기/ })).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: '로그인' }))
-    expect(sheet()).toHaveClass('open')
+    await waitFor(() => expect(sheet()).toHaveClass('open'))
     fireEvent.click(screen.getByText('카카오로 시작하기'))
     expect(mockKakaoLogin).toHaveBeenCalled()
   })
 
-  it('로그인: 배지를 누르면 내 정보 시트에 닉네임과 등급', () => {
+  it('로그인: 배지를 누르면 내 정보 시트에 닉네임과 등급', async () => {
     mockAuthState = loggedIn({ nickname: '박바이올린', noteGrade: 'QUARTER', id: 'u2' })
     render(<Header />)
     fireEvent.click(screen.getByRole('button', { name: '내 정보 열기' }))
-    expect(sheet()).toHaveClass('open')
+    await waitFor(() => expect(sheet()).toHaveClass('open'))
     expect(screen.getByText('박바이올린')).toBeInTheDocument()
     expect(screen.getAllByLabelText(/4분음표/).length).toBeGreaterThan(0)
   })
@@ -139,12 +139,12 @@ describe('모바일 헤더', () => {
     expect(mockLogout).toHaveBeenCalled()
   })
 
-  it('ESC 키로 시트가 닫힌다', () => {
+  it('ESC 키로 시트가 닫힌다', async () => {
     render(<Header />)
     fireEvent.click(screen.getByRole('button', { name: '로그인' }))
-    expect(sheet()).toHaveClass('open')
+    await waitFor(() => expect(sheet()).toHaveClass('open'))
     fireEvent.keyDown(window, { key: 'Escape' })
-    expect(sheet()).not.toHaveClass('open')
+    await waitFor(() => expect(sheet()).not.toHaveClass('open'))
   })
 
   it('HALF 등급 배지가 헤더에 표시된다', () => {

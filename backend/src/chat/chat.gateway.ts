@@ -12,6 +12,8 @@ import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { ChatService } from './chat.service';
 import { NotificationsService } from '../notifications/notifications.service';
+import { CHAT_PROFANITY_MESSAGE, findProfanity } from '../common/word-filter';
+import type { BookingResult } from './bookings.service';
 
 interface AuthSocket extends Socket {
   userId?: string;
@@ -88,6 +90,11 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
     if (!client.userId) return client.disconnect();
     const { roomId, content } = body;
 
+    // 욕설이 들어간 메시지는 저장·전송하지 않고 보낸 사람에게만 알림
+    if (typeof content === 'string' && findProfanity(content)) {
+      return { event: 'messageRejected', data: { roomId, content, message: CHAT_PROFANITY_MESSAGE } };
+    }
+
     const message = await this.chatService.saveMessage(client.userId, roomId, content);
     const receiverId = await this.chatService.getReceiverId(roomId, client.userId);
 
@@ -102,6 +109,20 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
       .catch(() => {});
 
     return { event: 'messageSent', data: message };
+  }
+
+  /** 반주 약속이 바뀌면 채팅방에 카드·안내를 뿌리고 상대에게 알림 */
+  broadcastBooking(actorId: string, result: BookingResult) {
+    const { booking, messages, updated } = result;
+    const roomId = booking.roomId;
+    const otherId = actorId === booking.payerId ? booking.accompanistId : booking.payerId;
+    for (const b of updated ?? []) this.server.to(`room:${roomId}`).emit('bookingUpdated', b);
+    this.server.to(`room:${roomId}`).emit('bookingUpdated', booking);
+    for (const m of messages) this.server.to(`room:${roomId}`).emit('newMessage', m);
+    const last = messages[messages.length - 1];
+    if (!last) return;
+    this.server.to(`user:${otherId}`).emit('roomUpdated', { roomId, lastMessage: last.content });
+    this.notificationsService.sendChatNotification(actorId, otherId, roomId, last.content).catch(() => {});
   }
 
   @SubscribeMessage('sendImage')

@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>반주 약속 확정 카드 시안</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Noto Sans KR', sans-serif; background: #ECEDEF; color: #171719; padding: 36px 32px; width: 1660px; -webkit-font-smoothing: antialiased; }
+  h1.page { font-size: 22px; font-weight: 700; }
+  .lead { font-size: 13px; color: #70737C; margin: 6px 0 24px; }
+  .row { display: flex; gap: 26px; align-items: flex-start; }
+  .col { width: 375px; }
+  .cap { font-size: 15px; font-weight: 700; height: 52px; }
+  .cap em { font-style: normal; display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #171719; color: #fff; font-size: 12px; margin-right: 6px; vertical-align: 1px; }
+  .cap small { display: block; font-size: 12px; font-weight: 400; color: #70737C; margin-top: 3px; }
+  .phone { position: relative; width: 375px; height: 780px; background: #fff; border-radius: 36px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,.10), 0 0 0 1px rgba(0,0,0,.05); }
+  .ico { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .note { font-size: 12.5px; color: #37383C; line-height: 1.75; margin-top: 12px; }
+  .note b { color: #171719; }
+
+  /* 채팅 헤더 (현재 구현과 같은 모양) */
+  .chead { height: 58px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 12px; background: #fff; }
+  .pill { height: 38px; border-radius: 19px; background: rgba(241,242,244,.9); display: inline-flex; align-items: center; gap: 2px; padding: 0 10px; font-size: 14px; font-weight: 700; color: #171719; }
+  .chead > .pill:first-child { justify-self: start; }
+  .pill.r { justify-self: end; gap: 12px; padding: 0 12px; }
+  .who { text-align: center; line-height: 1.25; }
+  .who b { font-size: 16px; font-weight: 700; }
+  .who span { display: block; font-size: 11.5px; color: #70737C; }
+
+  /* 상단 고정 약속 바 (당근 '예약중' 같은 역할) */
+  .pin { margin: 0 12px; border-radius: 14px; padding: 10px 12px; display: flex; align-items: center; gap: 10px; }
+  .pin.wait { background: #F7F7F8; border: 1px dashed #C2C4C8; }
+  .pin.ok { background: #171719; color: #fff; }
+  .pin .tag { height: 22px; padding: 0 8px; border-radius: 6px; font-size: 11.5px; font-weight: 700; display: inline-flex; align-items: center; flex: none; }
+  .pin.wait .tag { background: #fff; color: #37383C; border: 1px solid #E1E2E4; }
+  .pin.ok .tag { background: #fff; color: #171719; }
+  .pin .t { flex: 1; min-width: 0; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pin .t small { display: block; font-size: 11.5px; font-weight: 400; opacity: .7; }
+  .pin .go { font-size: 12px; font-weight: 600; opacity: .8; }
+
+  /* 메시지 */
+  .msgs { padding: 14px 14px 0; display: flex; flex-direction: column; gap: 8px; }
+  .day { align-self: center; font-size: 11px; color: #989BA2; background: #F7F7F8; padding: 3px 10px; border-radius: 10px; margin: 4px 0; }
+  .m { max-width: 72%; padding: 9px 13px; border-radius: 18px; font-size: 14px; line-height: 1.5; }
+  .m.me { align-self: flex-end; background: linear-gradient(135deg,#1C1C1C,#000); color: #fff; border-bottom-right-radius: 6px; }
+  .m.you { align-self: flex-start; background: #F1F2F4; color: #171719; border-bottom-left-radius: 6px; }
+  .sys { align-self: center; font-size: 11.5px; color: #70737C; text-align: center; line-height: 1.5; }
+
+  /* 약속 카드 */
+  .card { width: 268px; border-radius: 18px; border: 1.5px solid #171719; overflow: hidden; background: #fff; }
+  .card.mine { align-self: flex-end; }
+  .card.theirs { align-self: flex-start; }
+  .card.done { border-color: #E1E2E4; }
+  .card .top { padding: 12px 14px 10px; border-bottom: 1px solid #F1F2F4; }
+  .card .kicker { font-size: 11.5px; font-weight: 700; color: #70737C; display: flex; align-items: center; gap: 6px; }
+  .card .kicker .st { margin-left: auto; height: 20px; padding: 0 7px; border-radius: 6px; font-size: 11px; display: inline-flex; align-items: center; }
+  .st.wait { background: #F1F2F4; color: #37383C; }
+  .st.ok { background: #171719; color: #fff; }
+  .card h3 { font-size: 16px; font-weight: 800; margin-top: 4px; line-height: 1.35; }
+  .card dl { padding: 8px 14px 4px; display: grid; grid-template-columns: 58px 1fr; row-gap: 7px; font-size: 13px; }
+  .card dt { color: #70737C; }
+  .card dd { color: #171719; font-weight: 600; }
+  .card dd.pay { font-size: 15px; font-weight: 800; }
+  .card dd small { display: block; font-weight: 400; color: #70737C; font-size: 11.5px; }
+  .card .rule { margin: 6px 14px 0; background: #F7F7F8; border-radius: 10px; padding: 8px 10px; font-size: 11.5px; color: #37383C; line-height: 1.6; }
+  .card .btns { display: flex; gap: 6px; padding: 12px 14px 14px; }
+  .btn { flex: 1; height: 40px; border-radius: 11px; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .btn.pri { background: #171719; color: #fff; }
+  .btn.sec { border: 1px solid #D7D8DB; color: #171719; background: #fff; }
+  .btn.off { background: #F1F2F4; color: #989BA2; }
+  .card .foot { padding: 10px 14px 12px; font-size: 11.5px; color: #70737C; display: flex; align-items: center; gap: 6px; }
+  .check { width: 16px; height: 16px; border-radius: 50%; background: #171719; color: #fff; display: inline-grid; place-items: center; font-size: 10px; flex: none; }
+
+  /* 입력바 */
+  .inbar { position: absolute; left: 0; right: 0; bottom: 0; padding: 8px 10px 26px; border-top: 1px solid #F1F2F4; background: #fff; display: flex; align-items: center; gap: 8px; }
+  .plus { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; color: #37383C; background: #F1F2F4; flex: none; }
+  .plus.on { background: #171719; color: #fff; }
+  .field { flex: 1; height: 40px; border-radius: 20px; background: #F7F7F8; display: flex; align-items: center; padding: 0 14px; font-size: 14px; color: #989BA2; }
+  .send { width: 38px; height: 38px; border-radius: 50%; background: #E1E2E4; display: grid; place-items: center; color: #fff; flex: none; }
+
+  /* + 메뉴 */
+  .tray { position: absolute; left: 0; right: 0; bottom: 74px; background: #fff; border-top: 1px solid #F1F2F4; padding: 14px 18px 12px; display: flex; gap: 22px; }
+  .tray div { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; color: #37383C; font-weight: 600; }
+  .tray i { width: 52px; height: 52px; border-radius: 16px; background: #F1F2F4; display: grid; place-items: center; color: #37383C; }
+  .tray .hot i { background: #171719; color: #fff; }
+  .tray .hot { color: #171719; }
+
+  /* 바텀시트 */
+  .dim { position: absolute; inset: 0; background: rgba(23,23,25,.42); }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; background: #fff; border-radius: 24px 24px 0 0; padding: 10px 18px 26px; }
+  .grab { width: 40px; height: 5px; border-radius: 3px; background: #E1E2E4; margin: 0 auto 12px; }
+  .sheet h2 { font-size: 19px; font-weight: 800; }
+  .sheet .sd { font-size: 12.5px; color: #70737C; margin: 4px 0 6px; }
+  .lab { font-size: 12.5px; font-weight: 700; margin: 12px 0 6px; }
+  .lab i { font-style: normal; color: #989BA2; font-weight: 500; }
+  .two { display: flex; gap: 8px; }
+  .inp { flex: 1; height: 44px; border: 1px solid #E1E2E4; border-radius: 12px; padding: 0 12px; display: flex; align-items: center; gap: 6px; font-size: 14.5px; color: #171719; }
+  .inp .ico { width: 17px; height: 17px; color: #70737C; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip { height: 34px; padding: 0 12px; border-radius: 10px; border: 1px solid #E1E2E4; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; color: #37383C; }
+  .chip.on { background: #171719; border-color: #171719; color: #fff; }
+  .calc { font-size: 12px; color: #70737C; margin-top: 6px; }
+  .calc b { color: #171719; }
+  .big { height: 54px; border-radius: 14px; background: #171719; color: #fff; font-size: 17px; font-weight: 700; display: flex; align-items: center; justify-content: center; margin-top: 16px; }
+
+  /* 상태 흐름 */
+  .flow { margin-top: 28px; background: #fff; border-radius: 16px; padding: 20px 22px; }
+  .flow h2 { font-size: 16px; font-weight: 800; margin-bottom: 14px; }
+  .steps { display: flex; align-items: stretch; gap: 10px; }
+  .step { flex: 1; border: 1px solid #E1E2E4; border-radius: 12px; padding: 12px 14px; font-size: 12.5px; line-height: 1.65; color: #37383C; }
+  .step b { display: block; font-size: 14px; color: #171719; margin-bottom: 4px; }
+  .step .lbl { display: inline-flex; height: 20px; padding: 0 7px; border-radius: 6px; font-size: 11px; font-weight: 700; align-items: center; margin-bottom: 6px; }
+  .arrow { align-self: center; color: #989BA2; font-size: 18px; }
+  .rules { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-top: 16px; }
+  .rules div { background: #F7F7F8; border-radius: 12px; padding: 12px 14px; font-size: 12.5px; line-height: 1.7; color: #37383C; }
+  .rules b { color: #171719; }
+</style>
+</head>
+<body>
+<h1 class="page">반주 약속 확정 카드 — 당근 '예약중'처럼, 채팅 안에서 약속을 정리하고 양쪽이 확정</h1>
+<p class="lead">반모는 돈을 만지지 않아요. 약속 내용을 한 장에 기록하고, 양쪽이 눌러서 확정하고, 연주 후 결과를 남기는 것까지. 분쟁이 생기면 이 카드가 기준이 돼요.</p>
+
+<div class="row">
+  <!-- 1. 약속 잡기 시트 -->
+  <div class="col">
+    <div class="cap"><em>1</em>약속 잡기<small>채팅 + 메뉴 → '반주 약속' · 공고 내용이 미리 채워짐</small></div>
+    <div class="phone">
+      <div class="chead">
+        <span class="pill"><svg class="ico" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>2</span>
+        <div class="who"><b>소프라노이서연</b><span>4분음표</span></div>
+        <span class="pill r"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></span>
+      </div>
+      <div class="msgs">
+        <div class="m you">네 좋아요! 그럼 20일 오후 2시로 할까요?</div>
+        <div class="m me">네 그날 괜찮아요 🙂</div>
+      </div>
+      <div class="dim"></div>
+      <div class="sheet">
+        <div class="grab"></div>
+        <h2>반주 약속 잡기</h2>
+        <p class="sd">보내면 상대가 확인하고 '확정'을 눌러요. 확정 전엔 언제든 고칠 수 있어요.</p>
+        <div class="lab">무엇을</div>
+        <div class="inp">성악 입시 실기 반주 · 슈베르트 외 1곡</div>
+        <div class="lab">언제 · 어디서</div>
+        <div class="two">
+          <div class="inp"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>12/20(토) 14:00</div>
+          <div class="inp" style="flex:.9"><svg class="ico" viewBox="0 0 24 24"><path d="M12 21s-7-6.5-7-11a7 7 0 0 1 14 0c0 4.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>서울 서초구</div>
+        </div>
+        <div class="lab">리허설 <i>· 본 연주 전 맞춰보기</i></div>
+        <div class="chips"><span class="chip">없음</span><span class="chip on">1회</span><span class="chip">2회</span><span class="chip">직접 입력</span></div>
+        <div class="lab">반주비</div>
+        <div class="inp" style="font-weight:700">150,000원 <span style="font-weight:400;color:#989BA2;margin-left:auto;font-size:12.5px">리허설 포함</span></div>
+        <div class="lab">예약금 <i>· 확정 후 미리 보내는 돈</i></div>
+        <div class="chips"><span class="chip">없음</span><span class="chip">10%</span><span class="chip on">20% 권장</span><span class="chip">30%</span></div>
+        <p class="calc">예약금 <b>30,000원</b> → 남은 금액 <b>120,000원</b>은 연주 당일 지급</p>
+        <div class="big">약속 보내기</div>
+      </div>
+    </div>
+    <p class="note"><b>공고에서 시작한 채팅이면</b> 무엇을·지역·페이를 공고에서 가져와 채워요. 취소 규칙은 반모 기본 규칙을 쓰고 카드에 함께 보여요.</p>
+  </div>
+
+  <!-- 2. 카드 수신 -->
+  <div class="col">
+    <div class="cap"><em>2</em>상대가 받은 카드<small>내용 확인 후 '확정하기' 또는 '수정 요청'</small></div>
+    <div class="phone">
+      <div class="chead">
+        <span class="pill"><svg class="ico" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></span>
+        <div class="who"><b>김피아노</b><span>2분음표 · 반주자</span></div>
+        <span class="pill r"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></span>
+      </div>
+      <div class="pin wait">
+        <span class="tag">확인 대기</span>
+        <div class="t">12/20(토) 14:00 · 150,000원<small>김피아노님이 약속을 보냈어요</small></div>
+        <span class="go">보기 ›</span>
+      </div>
+      <div class="msgs">
+        <div class="m me">네 그날 괜찮아요 🙂</div>
+        <div class="card theirs">
+          <div class="top">
+            <div class="kicker">♪ 반주 약속 <span class="st wait">확인 대기</span></div>
+            <h3>성악 입시 실기 반주<br>슈베르트 외 1곡</h3>
+          </div>
+          <dl>
+            <dt>일시</dt><dd>12/20(토) 오후 2:00</dd>
+            <dt>장소</dt><dd>서울 서초구</dd>
+            <dt>리허설</dt><dd>1회 <small>일정은 채팅으로 조율</small></dd>
+            <dt>반주비</dt><dd class="pay">150,000원<small>예약금 30,000원 · 잔금 당일</small></dd>
+          </dl>
+          <div class="rule">취소 규칙 · 3일 전까지 예약금 전액 반환, 이후 취소는 예약금이 반주자 몫. 반주자 노쇼 시 전액 반환 + 기록.</div>
+          <div class="btns"><span class="btn sec">수정 요청</span><span class="btn pri">확정하기</span></div>
+        </div>
+      </div>
+      <div class="inbar"><span class="plus"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span class="field">메시지 입력</span><span class="send"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+    </div>
+    <p class="note"><b>상단 바</b>가 바로 생겨서, 대화가 길어져도 약속이 묻히지 않아요. 수정 요청을 누르면 내용을 고친 새 카드가 가고, 이전 카드는 '변경됨'으로 흐려져요.</p>
+  </div>
+
+  <!-- 3. 확정 -->
+  <div class="col">
+    <div class="cap"><em>3</em>양쪽 확정 = '약속 확정'<small>상단 바가 검정으로 · 채팅 목록에도 배지</small></div>
+    <div class="phone">
+      <div class="chead">
+        <span class="pill"><svg class="ico" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></span>
+        <div class="who"><b>김피아노</b><span>2분음표 · 반주자</span></div>
+        <span class="pill r"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></span>
+      </div>
+      <div class="pin ok">
+        <span class="tag">약속 확정</span>
+        <div class="t">12/20(토) 14:00 · D-16<small>예약금 30,000원 보냈어요 ✓</small></div>
+        <span class="go">보기 ›</span>
+      </div>
+      <div class="msgs">
+        <div class="card theirs done">
+          <div class="top">
+            <div class="kicker">♪ 반주 약속 <span class="st ok">확정</span></div>
+            <h3>성악 입시 실기 반주<br>슈베르트 외 1곡</h3>
+          </div>
+          <dl>
+            <dt>일시</dt><dd>12/20(토) 오후 2:00</dd>
+            <dt>반주비</dt><dd class="pay">150,000원<small>예약금 30,000원 · 잔금 당일</small></dd>
+          </dl>
+          <div class="foot"><span class="check">✓</span>12/4 오후 3:12 · 두 사람 모두 확정</div>
+        </div>
+        <div class="sys">약속이 확정됐어요. 예약금을 보낸 뒤 '보냈어요'를 눌러 주세요.<br>반모는 돈을 직접 받지 않아요.</div>
+        <div class="card mine" style="width:230px;border-color:#E1E2E4">
+          <div class="top" style="border:none;padding-bottom:4px">
+            <div class="kicker">예약금</div>
+            <h3 style="font-size:15px">30,000원 보냈어요</h3>
+          </div>
+          <div class="btns" style="padding-top:6px"><span class="btn off">상대 확인 대기</span></div>
+        </div>
+        <div class="m you">받았어요! 리허설은 18일 저녁 괜찮으세요?</div>
+      </div>
+      <div class="inbar"><span class="plus"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span class="field">메시지 입력</span><span class="send"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+    </div>
+    <p class="note"><b>예약금은 '보냈어요 / 받았어요'</b>를 양쪽이 체크만 해요. 입금 자체는 사용자끼리. 이 기록이 나중에 노쇼·미지급 판단 근거가 돼요.</p>
+  </div>
+
+  <!-- 4. 연주 후 -->
+  <div class="col">
+    <div class="cap"><em>4</em>연주가 끝난 뒤<small>약속 시간 3시간 후 자동으로 묻기</small></div>
+    <div class="phone">
+      <div class="chead">
+        <span class="pill"><svg class="ico" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></span>
+        <div class="who"><b>김피아노</b><span>2분음표 · 반주자</span></div>
+        <span class="pill r"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></span>
+      </div>
+      <div class="pin ok">
+        <span class="tag">오늘</span>
+        <div class="t">12/20(토) 14:00 · 연주 끝났나요?<small>잔금 120,000원</small></div>
+        <span class="go">보기 ›</span>
+      </div>
+      <div class="msgs">
+        <div class="day">12월 20일 토요일</div>
+        <div class="m you">오늘 감사했습니다!! 합격하면 꼭 연락드릴게요</div>
+        <div class="m me">수고 많으셨어요. 좋은 결과 있길 바라요 🙏</div>
+        <div class="card theirs">
+          <div class="top">
+            <div class="kicker">♪ 반주 약속 · 오늘 14:00</div>
+            <h3>연주는 잘 마쳤나요?</h3>
+          </div>
+          <dl>
+            <dt>잔금</dt><dd class="pay">120,000원</dd>
+          </dl>
+          <div class="btns" style="flex-direction:column">
+            <span class="btn pri" style="flex:none">잘 마쳤어요 · 잔금 보냈어요</span>
+            <span class="btn sec" style="flex:none">문제가 있었어요</span>
+          </div>
+        </div>
+        <div class="sys">양쪽이 '잘 마쳤어요'를 누르면 서로 후기를 남길 수 있어요.<br>후기는 음표 등급에 반영돼요.</div>
+      </div>
+      <div class="inbar"><span class="plus"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span class="field">메시지 입력</span><span class="send"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+    </div>
+    <p class="note"><b>문제가 있었어요</b> → 노쇼 / 잔금 미지급 / 약속과 다름(지각·곡 변경) 중에서 고르고 운영진에게 접수. "연주가 마음에 안 듦"은 선택지에 없고 후기로 남겨요.</p>
+  </div>
+</div>
+
+<div class="flow">
+  <h2>약속 상태 흐름</h2>
+  <div class="steps">
+    <div class="step"><span class="lbl st wait">확인 대기</span><b>약속 보냄</b>누구든 먼저 보낼 수 있음. 확정 전엔 수정·취소 자유.</div>
+    <span class="arrow">→</span>
+    <div class="step"><span class="lbl st ok">약속 확정</span><b>양쪽 확정</b>상단 바 고정, 채팅 목록 배지, 하루 전 알림. 예약금 보냈어요/받았어요 체크.</div>
+    <span class="arrow">→</span>
+    <div class="step"><span class="lbl st ok">오늘</span><b>연주 당일</b>약속 3시간 뒤 "잘 마쳤나요?" 카드 자동 등장.</div>
+    <span class="arrow">→</span>
+    <div class="step"><span class="lbl st wait">완료</span><b>후기</b>양쪽이 완료를 누르면 후기 작성 → 음표 등급 반영.</div>
+    <span class="arrow">→</span>
+    <div class="step" style="border-color:#F5A3A0;background:#FFF8F7"><span class="lbl" style="background:#FFF1F0;color:#B4403A">문제 접수</span><b>노쇼·미지급</b>확정 카드와 체크 기록으로 운영진이 판단. 확인되면 프로필에 기록.</div>
+  </div>
+  <div class="rules">
+    <div><b>취소 규칙 (기본값)</b><br>3일 전까지: 예약금 전액 반환<br>3일 이내 구인자 취소: 예약금은 반주자 몫<br>반주자 취소·노쇼: 예약금 전액 반환</div>
+    <div><b>반모가 하는 일 / 안 하는 일</b><br>하는 일: 약속 기록, 확정 확인, 알림, 분쟁 시 기록 제공<br>안 하는 일: 돈 보관·송금 (나중에 PG 에스크로로 확장)</div>
+    <div><b>칩 하나 더: 채팅 목록</b><br>채팅 목록 상대 이름 옆에 '약속 확정 12/20' 작은 배지.<br>공고 상세에는 확정 시 '반주자 구함 → 구인 완료' 자동 변경도 가능.</div>
+  </div>
+</div>
+</body>
+</html>

@@ -2,7 +2,7 @@
 // 추후 필요시 register/login 주석 해제
 
 import { Body, Controller, Get, HttpCode, Post, UseGuards } from '@nestjs/common';
-import { IsEmail, IsString } from 'class-validator';
+import { IsEmail, IsString, IsUUID } from 'class-validator';
 import { AuthGuard } from '@nestjs/passport';
 import { AuthService } from './auth.service';
 import { CurrentUser } from './current-user.decorator';
@@ -16,6 +16,11 @@ class KakaoLoginDto {
 class KakaoCallbackDto {
   @IsString()
   code: string;
+}
+
+class DevLoginDto {
+  @IsUUID()
+  userId: string;
 }
 
 class AdminLoginDto {
@@ -53,6 +58,24 @@ export class AuthController {
   // 비밀번호 찾기 비활성화
   // @Post('forgot-password')
   // async forgotPassword(@Body() dto: { username: string; email: string }) { ... }
+
+  /** 개발용 바로 로그인 — 로컬 개발 환경에서만 동작 (아니면 404) */
+  @Get('dev-login/users')
+  devLoginUsers() {
+    return this.authService.devLoginUsers();
+  }
+
+  @Post('dev-login')
+  @HttpCode(200)
+  devLogin(@Body() body: DevLoginDto) {
+    return this.authService.devLogin(body.userId);
+  }
+
+  @Post('dev-login/signup')
+  @HttpCode(200)
+  devSignup() {
+    return this.authService.devSignup();
+  }
 
   /** 카카오 AccessToken 방식 (레거시) */
   @Post('kakao')

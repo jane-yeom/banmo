@@ -16,8 +16,7 @@ import { useCreateChatRoom } from '@/hooks/useChat';
 import { useAuthStore } from '@/store/auth.store';
 import apiClient from '@/lib/axios';
 import NoteGradeBadge from '@/components/common/NoteGradeBadge';
-import PayBadge from '@/components/common/PayBadge';
-import StatusBadge, { postStatusBadge } from '@/components/common/StatusBadge';
+import StatusBadge from '@/components/common/StatusBadge';
 import LoginGate from '@/components/common/LoginGate';
 import PostInquiries from '@/components/post/PostInquiries';
 import { StaffBadge, GradeText } from '@/components/common/GradeStaff';
@@ -48,14 +47,20 @@ function ApplyModal({
 }) {
   const [message, setMessage] = useState('');
   const [done, setDone] = useState(false);
+  const qc = useQueryClient();
 
   const applyMutation = useMutation({
     mutationFn: () => apiClient.post('/applications', { postId, message }),
     onSuccess: () => {
-      toast.success('지원이 완료되었습니다');
       setDone(true);
+      qc.invalidateQueries({ queryKey: ['myApplications'] });
     },
-    onError: () => toast.error('오류가 발생했습니다. 다시 시도해주세요'),
+    onError: (e: any) => {
+      // 이미 지원했으면 버튼도 '지원 완료'로 바뀌게 목록을 다시 불러옴
+      if (e?.response?.status === 409) qc.invalidateQueries({ queryKey: ['myApplications'] });
+      toast.error(e?.response?.data?.message || '오류가 발생했습니다. 다시 시도해주세요');
+      if (e?.response?.status === 409) onClose();
+    },
   });
 
   if (done) {
@@ -155,6 +160,35 @@ export default function JobDetailPage() {
       ).then((r) => r.data),
     enabled: !!user && !!post && user.id === post.author.id,
   });
+
+  // 내가 이미 지원한 공고인지 (지원 버튼을 '지원 완료'로)
+  const { data: myApplications } = useQuery({
+    queryKey: ['myApplications'],
+    queryFn: () => apiClient.get<{ postId?: string; post?: { id: string } }[]>('/applications/my').then((r) => r.data),
+    enabled: !!user && !!post && user.id !== post.author.id,
+  });
+  const applied = !!myApplications?.some((a) => (a.postId ?? a.post?.id) === id);
+
+  // 로그인 안 한 채 '지원하기'를 눌렀다면, 로그인 뒤 지원 창을 바로 열어 줌
+  const [pendingApply, setPendingApply] = useState(false);
+  useEffect(() => {
+    if (!pendingApply || !user || !post) return;
+    if (user.id === post.author.id) { setPendingApply(false); return; }
+    if (myApplications === undefined) return; // 지원 여부 확인될 때까지
+    setPendingApply(false);
+    if (applied) toast('이미 지원한 공고예요');
+    else setShowApply(true);
+  }, [pendingApply, user, post, myApplications, applied]);
+
+  // 지원자와 채팅: 지원할 때 만들어진 채팅방으로 (없으면 새로)
+  const chatWithApplicant = async (applicantId: string) => {
+    try {
+      const room = await createRoom.mutateAsync({ receiverId: applicantId, postId: id });
+      router.push(`/chat/${room.id}`);
+    } catch (err: any) {
+      toast.error(err?.response?.data?.message ?? '채팅방을 열 수 없어요');
+    }
+  };
 
   // 찜 여부 조회
   const { data: favData } = useQuery({
@@ -324,17 +358,30 @@ export default function JobDetailPage() {
       <SubHeader
         title="공고 상세"
         rightElement={
-          <button onClick={handleShare} style={{
-            background: 'none', border: 'none',
-            cursor: 'pointer', padding: 4,
-            display: 'flex', alignItems: 'center',
-          }}>
-            <Share2 size={22} color="#6B7280" strokeWidth={1.8} />
-          </button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+            {!isOwner && (
+              <button
+                onClick={handleFavorite}
+                disabled={favMutation.isPending}
+                aria-label={isFavorite ? '즐겨찾기 해제' : '즐겨찾기'}
+                aria-pressed={!!isFavorite}
+                style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 6, display: 'flex' }}
+              >
+                <Heart size={22} strokeWidth={1.9} color={isFavorite ? '#E8789A' : '#171719'} fill={isFavorite ? '#E8789A' : 'none'} />
+              </button>
+            )}
+            <button onClick={handleShare} aria-label="공유" style={{
+              background: 'none', border: 'none',
+              cursor: 'pointer', padding: 6,
+              display: 'flex', alignItems: 'center',
+            }}>
+              <Share2 size={21} color="#171719" strokeWidth={1.9} />
+            </button>
+          </div>
         }
       />
 
-      <div className="mx-auto max-w-3xl px-4 py-8">
+      <div className="mx-auto max-w-3xl px-5 pt-6" style={{ paddingBottom: isOwner ? 32 : 120 }}>
 
         {/* 거래완료 배지 */}
         {(post as any).isCompleted && (
@@ -344,93 +391,79 @@ export default function JobDetailPage() {
         )}
 
         {/* 카테고리 + 상태 */}
-        <div className="flex items-center gap-2 mb-3">
-          <span className="rounded-full px-3 py-1 text-sm font-medium" style={{ background: '#F4F4F5', color: '#1C1C1C' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 12 }}>
+          <span style={{ display: 'inline-flex', alignItems: 'center', height: 28, padding: '0 11px', borderRadius: 8, background: '#F1F2F4', color: '#171719', fontSize: 13, fontWeight: 600 }}>
             {CATEGORY_LABEL[post.category] ?? post.category}
           </span>
-          {/* TODO: 유료 기능 활성화시 주석 해제 (프리미엄 배지)
-          {post.isPremium && (
-            <span className="rounded-full bg-amber-400 px-3 py-1 text-sm font-bold text-white">
-              프리미엄
-            </span>
-          )}
-          */}
-          <StatusBadge status={postStatusBadge(post.status)} style={{ marginLeft: 'auto' }} />
+          <span style={{
+            display: 'inline-flex', alignItems: 'center', height: 28, padding: '0 10px', borderRadius: 8,
+            fontSize: 12.5, fontWeight: 700,
+            background: post.status === 'ACTIVE' ? '#171719' : '#E1E2E4',
+            color: post.status === 'ACTIVE' ? '#FFFFFF' : '#70737C',
+          }}>
+            {post.status === 'ACTIVE' ? '모집중' : post.status === 'CLOSED' ? '마감' : '숨김'}
+          </span>
         </div>
 
-        {/* 제목 + 찜 버튼 */}
-        <div className="flex items-start gap-3 mb-4">
-          <div className="flex-1">
-            <h1 className={`text-2xl font-bold ${post.status === 'CLOSED' ? 'text-gray-400 line-through' : 'text-gray-900'}`}>{post.title}</h1>
-            {(post as any).isEdited && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginTop: 6 }}>
-                <StatusBadge
-                  status="EDITED"
-                  label={(post as any).editedAt ? `수정됨 · ${new Date((post as any).editedAt).toLocaleDateString('ko-KR')}` : '수정됨'}
-                />
-              </div>
-            )}
-          </div>
-          {user && !isOwner && (
-            <button
-              onClick={handleFavorite}
-              disabled={favMutation.isPending}
-              className="flex-shrink-0 transition-transform hover:scale-110 disabled:opacity-60"
-              title={isFavorite ? '찜 취소' : '찜하기'}
-              style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 4 }}
-            >
-              <Heart
-                size={22}
-                strokeWidth={1.8}
-                color={isFavorite ? '#E8789A' : '#9CA3AF'}
-                fill={isFavorite ? '#E8789A' : 'none'}
-              />
-            </button>
+        {/* 제목 */}
+        <h1 style={{
+          fontSize: 23, fontWeight: 800, lineHeight: 1.38, letterSpacing: '-0.3px', margin: 0,
+          color: post.status === 'CLOSED' ? '#989BA2' : '#171719', textDecoration: post.status === 'CLOSED' ? 'line-through' : 'none', wordBreak: 'keep-all',
+        }}>
+          {post.title}
+        </h1>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 8, fontSize: 13, color: '#70737C' }}>
+          <Calendar size={14} strokeWidth={1.9} />
+          {new Date(post.createdAt).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' })}
+          <span>·</span>
+          <Eye size={14} strokeWidth={1.9} />
+          {post.viewCount.toLocaleString()}
+          {(post as any).isEdited && (
+            <span>· 수정됨{(post as any).editedAt ? ` ${new Date((post as any).editedAt).toLocaleDateString('ko-KR', { month: 'numeric', day: 'numeric' })}` : ''}</span>
           )}
         </div>
 
         {/* 마감된 공고 안내 */}
         {post.status === 'CLOSED' && (
-          <div style={{
-            background: '#F3F4F6', border: '1px solid #E5E7EB',
-            borderRadius: 12, padding: '12px 16px', marginBottom: 20,
-            display: 'flex', alignItems: 'center', gap: 8,
-          }}>
-            <span style={{ fontSize: 13, color: '#9CA3AF' }}>이 공고는 마감되었습니다. 더 이상 지원을 받지 않습니다.</span>
+          <div style={{ background: '#F4F4F5', borderRadius: 12, padding: '12px 16px', marginTop: 16, fontSize: 14, color: '#37383C', fontWeight: 500 }}>
+            이 공고는 마감되었어요. 더 이상 지원을 받지 않아요.
           </div>
         )}
 
         <LoginGate>
-        {/* 페이 */}
-        <div className="mb-6 rounded-2xl p-5" style={{
-          background: post.status === 'CLOSED' ? '#F9FAFB' : '#F4F4F5',
-          border: `1px solid ${post.status === 'CLOSED' ? '#E5E7EB' : '#EAEBEC'}`,
+        {/* 요약 카드: 급여 + 지역·악기 */}
+        <div style={{
+          marginTop: 20, border: `1.5px solid ${post.status === 'CLOSED' ? '#D7D8DB' : '#171719'}`, borderRadius: 18, overflow: 'hidden',
           opacity: post.status === 'CLOSED' ? 0.6 : 1,
         }}>
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wide" style={{ color: post.status === 'CLOSED' ? '#9CA3AF' : '#1C1C1C' }}>급여 조건</p>
-          {(post as any).payText ? (
-            <p className={`text-sm font-semibold ${post.status === 'CLOSED' ? 'text-gray-400 line-through' : 'text-gray-800'}`}>{(post as any).payText}</p>
-          ) : (
-            <PayBadge payType={post.payType} payMin={post.payMin} payMax={post.payMax ?? undefined} />
-          )}
-        </div>
-
-        {/* 기본 정보 */}
-        <div className="mb-6 grid grid-cols-2 gap-3" style={{ opacity: post.status === 'CLOSED' ? 0.5 : 1 }}>
-          <InfoItem icon={MapPin} label="지역" value={post.region ?? '미정'} />
-          <InfoItem icon={Music} label="악기" value={post.instruments?.join(', ') || '미정'} />
-          <InfoItem icon={Eye} label="조회수" value={`${post.viewCount.toLocaleString()}회`} />
-          <InfoItem icon={Calendar} label="등록일" value={new Date(post.createdAt).toLocaleDateString('ko-KR')} />
+          <div style={{ padding: '16px 18px 14px' }}>
+            <div style={{ fontSize: 13, fontWeight: 700, color: '#37383C' }}>{payHeading(post)}</div>
+            <div style={{
+              fontSize: 26, fontWeight: 800, letterSpacing: '-0.4px', color: '#171719', marginTop: 2, lineHeight: 1.3,
+              textDecoration: post.status === 'CLOSED' ? 'line-through' : 'none', wordBreak: 'keep-all',
+            }}>
+              {payValue(post)}
+            </div>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', borderTop: '1px solid #E1E2E4' }}>
+            <SummaryCell icon={MapPin} label="지역" value={post.region ?? '미정'} />
+            <SummaryCell icon={Music} label="악기" value={post.instruments?.filter(Boolean).join(' · ') || '미정'} divider />
+          </div>
         </div>
 
         {/* 상세 내용 */}
-        <div className="mb-8 rounded-xl border bg-white p-5" style={{
-          borderColor: post.status === 'CLOSED' ? '#E5E7EB' : '#F3F4F6',
-          opacity: post.status === 'CLOSED' ? 0.5 : 1,
-        }}>
-          <p className="mb-3 text-sm font-semibold text-gray-500">상세 내용</p>
-          <p className={`text-sm whitespace-pre-wrap leading-relaxed ${post.status === 'CLOSED' ? 'text-gray-400 line-through' : 'text-gray-700'}`}>{post.content}</p>
-        </div>
+        <section style={{ marginTop: 26, paddingTop: 22, borderTop: '1px solid #E1E2E4', marginBottom: 28, opacity: post.status === 'CLOSED' ? 0.6 : 1 }}>
+          <h2 style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 17, fontWeight: 800, color: '#171719', margin: '0 0 12px', letterSpacing: '-0.2px' }}>
+            <span aria-hidden="true" style={{ width: 4, height: 17, borderRadius: 2, background: '#171719' }} />
+            상세 내용
+          </h2>
+          <p style={{
+            fontSize: 17, lineHeight: 1.8, color: post.status === 'CLOSED' ? '#70737C' : '#2A2B2F', margin: 0,
+            whiteSpace: 'pre-wrap', wordBreak: 'keep-all', overflowWrap: 'anywhere',
+          }}>
+            {post.content}
+          </p>
+        </section>
 
         {/* 이미지 */}
         {post.imageUrls?.filter(Boolean).length > 0 && (
@@ -440,17 +473,18 @@ export default function JobDetailPage() {
         )}
 
         {/* 작성자 프로필 */}
-        <div className="mb-8 flex items-center gap-4 rounded-xl border border-gray-100 bg-white p-4">
+        <div className="mb-8 flex items-center gap-4 rounded-2xl bg-white p-4" style={{ border: '1px solid #E1E2E4' }}>
           <StaffBadge grade={post.author.noteGrade} score={post.author.trustScore} size={52} />
           <div className="flex-1 min-w-0">
-            <p className="font-semibold text-gray-900">{post.author.nickname ?? '익명'}</p>
+            <p style={{ fontSize: 16, fontWeight: 700, color: '#171719', margin: 0 }}>{post.author.nickname ?? '익명'}</p>
             <div className="mt-1">
               <GradeText grade={post.author.noteGrade} score={post.author.trustScore} />
             </div>
           </div>
           <Link
             href={`/profile/${post.author.id}`}
-            className="flex-shrink-0 text-sm hover:underline" style={{ color: '#1C1C1C' }}
+            className="flex-shrink-0"
+            style={{ fontSize: 13, fontWeight: 600, color: '#171719', border: '1px solid #D7D8DB', borderRadius: 99, padding: '7px 12px', textDecoration: 'none' }}
           >
             프로필 보기
           </Link>
@@ -503,21 +537,22 @@ export default function JobDetailPage() {
                           padding: '14px 16px',
                         }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                            <Link href={`/profile/${app.applicant.id}`} aria-label={`${app.applicant.nickname ?? '지원자'} 프로필`} style={{ display: 'flex', alignItems: 'center', gap: 12, flex: 1, minWidth: 0, textDecoration: 'none' }}>
                             <Avatar grade={(app.applicant as any).noteGrade} score={(app.applicant as any).trustScore} size={40} />
                             <div style={{ flex: 1, minWidth: 0 }}>
-                              <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                                <p style={{ fontWeight: 600, fontSize: 14, color: '#1A1A1A' }}>{app.applicant.nickname ?? '익명'}</p>
-                                {isAccepted && (
-                                  <StatusBadge status="ADOPTED" />
-                                )}
-                              </div>
+                              <p style={{ fontWeight: 600, fontSize: 14, color: '#1A1A1A', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{app.applicant.nickname ?? '익명'}</p>
+                              {/* 이름이 잘리지 않게 배지는 이름 아래 */}
+                              {isAccepted && (
+                                <div style={{ marginTop: 3 }}><StatusBadge status="ADOPTED" /></div>
+                              )}
                               {app.message && (
                                 <p style={{ fontSize: 12, color: '#6B7280', marginTop: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                                   {app.message}
                                 </p>
                               )}
                             </div>
-                            <div style={{ display: 'flex', gap: 8, flexShrink: 0 }}>
+                            </Link>
+                            <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
                               {!isAccepted && (
                                 <button
                                   onClick={() => {
@@ -540,12 +575,13 @@ export default function JobDetailPage() {
                               }}>
                                 이력서
                               </button>
-                              <Link
-                                href={`/profile/${app.applicant.id}`}
-                                style={{ padding: '6px 12px', borderRadius: 8, fontSize: 12, fontWeight: 600, border: '1px solid #D1D5DB', color: '#374151', textDecoration: 'none' }}
+                              <button
+                                onClick={() => chatWithApplicant(app.applicant.id)}
+                                disabled={createRoom.isPending}
+                                style={{ padding: '6px 12px', borderRadius: 8, fontSize: 12, fontWeight: 600, border: '1px solid #D1D5DB', background: 'white', color: '#374151', cursor: 'pointer' }}
                               >
-                                프로필
-                              </Link>
+                                채팅
+                              </button>
                             </div>
                           </div>
                         </div>
@@ -631,28 +667,6 @@ export default function JobDetailPage() {
           </div>
         ) : (
           <div>
-            <div className="flex gap-3">
-              <button
-                onClick={handleChat}
-                disabled={createRoom.isPending || post.status === 'CLOSED'}
-                className="flex-1 rounded-xl py-3.5 text-base font-semibold transition-colors disabled:opacity-60"
-                style={{ background: post.status === 'CLOSED' ? '#F4F4F5' : '#37383C', color: post.status === 'CLOSED' ? '#C2C4C8' : '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}
-              >
-                {post.status === 'CLOSED' ? '마감된 공고' : <><MessageCircle size={18} strokeWidth={2} /> 채팅하기</>}
-              </button>
-              {canApply && post.status !== 'CLOSED' && (
-                <button
-                  onClick={() => {
-                    if (!user) { useLoginSheet.getState().show('지원하려면 로그인이 필요해요'); return; }
-                    setShowApply(true);
-                  }}
-                  className="flex-1 rounded-xl py-3.5 text-base font-semibold transition-colors"
-                  style={{ background: '#F1F2F4', color: '#37383C', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}
-                >
-                  <Send size={16} strokeWidth={2} /> 지원하기
-                </button>
-              )}
-            </div>
             {user && (
               <button
                 onClick={() => setShowReport(true)}
@@ -662,7 +676,7 @@ export default function JobDetailPage() {
                   border: 'none', cursor: 'pointer',
                   display: 'flex', alignItems: 'center',
                   justifyContent: 'center', gap: 4,
-                  fontSize: 12, color: '#9CA3AF',
+                  fontSize: 13, color: '#70737C',
                 }}
               >
                 <AlertCircle size={13} strokeWidth={1.8} /> 이 공고 신고하기
@@ -675,24 +689,81 @@ export default function JobDetailPage() {
         <PostInquiries postId={post.id} isOwner={isOwner} />
         </LoginGate>
       </div>
+
+      {/* 채팅·지원 버튼: 화면 아래 고정 (비로그인도 눌러서 로그인 시트로) */}
+      {!isOwner && (
+        <div style={{
+          position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 40,
+          background: 'rgba(255,255,255,0.96)', borderTop: '1px solid #F1F2F4',
+          WebkitBackdropFilter: 'blur(12px)', backdropFilter: 'blur(12px)',
+          padding: '12px 16px calc(env(safe-area-inset-bottom) + 12px)',
+        }}>
+          <div style={{ display: 'flex', gap: 8, maxWidth: 768, margin: '0 auto' }}>
+            <button
+              onClick={handleChat}
+              disabled={createRoom.isPending || post.status === 'CLOSED'}
+              style={{
+                flex: 1, height: 52, borderRadius: 14, border: 'none', cursor: post.status === 'CLOSED' ? 'default' : 'pointer',
+                background: post.status === 'CLOSED' ? '#F1F2F4' : '#171719', color: post.status === 'CLOSED' ? '#989BA2' : '#FFFFFF',
+                fontSize: 16, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
+              }}
+            >
+              {post.status === 'CLOSED' ? '마감된 공고' : <><MessageCircle size={19} strokeWidth={2} /> 채팅하기</>}
+            </button>
+            {canApply && post.status !== 'CLOSED' && (
+              <button
+                onClick={() => {
+                  if (!user) { setPendingApply(true); useLoginSheet.getState().show('지원하려면 로그인이 필요해요'); return; }
+                  if (applied) return;
+                  setShowApply(true);
+                }}
+                disabled={applied}
+                aria-label={applied ? '이미 지원한 공고' : '지원하기'}
+                style={{
+                  flex: 1, height: 52, borderRadius: 14, border: 'none', cursor: applied ? 'default' : 'pointer',
+                  background: '#F1F2F4', color: applied ? '#70737C' : '#171719',
+                  fontSize: 16, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
+                }}
+              >
+                {applied
+                  ? <><CheckCircle size={17} strokeWidth={2} /> 지원 완료</>
+                  : <><Send size={17} strokeWidth={2} /> 지원하기</>}
+              </button>
+            )}
+          </div>
+        </div>
+      )}
     </>
   );
 }
 
-function InfoItem({ icon: Icon, label, value, color = '#1C1C1C' }: { icon: React.ElementType; label: string; value: string; color?: string }) {
+const PAY_LABEL: Record<string, string> = { HOURLY: '시급', PER_SESSION: '회당', MONTHLY: '월급', NEGOTIABLE: '급여' };
+
+function won(n: number) {
+  if (n >= 10000) return `${(n / 10000).toFixed(n % 10000 === 0 ? 0 : 1)}만원`;
+  return `${n.toLocaleString()}원`;
+}
+
+/** 요약 카드 위쪽 작은 글씨: 직접 적은 급여 문구가 있으면 "급여", 아니면 시급·회당·월급 */
+function payHeading(post: any): string {
+  return post.payText ? '급여' : PAY_LABEL[post.payType] ?? '급여';
+}
+
+/** 요약 카드 큰 글씨 */
+function payValue(post: any): string {
+  if (post.payText) return post.payText;
+  if (post.payType === 'NEGOTIABLE') return '협의';
+  const min = won(post.payMin);
+  return post.payMax && post.payMax !== post.payMin ? `${min} ~ ${won(post.payMax)}` : min;
+}
+
+function SummaryCell({ icon: Icon, label, value, divider }: { icon: React.ElementType; label: string; value: string; divider?: boolean }) {
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 12 }} className="rounded-xl border border-gray-100 bg-white p-3">
-      <div style={{
-        width: 34, height: 34, background: '#F4F4F5',
-        borderRadius: 10, display: 'flex',
-        alignItems: 'center', justifyContent: 'center',
-        flexShrink: 0,
-      }}>
-        <Icon size={17} strokeWidth={1.8} color={color} />
-      </div>
-      <div>
-        <div style={{ fontSize: 11, color: '#9CA3AF' }}>{label}</div>
-        <div style={{ fontSize: 14, fontWeight: 500, color: '#1A1A1A' }}>{value}</div>
+    <div style={{ display: 'flex', gap: 9, alignItems: 'flex-start', padding: '12px 18px', borderLeft: divider ? '1px solid #E1E2E4' : 'none', minWidth: 0 }}>
+      <Icon size={18} strokeWidth={1.9} color="#171719" style={{ marginTop: 2, flexShrink: 0 }} />
+      <div style={{ minWidth: 0 }}>
+        <div style={{ fontSize: 12, fontWeight: 600, color: '#70737C' }}>{label}</div>
+        <div style={{ fontSize: 15, fontWeight: 700, color: '#171719', wordBreak: 'keep-all' }}>{value}</div>
       </div>
     </div>
   );

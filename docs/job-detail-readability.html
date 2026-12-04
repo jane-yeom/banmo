@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>공고 상세 가독성 시안</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Noto Sans KR', sans-serif; background: #ECEDEF; color: #171719; padding: 36px 32px; width: 1660px; -webkit-font-smoothing: antialiased; }
+  h1.page { font-size: 22px; font-weight: 700; }
+  .lead { font-size: 13px; color: #70737C; margin: 6px 0 24px; }
+  .row { display: flex; gap: 26px; align-items: flex-start; }
+  .col { width: 375px; }
+  .cap { font-size: 15px; font-weight: 700; height: 56px; }
+  .cap small { display: block; font-size: 12px; font-weight: 400; color: #70737C; margin-top: 3px; line-height: 1.5; }
+  .cap.now { color: #70737C; }
+  .phone { position: relative; width: 375px; height: 960px; background: #fff; border-radius: 36px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,.10), 0 0 0 1px rgba(0,0,0,.05); }
+  .ico { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .sub { height: 52px; display: flex; align-items: center; gap: 6px; padding: 0 12px; border-bottom: 1px solid #F1F2F4; }
+  .sub b { font-size: 17px; font-weight: 700; flex: 1; }
+  .body { padding: 22px 20px 0; }
+  .cta { position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 16px 26px; background: #fff; border-top: 1px solid #F1F2F4; display: flex; gap: 8px; }
+  .btn { flex: 1; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 16px; font-weight: 700; }
+  .btn.dark { background: #171719; color: #fff; }
+  .btn.gray { background: #F1F2F4; color: #171719; }
+  .note { font-size: 12.5px; color: #37383C; line-height: 1.7; margin-top: 12px; }
+  .note b { color: #171719; }
+  .foot { margin-top: 22px; background: #fff; border-radius: 14px; padding: 16px 18px; font-size: 13px; line-height: 1.8; color: #37383C; }
+  .foot b { color: #171719; }
+
+  /* 지금 */
+  .n-chip { display: inline-block; font-size: 13px; padding: 4px 12px; border-radius: 99px; background: #F4F4F5; color: #1C1C1C; }
+  .n-status { font-size: 11px; font-weight: 600; border: 1px solid #1C1C1C; border-radius: 99px; padding: 2px 8px; }
+  .n-title { font-size: 22px; font-weight: 700; line-height: 1.35; margin: 12px 0 16px; color: #111827; }
+  .n-pay { background: #F4F4F5; border: 1px solid #EAEBEC; border-radius: 16px; padding: 18px; margin-bottom: 20px; }
+  .n-pay p:first-child { font-size: 11px; font-weight: 600; margin-bottom: 8px; color: #1C1C1C; }
+  .n-pay p:last-child { font-size: 14px; font-weight: 600; color: #1F2937; }
+  .n-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+  .n-info { display: flex; align-items: center; gap: 10px; border: 1px solid #F3F4F6; border-radius: 12px; padding: 10px; }
+  .n-info i { width: 32px; height: 32px; border-radius: 9px; background: #F4F4F5; display: grid; place-items: center; color: #1C1C1C; }
+  .n-info i .ico { width: 16px; height: 16px; }
+  .n-info span { display: block; font-size: 11px; color: #9CA3AF; }
+  .n-info strong { font-size: 13.5px; font-weight: 500; color: #1A1A1A; }
+  .n-content { border: 1px solid #F3F4F6; border-radius: 12px; padding: 18px; }
+  .n-content h3 { font-size: 14px; font-weight: 600; color: #6B7280; margin-bottom: 10px; }
+  .n-content p { font-size: 14px; line-height: 1.65; color: #374151; white-space: pre-wrap; }
+
+  /* 공통 새 토큰 */
+  .chip { display: inline-flex; align-items: center; height: 28px; padding: 0 11px; border-radius: 8px; background: #F1F2F4; color: #171719; font-size: 13px; font-weight: 600; }
+  .status { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 10px; border-radius: 8px; background: #171719; color: #fff; font-size: 12.5px; font-weight: 700; }
+  .title { font-size: 23px; font-weight: 800; line-height: 1.38; letter-spacing: -0.3px; color: #171719; }
+  .meta { font-size: 13px; color: #70737C; margin-top: 8px; display: flex; gap: 6px; align-items: center; }
+  .meta .ico { width: 14px; height: 14px; }
+  .h { font-size: 17px; font-weight: 800; color: #171719; margin-bottom: 12px; letter-spacing: -0.2px; }
+  .content { font-size: 17px; line-height: 1.8; color: #2A2B2F; white-space: pre-wrap; word-break: keep-all; }
+  .author { display: flex; align-items: center; gap: 12px; }
+  .staff { width: 46px; height: 46px; border-radius: 50%; background: #F4F4F5; border: 1px solid #E1E2E4; display: grid; place-items: center; font-size: 20px; }
+  .author b { font-size: 16px; font-weight: 700; display: block; }
+  .author small { font-size: 13px; color: #37383C; }
+  .author a { margin-left: auto; font-size: 13px; font-weight: 600; color: #171719; border: 1px solid #D7D8DB; border-radius: 99px; padding: 7px 12px; }
+
+  /* A: 정보표 */
+  .a-pay { margin: 20px 0 0; }
+  .a-pay span { font-size: 13px; font-weight: 600; color: #70737C; }
+  .a-pay strong { display: block; font-size: 28px; font-weight: 800; letter-spacing: -0.5px; margin-top: 2px; }
+  .a-pay em { font-style: normal; font-size: 14px; font-weight: 600; color: #37383C; margin-left: 6px; }
+  .a-table { margin-top: 18px; border-top: 1px solid #E1E2E4; }
+  .a-table div { display: flex; padding: 13px 0; border-bottom: 1px solid #F1F2F4; font-size: 15px; }
+  .a-table dt { width: 76px; color: #70737C; font-weight: 500; flex: none; }
+  .a-table dd { color: #171719; font-weight: 600; }
+  .sep { height: 10px; background: #F4F4F5; margin: 22px -20px; }
+
+  /* B: 요약 카드 */
+  .b-card { margin-top: 20px; border: 1.5px solid #171719; border-radius: 18px; overflow: hidden; }
+  .b-pay { padding: 16px 18px 14px; }
+  .b-pay span { font-size: 13px; font-weight: 700; color: #37383C; }
+  .b-pay strong { display: block; font-size: 26px; font-weight: 800; margin-top: 2px; letter-spacing: -0.4px; }
+  .b-grid { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid #E1E2E4; }
+  .b-grid > div { padding: 12px 18px; display: flex; gap: 9px; align-items: flex-start; }
+  .b-grid > div:nth-child(odd) { border-right: 1px solid #E1E2E4; }
+  .b-grid > div:nth-child(n+3) { border-top: 1px solid #E1E2E4; }
+  .b-grid .ico { width: 18px; height: 18px; color: #171719; margin-top: 2px; }
+  .b-grid span { display: block; font-size: 12px; font-weight: 600; color: #70737C; }
+  .b-grid strong { font-size: 15px; font-weight: 700; }
+  .b-sec { margin-top: 26px; padding-top: 22px; border-top: 1px solid #E1E2E4; }
+  .b-sec .h { display: flex; align-items: center; gap: 8px; }
+  .b-sec .h::before { content: ''; width: 4px; height: 17px; border-radius: 2px; background: #171719; }
+
+  /* C: 핵심 칩 + 본문 */
+  .c-author { margin-top: 16px; padding: 12px 14px; background: #F7F7F8; border-radius: 14px; }
+  .c-author .staff { width: 40px; height: 40px; background: #fff; font-size: 17px; }
+  .c-author b { font-size: 15px; }
+  .c-author a { background: #fff; }
+  .c-facts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .c-fact { display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 13px; border-radius: 12px; border: 1px solid #D7D8DB; font-size: 15px; font-weight: 600; color: #171719; }
+  .c-fact .ico { width: 17px; height: 17px; }
+  .c-fact.pay { background: #171719; border-color: #171719; color: #fff; font-weight: 800; }
+  .c-body { margin-top: 24px; }
+  .c-body .content { font-size: 17.5px; }
+  .c-body ul { list-style: none; margin: 14px 0; padding: 14px 16px; background: #F7F7F8; border-radius: 14px; }
+  .c-body li { font-size: 16px; line-height: 1.65; color: #171719; padding-left: 14px; position: relative; font-weight: 500; }
+  .c-body li + li { margin-top: 6px; }
+  .c-body li::before { content: ''; position: absolute; left: 0; top: 11px; width: 5px; height: 5px; border-radius: 50%; background: #171719; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="back" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></symbol>
+  <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="music" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
+  <symbol id="cal" viewBox="0 0 24 24"><path d="M8 2v4M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></symbol>
+  <symbol id="eye" viewBox="0 0 24 24"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="chat" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol>
+  <symbol id="send" viewBox="0 0 24 24"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></symbol>
+  <symbol id="heart" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></symbol>
+</svg>
+
+<h1 class="page">공고 상세 · 가독성 시안</h1>
+<p class="lead">맨 왼쪽이 지금 화면이에요. 세 시안 모두 회색 글자를 진하게, 상세 내용 글자를 14px → 17px로 키웠어요. 하단 버튼은 화면 아래에 고정돼요.</p>
+
+<div class="row">
+  <!-- 지금 -->
+  <div class="col">
+    <div class="cap now">지금<small>라벨·본문이 연한 회색, 본문 14px, 칸마다 테두리</small></div>
+    <div class="phone">
+      <div class="sub"><svg class="ico" style="width:24px;height:24px"><use href="#back"/></svg><b>공고 상세</b><svg class="ico" style="color:#6B7280"><use href="#share"/></svg></div>
+      <div class="body" style="padding-top:26px">
+        <div style="display:flex;justify-content:space-between;align-items:center"><span class="n-chip">반주자 구함</span><span class="n-status">✓ 모집중</span></div>
+        <div class="n-title">송파 잠실 교회 성가대 반주자 모십니다 (주 1회 + 연습)</div>
+        <div class="n-pay"><p>급여 조건</p><p>월 60만원</p></div>
+        <div class="n-grid">
+          <div class="n-info"><i><svg class="ico"><use href="#pin"/></svg></i><div><span>지역</span><strong>서울 송파구</strong></div></div>
+          <div class="n-info"><i><svg class="ico"><use href="#music"/></svg></i><div><span>악기</span><strong>피아노</strong></div></div>
+          <div class="n-info"><i><svg class="ico"><use href="#eye"/></svg></i><div><span>조회수</span><strong>69회</strong></div></div>
+          <div class="n-info"><i><svg class="ico"><use href="#cal"/></svg></i><div><span>등록일</span><strong>2026. 12. 1.</strong></div></div>
+        </div>
+        <div class="n-content"><h3>상세 내용</h3><p>주일 오전 예배와 수요일 저녁 성가대 연습 반주해 주실 분을 찾습니다.
+
+- 주일 09:30 ~ 12:30, 수요일 20:00 ~ 21:30
+- 그랜드피아노 / 오르간 (오르간 가능자 우대)
+- 사례 월 60만원 (협의 가능)
+
+편하게 채팅 주세요. 1년 이상 함께하실 분 환영합니다.</p></div>
+      </div>
+      <div class="cta" style="position:absolute"><span class="btn dark" style="background:#37383C"><svg class="ico"><use href="#chat"/></svg>채팅하기</span><span class="btn gray" style="color:#37383C"><svg class="ico"><use href="#send"/></svg>지원하기</span></div>
+    </div>
+  </div>
+
+  <!-- A -->
+  <div class="col">
+    <div class="cap">A. 정보표형<small>급여를 크게, 나머지는 "라벨 · 값" 표로 한 줄씩</small></div>
+    <div class="phone">
+      <div class="sub"><svg class="ico" style="width:24px;height:24px"><use href="#back"/></svg><b>공고 상세</b><svg class="ico"><use href="#heart"/></svg><svg class="ico" style="margin-left:8px"><use href="#share"/></svg></div>
+      <div class="body">
+        <div style="display:flex;gap:6px"><span class="chip">반주자 구함</span><span class="status">모집중</span></div>
+        <div class="title" style="margin-top:12px">송파 잠실 교회 성가대 반주자 모십니다 (주 1회 + 연습)</div>
+        <div class="meta">최플루트 · 12월 1일 · 조회 69</div>
+        <div class="a-pay"><span>급여</span><strong>월 60만원<em>협의 가능</em></strong></div>
+        <dl class="a-table">
+          <div><dt>지역</dt><dd>서울 송파구 잠실동</dd></div>
+          <div><dt>악기</dt><dd>피아노 · 오르간</dd></div>
+          <div><dt>일정</dt><dd>주일 오전 · 수요일 저녁</dd></div>
+          <div><dt>등록일</dt><dd>2026년 12월 1일</dd></div>
+        </dl>
+        <div class="sep"></div>
+        <div class="h">상세 내용</div>
+        <p class="content">주일 오전 예배와 수요일 저녁 성가대 연습 반주해 주실 분을 찾습니다.
+
+- 주일 09:30 ~ 12:30, 수요일 20:00 ~ 21:30
+- 그랜드피아노 / 오르간 (오르간 가능자 우대)
+- 사례 월 60만원 (협의 가능)
+
+편하게 채팅 주세요. 1년 이상 함께하실 분 환영합니다.</p>
+      </div>
+      <div class="cta"><span class="btn dark"><svg class="ico"><use href="#chat"/></svg>채팅하기</span><span class="btn gray"><svg class="ico"><use href="#send"/></svg>지원하기</span></div>
+    </div>
+    <p class="note">채용 공고에서 익숙한 방식이라 <b>조건을 위에서 아래로 훑기</b> 좋아요. 테두리 상자가 사라져 화면이 가장 깔끔해요.</p>
+  </div>
+
+  <!-- B -->
+  <div class="col">
+    <div class="cap">B. 요약 카드형<small>핵심 조건을 진한 테두리 카드 하나에 모음</small></div>
+    <div class="phone">
+      <div class="sub"><svg class="ico" style="width:24px;height:24px"><use href="#back"/></svg><b>공고 상세</b><svg class="ico"><use href="#heart"/></svg><svg class="ico" style="margin-left:8px"><use href="#share"/></svg></div>
+      <div class="body">
+        <div style="display:flex;gap:6px"><span class="chip">반주자 구함</span><span class="status">모집중</span></div>
+        <div class="title" style="margin-top:12px">송파 잠실 교회 성가대 반주자 모십니다 (주 1회 + 연습)</div>
+        <div class="meta"><svg class="ico"><use href="#cal"/></svg>12월 1일 <span>·</span> <svg class="ico"><use href="#eye"/></svg>69</div>
+        <div class="b-card">
+          <div class="b-pay"><span>월급</span><strong>60만원 <small style="font-size:14px;font-weight:600;color:#37383C">· 협의 가능</small></strong></div>
+          <div class="b-grid">
+            <div><svg class="ico"><use href="#pin"/></svg><div><span>지역</span><strong>송파 잠실동</strong></div></div>
+            <div><svg class="ico"><use href="#music"/></svg><div><span>악기</span><strong>피아노·오르간</strong></div></div>
+            <div><svg class="ico"><use href="#clock"/></svg><div><span>일정</span><strong>주 1회 + 연습</strong></div></div>
+            <div><svg class="ico"><use href="#cal"/></svg><div><span>시작</span><strong>협의</strong></div></div>
+          </div>
+        </div>
+        <div class="b-sec">
+          <div class="h">상세 내용</div>
+          <p class="content">주일 오전 예배와 수요일 저녁 성가대 연습 반주해 주실 분을 찾습니다.
+
+- 주일 09:30 ~ 12:30, 수요일 20:00 ~ 21:30
+- 그랜드피아노 / 오르간 (오르간 가능자 우대)
+- 사례 월 60만원 (협의 가능)
+
+편하게 채팅 주세요.</p>
+        </div>
+      </div>
+      <div class="cta"><span class="btn dark"><svg class="ico"><use href="#chat"/></svg>채팅하기</span><span class="btn gray"><svg class="ico"><use href="#send"/></svg>지원하기</span></div>
+    </div>
+    <p class="note">핵심 조건이 <b>카드 한 장에 모여</b> 스크롤 없이 첫 화면에서 다 보여요. 지금 구조와 가장 비슷해서 바꾸기도 쉬워요.</p>
+  </div>
+
+  <!-- C -->
+  <div class="col">
+    <div class="cap">C. 핵심 칩 + 본문 집중형<small>조건은 큰 칩으로, 작성자는 위로, 본문 목록은 상자에</small></div>
+    <div class="phone">
+      <div class="sub"><svg class="ico" style="width:24px;height:24px"><use href="#back"/></svg><b>공고 상세</b><svg class="ico"><use href="#heart"/></svg><svg class="ico" style="margin-left:8px"><use href="#share"/></svg></div>
+      <div class="body">
+        <div style="display:flex;gap:6px"><span class="chip">반주자 구함</span><span class="status">모집중</span></div>
+        <div class="title" style="margin-top:12px">송파 잠실 교회 성가대 반주자 모십니다 (주 1회 + 연습)</div>
+        <div class="c-facts">
+          <span class="c-fact pay">월 60만원</span>
+          <span class="c-fact"><svg class="ico"><use href="#pin"/></svg>송파 잠실동</span>
+          <span class="c-fact"><svg class="ico"><use href="#music"/></svg>피아노·오르간</span>
+        </div>
+        <div class="author c-author"><div class="staff">♪</div><div><b>최플루트</b><small>8분음표 · 12월 1일 · 조회 69</small></div><a>프로필</a></div>
+        <div class="c-body">
+          <div class="h">상세 내용</div>
+          <p class="content">주일 오전 예배와 수요일 저녁 성가대 연습 반주해 주실 분을 찾습니다.</p>
+          <ul>
+            <li>주일 09:30 ~ 12:30, 수요일 20:00 ~ 21:30</li>
+            <li>그랜드피아노 / 오르간 (오르간 가능자 우대)</li>
+            <li>사례 월 60만원 (협의 가능)</li>
+          </ul>
+          <p class="content">편하게 채팅 주세요. 1년 이상 함께하실 분 환영합니다.</p>
+        </div>
+      </div>
+      <div class="cta"><span class="btn dark"><svg class="ico"><use href="#chat"/></svg>채팅하기</span><span class="btn gray"><svg class="ico"><use href="#send"/></svg>지원하기</span></div>
+    </div>
+    <p class="note">급여가 <b>검은 칩으로 가장 먼저 눈에</b> 들어오고, 본문이 글 읽듯 편해요. 작성자가 위에 있어 "누가 올린 공고인지" 바로 보여요.</p>
+  </div>
+</div>
+
+<div class="foot">
+  <b>세 시안 공통</b> · 라벨 #9CA3AF → #70737C, 값·본문 #171719·#2A2B2F로 진하게 · 상세 내용 14px → 17px, 줄간격 1.8 · 제목 23px 굵게 · 채팅/지원 버튼은 아래 고정.
+  <br><b>참고</b> · A·B·C의 "일정"·"시작"처럼 지금 공고에 따로 없는 항목은, 넣으려면 글쓰기에 입력 칸을 추가해야 해요. 넣지 않으면 그 칸만 빠져요.
+</div>
+</body>
+</html>

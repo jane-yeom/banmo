@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { X, Star } from 'lucide-react'
 import apiClient from '@/lib/axios'
 import toast from 'react-hot-toast'
+import { useEscape } from '@/hooks/useEscape'
 
 interface ReviewModalProps {
   revieweeId: string
@@ -13,6 +14,7 @@ interface ReviewModalProps {
 }
 
 export default function ReviewModal({ revieweeId, revieweeName, postId, onClose, onSuccess }: ReviewModalProps) {
+  useEscape(onClose)
   const [rating, setRating] = useState(0)
   const [hovered, setHovered] = useState(0)
   const [content, setContent] = useState('')

@@ -124,6 +124,7 @@ export default function ChatListPage() {
                         {other.nickname ?? '익명'}
                       </p>
                       <GradeText grade={other.noteGrade} score={(other as any).trustScore} style={{ fontSize: 12 }} />
+                      <BookingBadge booking={(room as any).activeBooking} />
                     </div>
                     <p className="text-xs text-gray-400 flex-shrink-0 ml-2">
                       {formatTime(room.lastMessageAt)}
@@ -156,5 +157,21 @@ export default function ChatListPage() {
     </div>
       <BottomNav />
     </>
+  );
+}
+
+/** 채팅 목록: 진행 중인 반주 약속 배지 (확정 12/20 · 약속 확인 대기) */
+function BookingBadge({ booking }: { booking?: { status: string; scheduledAt: string } | null }) {
+  if (!booking) return null;
+  const confirmed = booking.status === 'CONFIRMED';
+  const d = new Date(booking.scheduledAt);
+  return (
+    <span style={{
+      flexShrink: 0, height: 19, padding: '0 6px', borderRadius: 5, fontSize: 11, fontWeight: 700,
+      display: 'inline-flex', alignItems: 'center', whiteSpace: 'nowrap',
+      background: confirmed ? '#171719' : '#F1F2F4', color: confirmed ? '#fff' : '#37383C',
+    }}>
+      {confirmed ? `약속 확정 ${d.getMonth() + 1}/${d.getDate()}` : '약속 확인 대기'}
+    </span>
   );
 }

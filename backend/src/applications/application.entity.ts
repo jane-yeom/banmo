@@ -46,6 +46,10 @@ export class Application {
   })
   status: ApplicationStatus;
 
+  /** 처음 채택된 때 — 신뢰점수는 이때 한 번만 준다 */
+  @Column({ type: 'timestamptz', nullable: true })
+  acceptedAt: Date | null;
+
   @CreateDateColumn()
   createdAt: Date;
 }

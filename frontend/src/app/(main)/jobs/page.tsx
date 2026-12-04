@@ -75,7 +75,6 @@ function JobsContent() {
   const [category, setCategory] = useState('');
   const [instrument, setInstrument] = useState('');
   const [region, setRegion] = useState('');
-  const [payMax, setPayMax] = useState(500000);
   const [filterOpen, setFilterOpen] = useState(false);
 
   const [posts, setPosts] = useState<Post[]>([]);
@@ -86,7 +85,7 @@ function JobsContent() {
   const [initialLoading, setInitialLoading] = useState(true);
 
   const observerRef = useRef<HTMLDivElement>(null);
-  const filterRef = useRef({ jobType, category, instrument, region, payMax });
+  const filterRef = useRef({ jobType, category, instrument, region });
 
   const buildParams = useCallback((p: number) => {
     const params = new URLSearchParams();
@@ -96,7 +95,6 @@ function JobsContent() {
     else params.set('categories', TYPE_CATEGORIES[filterRef.current.jobType]);
     if (filterRef.current.instrument) params.set('instrument', filterRef.current.instrument);
     if (filterRef.current.region) params.set('region', filterRef.current.region);
-    if (filterRef.current.payMax < 500000) params.set('payMax', String(filterRef.current.payMax));
     return params;
   }, []);
 
@@ -122,14 +120,14 @@ function JobsContent() {
 
   // 필터 변경 시 리셋
   useEffect(() => {
-    filterRef.current = { jobType, category, instrument, region, payMax };
+    filterRef.current = { jobType, category, instrument, region };
     setInitialLoading(true);
     setPage(1);
     setHasMore(true);
     setPosts([]);
     loadPage(1, true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [jobType, category, instrument, region, payMax]);
+  }, [jobType, category, instrument, region]);
 
   // 분류 바꾸기: 주소에도 남겨서 뒤로 가기·공유 때 유지
   const changeType = (next: JobType) => {
@@ -153,7 +151,7 @@ function JobsContent() {
     return () => observer.disconnect();
   }, [hasMore, loading, page, loadPage]);
 
-  const activeFilters = [instrument, region, payMax < 500000 ? '페이' : ''].filter(Boolean).length;
+  const activeFilters = [instrument, region].filter(Boolean).length;
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -241,7 +239,7 @@ function JobsContent() {
                 maxCount={1}
               />
             </div>
-            <div style={{ marginBottom: 16 }}>
+            <div>
               <p style={{ fontSize: 11, fontWeight: 600, color: '#9CA3AF', marginBottom: 8, letterSpacing: '0.05em' }}>지역</p>
               <select
                 value={region}
@@ -251,12 +249,6 @@ function JobsContent() {
                 <option value="">전체 지역</option>
                 {REGIONS.map((r) => <option key={r} value={r}>{r}</option>)}
               </select>
-            </div>
-            <div>
-              <p style={{ fontSize: 11, fontWeight: 600, color: '#9CA3AF', marginBottom: 8, letterSpacing: '0.05em' }}>
-                최대 페이: {payMax < 500000 ? `${(payMax / 10000).toFixed(0)}만원` : '무제한'}
-              </p>
-              <input type="range" min={0} max={500000} step={10000} value={payMax} onChange={(e) => setPayMax(Number(e.target.value))} className="range-gray" style={{ ['--fill' as any]: `${(payMax / 500000) * 100}%` }} />
             </div>
           </div>
         )}

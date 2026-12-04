@@ -11,8 +11,9 @@ import { CreatePostDto, PostFilterDto, UpdatePostDto } from './post.dto';
 import { TrustService, TrustEvent } from '../users/trust.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { FavoritesService } from '../favorites/favorites.service';
+import { publicUser } from '../common/public-user';
 
-const MIN_HOURLY_PAY = 10030; // 2024 최저시급
+const MIN_HOURLY_PAY = 10320; // 2026년 최저시급 (매년 1월 갱신)
 
 @Injectable()
 export class PostsService {
@@ -134,6 +135,7 @@ export class PostsService {
       await this.postsRepository.increment({ id }, 'viewCount', 1);
       post.viewCount += 1;
     }
+    post.author = publicUser(post.author);
     return post;
   }
 

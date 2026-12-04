@@ -179,28 +179,28 @@ async function seed() {
     {
       email: 'pianist@banmo.com', nickname: '김피아노', password: pw,
       instruments: ['피아노'], region: '서울 강남구',
-      noteGrade: NoteGrade.WHOLE, trustScore: 120,
+      noteGrade: NoteGrade.WHOLE, trustScore: 200,
       bio: '피아노 반주 경력 10년입니다. 성악, 기악 반주 전문입니다.',
       loginType: LoginType.EMAIL, videoUrls: [],
     },
     {
       email: 'violin@banmo.com', nickname: '이바이올린', password: pw,
       instruments: ['바이올린'], region: '서울 마포구',
-      noteGrade: NoteGrade.HALF, trustScore: 65,
+      noteGrade: NoteGrade.HALF, trustScore: 120,
       bio: '음대 출신 바이올린 연주자입니다.',
       loginType: LoginType.EMAIL, videoUrls: [],
     },
     {
       email: 'cello@banmo.com', nickname: '박첼로', password: pw,
       instruments: ['첼로'], region: '경기 성남시',
-      noteGrade: NoteGrade.QUARTER, trustScore: 35,
+      noteGrade: NoteGrade.QUARTER, trustScore: 60,
       bio: '첼로 레슨 및 연주 활동 중입니다.',
       loginType: LoginType.EMAIL, videoUrls: [],
     },
     {
       email: 'flute@banmo.com', nickname: '최플루트', password: pw,
       instruments: ['플루트'], region: '부산 해운대구',
-      noteGrade: NoteGrade.EIGHTH, trustScore: 15,
+      noteGrade: NoteGrade.EIGHTH, trustScore: 25,
       bio: '플루트 연주자 구직 중입니다.',
       loginType: LoginType.EMAIL, videoUrls: [],
     },
@@ -695,7 +695,7 @@ async function seed() {
     {
       type: BoardType.NOTICE,
       title: '페이 최저 기준 정책 안내',
-      content: '반모는 반주자 처우 개선을 위해 시급 기준 최저시급(10,030원) 이하의 공고 등록을 제한합니다. 적정 페이 문화 정착을 위해 협조 부탁드립니다.',
+      content: '반모는 반주자 처우 개선을 위해 시급 기준 최저시급(2026년 10,320원) 이하의 공고 등록을 제한합니다. 적정 페이 문화 정착을 위해 협조 부탁드립니다.',
       author: adminUser, authorId: adminUser.id,
     },
     {

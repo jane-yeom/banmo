@@ -3,6 +3,7 @@ import {
   Get,
   Patch,
   Post,
+  HttpCode,
   Delete,
   Param,
   Body,
@@ -38,6 +39,12 @@ export class UsersController {
     return this.usersService.getPublicProfiles();
   }
 
+  /** 가입·프로필 화면의 '다른 이름 추천' 버튼 */
+  @Get('nickname/suggest')
+  async suggestNickname() {
+    return { nickname: await this.usersService.generateNickname() };
+  }
+
   @Get(':id')
   getProfile(@Param('id') id: string) {
     return this.usersService.getPublicProfile(id, 'public');
@@ -47,6 +54,14 @@ export class UsersController {
   @UseGuards(AuthGuard('jwt'))
   getFullProfile(@Param('id') id: string) {
     return this.usersService.getFullProfile(id);
+  }
+
+  /** 이용약관·개인정보처리방침 동의 기록 (처음 동의한 시각만 남김) */
+  @Post('me/agree-terms')
+  @HttpCode(200)
+  @UseGuards(AuthGuard('jwt'))
+  agreeTerms(@Req() req: any) {
+    return this.usersService.agreeTerms(req.user.id);
   }
 
   @Patch('me')

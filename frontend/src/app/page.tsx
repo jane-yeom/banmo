@@ -123,7 +123,7 @@ function SectionCard({ post }: { post: any }) {
   const categoryMap: Record<string, string> = {
     JOB_OFFER: '반주자 구함', JOB_SEEK: '반주 지원',
     LESSON_OFFER: '레슨 구함', LESSON_SEEK: '레슨 지원',
-    PERFORMANCE: '공연도우미', AFTERSCHOOL: '방과후교사',
+    PERFORMANCE: '공연 도우미', AFTERSCHOOL: '방과후 교사',
     ACADEMY_OFFER: '학원 채용', ACADEMY_SEEK: '학원 취업',
     ETC: '기타',
     PROMO_CONCERT: '공연/연주회', PROMO_SPACE: '연습실', PROMO_CONTEST: '콩쿨',

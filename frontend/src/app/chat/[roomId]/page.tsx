@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ChevronLeft, User, MoreVertical, Image as ImageIcon, Send, Ban, LockOpen, ChevronDown, Music, ShieldCheck, ClipboardList, Star, SlidersHorizontal } from 'lucide-react';
+import { ChevronLeft, User, MoreVertical, Image as ImageIcon, Plus, CalendarCheck, Send, Ban, LockOpen, ChevronDown, Music, ShieldCheck, ClipboardList, Star, SlidersHorizontal } from 'lucide-react';
 import ReviewModal from '@/components/common/ReviewModal';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
@@ -19,11 +19,14 @@ import { ChatMessage, ChatRoom } from '@/types';
 import { GradeIcon, formatScore, DefaultAvatar } from '@/components/common/Icons';
 import ImageEditor from '@/components/chat/ImageEditor';
 import { StaffBadge, GradeText } from '@/components/common/GradeStaff';
+import BookingSheet, { BookingPrefill } from '@/components/chat/BookingSheet';
+import { BookingCard, AfterPerformanceCard, BookingPin } from '@/components/chat/BookingCard';
+import { Booking, bookingApi, pinnedBooking } from '@/components/chat/booking';
 
 interface RoomInfo {
   id: string;
   postId: string | null;
-  post: { id: string; title: string } | null;
+  post: { id: string; title: string; category?: string; authorId?: string; region?: string | null; payMin?: number | null } | null;
   sender: { id: string; nickname: string | null; profileImage: string | null; noteGrade: string };
   receiver: { id: string; nickname: string | null; profileImage: string | null; noteGrade: string };
 }
@@ -43,7 +46,7 @@ export default function ChatRoomPage() {
   const { roomId } = useParams<{ roomId: string }>();
   const router = useRouter();
   const { user, accessToken, isRestoring } = useAuthStore();
-  const { decrementUnread, setUnreadCount } = useChatStore();
+  const { unreadCount, decrementUnread, setUnreadCount } = useChatStore();
   const { notifications, markAsRead: markNotifAsRead } = useNotificationStore();
   const qc = useQueryClient();
 
@@ -59,6 +62,9 @@ export default function ChatRoomPage() {
   const [profileOpen, setProfileOpen] = useState(false);
   const [opponent, setOpponent] = useState<any>(null);
   const [showReviewModal, setShowReviewModal] = useState(false);
+  // 반주 약속
+  const [plusOpen, setPlusOpen] = useState(false);
+  const [bookingSheet, setBookingSheet] = useState<{ open: boolean; revising: Booking | null }>({ open: false, revising: null });
   const containerRef = useRef<HTMLDivElement>(null);
   const messagesRef = useRef<HTMLDivElement>(null);
   const inputBarRef = useRef<HTMLDivElement>(null);
@@ -79,6 +85,27 @@ export default function ChatRoomPage() {
     enabled: !!user,
   });
   const isBlocked = blockList?.some(b => b.blocked?.id === otherId) ?? false;
+
+  // 이 채팅방의 반주 약속들 (카드·상단 바)
+  const { data: bookings } = useQuery({
+    queryKey: ['chatBookings', roomId],
+    queryFn: () => bookingApi.list(roomId),
+    enabled: !!user && !!roomId,
+  });
+  const bookingMap = new Map((bookings ?? []).map((b) => [b.id, b]));
+
+  // 이 상대에게 (이 공고로) 이미 후기를 남겼는지
+  const { data: myReviews } = useQuery({
+    queryKey: ['myReviewsTo', otherId],
+    queryFn: () => apiClient.get<{ postId: string | null }[]>(`/reviews/mine/${otherId}`).then((r) => r.data),
+    enabled: !!user && !!otherId,
+  });
+  const reviewed = !!myReviews?.some((r) => r.postId === (room?.postId ?? null));
+  const pinned = pinnedBooking(bookings);
+  const upsertBooking = useCallback((b: Booking) => {
+    qc.setQueryData<Booking[]>(['chatBookings', roomId], (prev = []) =>
+      prev.some((x) => x.id === b.id) ? prev.map((x) => (x.id === b.id ? b : x)) : [...prev, b]);
+  }, [qc, roomId]);
 
   const blockMutation = useMutation({
     mutationFn: (userId: string) => apiClient.post(`/users/block/${userId}`),
@@ -103,28 +130,41 @@ export default function ChatRoomPage() {
   const [mounted, setMounted] = useState(false);
   useEffect(() => { setMounted(true); }, []);
 
-  // 키보드 올라올 때 입력창을 visualViewport 기준으로 올림 (iOS/Android 공통)
-  // 컨테이너 전체 리사이즈보다 입력창 translateY가 더 안정적
+  // 키보드가 올라오면 화면 전체를 "보이는 영역"(visualViewport)에 딱 맞춤 (카톡처럼)
+  //  - 높이 = 보이는 높이 → 입력창이 키보드 바로 위에 붙음
+  //  - iOS가 페이지를 위로 밀어도(offsetTop) 같은 만큼 내려 → 상단 헤더가 그대로 보임
+  const [keyboardOpen, setKeyboardOpen] = useState(false);
   useEffect(() => {
-    const bar = inputBarRef.current;
-    if (!bar) return;
+    const el = containerRef.current;
+    const vv = window.visualViewport;
+    if (!el || !vv) return;
     const update = () => {
-      const vv = window.visualViewport;
-      if (!vv) return;
-      // 레이아웃 뷰포트 하단과 비주얼 뷰포트 하단의 차이 = 키보드 높이
-      const keyboardH = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
-      bar.style.transform = `translateY(-${keyboardH}px)`;
+      el.style.height = `${vv.height}px`;
+      el.style.transform = `translateY(${vv.offsetTop}px)`;
+      setKeyboardOpen(window.innerHeight - vv.height > 120);
     };
     update();
-    window.visualViewport?.addEventListener('resize', update);
-    window.visualViewport?.addEventListener('scroll', update);
+    vv.addEventListener('resize', update);
+    vv.addEventListener('scroll', update);
     window.addEventListener('resize', update);
+    // 채팅방에서는 문서 자체가 스크롤되지 않게 (iOS 바운스로 화면이 들뜨는 것 방지)
+    const html = document.documentElement;
+    const prev = [html.style.overflow, document.body.style.overflow];
+    html.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden';
     return () => {
-      window.visualViewport?.removeEventListener('resize', update);
-      window.visualViewport?.removeEventListener('scroll', update);
+      vv.removeEventListener('resize', update);
+      vv.removeEventListener('scroll', update);
       window.removeEventListener('resize', update);
+      [html.style.overflow, document.body.style.overflow] = prev;
     };
   }, []);
+
+  // 뒤로가기: 앱 안에서 들어왔으면 직전 화면, 알림 등으로 바로 들어왔으면 채팅 목록
+  const goBack = () => {
+    if (window.history.length > 1) router.back();
+    else router.push('/chat');
+  };
 
   useEffect(() => {
     if (!mounted || isRestoring) return;
@@ -239,6 +279,17 @@ export default function ChatRoomPage() {
       qc.invalidateQueries({ queryKey: ['chatRooms'] });
     };
 
+    const onBookingUpdated = (b: Booking) => {
+      if (b.roomId === roomId) upsertBooking(b);
+    };
+
+    // 욕설이 들어가 서버가 거절한 메시지: 알리고, 고칠 수 있게 입력창에 되돌려 둠
+    const onMessageRejected = (data: { roomId: string; content: string; message: string }) => {
+      if (data.roomId !== roomId) return;
+      toast.error(data.message, { id: 'chat-rejected' });
+      setInput((prev) => (prev ? prev : data.content));
+    };
+
     if (socket.connected) {
       onConnect();
     }
@@ -248,6 +299,8 @@ export default function ChatRoomPage() {
     socket.on('newMessage', onNewMessage);
     socket.on('messagesRead', onMessagesRead);
     socket.on('roomUpdated', onRoomUpdated);
+    socket.on('messageRejected', onMessageRejected);
+    socket.on('bookingUpdated', onBookingUpdated);
 
     return () => {
       socket.off('connect', onConnect);
@@ -255,8 +308,10 @@ export default function ChatRoomPage() {
       socket.off('newMessage', onNewMessage);
       socket.off('messagesRead', onMessagesRead);
       socket.off('roomUpdated', onRoomUpdated);
+      socket.off('messageRejected', onMessageRejected);
+      socket.off('bookingUpdated', onBookingUpdated);
     };
-  }, [accessToken, roomId, user?.id, qc, setUnreadCount]);
+  }, [accessToken, roomId, user?.id, qc, setUnreadCount, upsertBooking]);
 
   const sendMessage = useCallback(() => {
     const content = input.trim();
@@ -308,15 +363,49 @@ export default function ChatRoomPage() {
       : room.sender
     : null;
 
+  // 약속 잡기 기본값: 공고에서 시작한 채팅이면 공고 내용으로 채움
+  //  - 구직 글(반주자가 올린 글)이면 글쓴이가 반주자, 그 밖의 공고는 글쓴이가 구인자
+  const bookingPrefill: BookingPrefill | undefined = room && otherId ? (() => {
+    const post = room.post;
+    if (!post) return { accompanistId: otherId };
+    const authorIsAccompanist = post.category === 'JOB_SEEK';
+    const author = post.authorId;
+    const accompanistId = author
+      ? authorIsAccompanist ? author : (author === user?.id ? otherId : user!.id)
+      : otherId;
+    return { title: post.title, location: post.region ?? undefined, pay: post.payMin || undefined, accompanistId };
+  })() : undefined;
+
+  const scrollToBooking = (id: string) => {
+    document.getElementById(`booking-${id}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  };
+
+  const isPlain = (m?: ChatMessage) => !!m && (!(m as any).kind || (m as any).kind === 'TEXT');
+
 
   return (
-    <div ref={containerRef} style={{ position: 'fixed', inset: 0, display: 'flex', flexDirection: 'column', background: '#F9FAFB' }} onClick={() => showMenu && setShowMenu(false)}>
+    <div ref={containerRef} style={{ position: 'fixed', top: 0, left: 0, right: 0, height: '100dvh', display: 'flex', flexDirection: 'column', background: '#F9FAFB', overflow: 'hidden' }} onClick={() => showMenu && setShowMenu(false)}>
       {showReviewModal && otherId && (
         <ReviewModal
           revieweeId={otherId}
           revieweeName={other?.nickname ?? ''}
           postId={room?.postId ?? undefined}
+          onSuccess={() => qc.invalidateQueries({ queryKey: ['myReviewsTo', otherId] })}
           onClose={() => setShowReviewModal(false)}
+        />
+      )}
+
+      {user && otherId && (
+        <BookingSheet
+          open={bookingSheet.open}
+          roomId={roomId}
+          myId={user.id}
+          otherId={otherId}
+          otherName={other?.nickname ?? '상대'}
+          prefill={bookingPrefill}
+          revising={bookingSheet.revising}
+          onClose={() => setBookingSheet({ open: false, revising: null })}
+          onSent={(b) => { upsertBooking(b); qc.invalidateQueries({ queryKey: ['chatBookings', roomId] }); }}
         />
       )}
 
@@ -393,46 +482,60 @@ export default function ChatRoomPage() {
           </div>
         </div>
       )}
-      {/* 채팅방 헤더 */}
+      {/* 채팅방 헤더 — 카톡처럼 왼쪽 뒤로가기 알약, 가운데 이름, 오른쪽 메뉴 알약 */}
       <div style={{
-        position: 'sticky', top: 0, zIndex: 10,
-        background: 'white',
-        borderBottom: '0.5px solid #EAEBEC',
-        padding: '12px 16px',
-        display: 'flex', alignItems: 'center', gap: 12,
+        flexShrink: 0, zIndex: 10,
+        background: 'rgba(249, 250, 251, 0.92)',
+        WebkitBackdropFilter: 'blur(16px)', backdropFilter: 'blur(16px)',
+        padding: 'calc(env(safe-area-inset-top) + 8px) 12px 8px',
+        display: 'grid', gridTemplateColumns: '1fr auto 1fr', alignItems: 'center', gap: 8,
       }}>
-        <button onClick={() => router.back()} style={{
-          background: 'none', border: 'none',
-          cursor: 'pointer', padding: 4,
-          display: 'flex', alignItems: 'center',
-        }}>
-          <ChevronLeft size={24} color="#1C1C1C" strokeWidth={2} />
-        </button>
-        <Link href="/" style={{ display: 'flex', alignItems: 'center', flexShrink: 0, marginRight: 4 }}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/banmo-logo.png" alt="홈" style={{ height: 24, width: 'auto', opacity: 0.6 }} />
-        </Link>
-        {other && (
-          <>
-            <StaffBadge grade={other.noteGrade} score={opponent?.trustScore} size={36} />
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontSize: 15, fontWeight: 700 }}>{other.nickname ?? '익명'}</div>
-              <div style={{ fontSize: 11, color: '#1C1C1C', display: 'flex', alignItems: 'center', gap: 3 }}><GradeText grade={other.noteGrade} score={opponent?.trustScore} style={{ fontSize: 11 }} /></div>
+        <div style={{ display: 'flex' }}>
+          <button
+            type="button"
+            onClick={goBack}
+            aria-label={unreadCount > 0 ? `뒤로 가기, 안 읽은 채팅 ${unreadCount}개` : '뒤로 가기'}
+            className="glass-light"
+            style={{
+              height: 44, minWidth: 44, borderRadius: 22, padding: unreadCount > 0 ? '0 14px 0 8px' : 0,
+              display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 2, cursor: 'pointer',
+            }}
+          >
+            <ChevronLeft size={26} color="#171719" strokeWidth={2} />
+            {unreadCount > 0 && (
+              <span style={{ fontSize: 16, fontWeight: 600, color: '#171719' }}>{unreadCount > 99 ? '99+' : unreadCount}</span>
+            )}
+          </button>
+        </div>
+
+        <div style={{ minWidth: 0, maxWidth: '46vw', textAlign: 'center' }}>
+          <div style={{ fontSize: 17, fontWeight: 700, color: '#171719', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            {other?.nickname ?? (other ? '익명' : '')}
+          </div>
+          {other && (
+            <div style={{ display: 'flex', justifyContent: 'center' }}>
+              <GradeText grade={other.noteGrade} score={opponent?.trustScore} style={{ fontSize: 11 }} />
             </div>
-            <Link href={`/profile/${other.id}`} className="flex-shrink-0 text-xs text-gray-400 hover:text-[#171719]">
-              프로필
-            </Link>
-            {/* 더보기 메뉴 */}
-            <div style={{ position: 'relative' }}>
+          )}
+        </div>
+
+        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+          {other && (
+            <div className="glass-light" style={{ position: 'relative', height: 44, borderRadius: 22, display: 'flex', alignItems: 'center', padding: '0 4px' }}>
+              <Link href={`/profile/${other.id}`} aria-label="상대 프로필" style={{ width: 40, height: 40, display: 'grid', placeItems: 'center' }}>
+                <User size={21} color="#171719" strokeWidth={1.9} />
+              </Link>
               <button
-                onClick={() => setShowMenu(v => !v)}
-                style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 4, display: 'flex' }}
+                type="button"
+                onClick={(e) => { e.stopPropagation(); setShowMenu(v => !v); }}
+                aria-label="더보기"
+                style={{ width: 40, height: 40, display: 'grid', placeItems: 'center', background: 'none', border: 'none', cursor: 'pointer' }}
               >
-                <MoreVertical size={20} color="#6B7280" />
+                <MoreVertical size={21} color="#171719" strokeWidth={1.9} />
               </button>
               {showMenu && (
                 <div style={{
-                  position: 'absolute', top: '100%', right: 0, zIndex: 20,
+                  position: 'absolute', top: 'calc(100% + 6px)', right: 0, zIndex: 20,
                   background: 'white', border: '1px solid #E5E7EB',
                   borderRadius: 10, boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
                   minWidth: 130, overflow: 'hidden',
@@ -464,9 +567,16 @@ export default function ChatRoomPage() {
                 </div>
               )}
             </div>
-          </>
-        )}
+          )}
+        </div>
       </div>
+      {/* 진행 중인 반주 약속 — 대화가 길어져도 묻히지 않게 위에 고정 */}
+      {pinned && user && (
+        <div style={{ flexShrink: 0, background: 'rgba(249, 250, 251, 0.92)', paddingTop: 2 }}>
+          <BookingPin booking={pinned} myId={user.id} otherName={other?.nickname ?? '상대'} onView={() => scrollToBooking(pinned.id)} />
+        </div>
+      )}
+
       {/* 연결 상태 */}
       {!connected && (
         <div className="text-center text-xs text-amber-600 py-1 bg-amber-50">
@@ -611,7 +721,7 @@ export default function ChatRoomPage() {
                   </button>
                 )}
               </div>
-              {room?.post && otherId && (
+              {room?.post && otherId && !reviewed && (
                 <button
                   onClick={() => setShowReviewModal(true)}
                   style={{
@@ -645,7 +755,41 @@ export default function ChatRoomPage() {
           {messages.map((msg, idx) => {
             const isMine = msg.sender.id === user?.id;
             const isLast = idx === messages.length - 1;
-            const showTime = isLast || messages[idx + 1]?.sender.id !== msg.sender.id;
+            const kind = (msg as any).kind as string | undefined;
+
+            // 가운데 안내 문구 (약속 확정·예약금·완료 등)
+            if (kind === 'SYSTEM') {
+              return (
+                <p key={msg.id} style={{ textAlign: 'center', fontSize: 12, color: '#70737C', lineHeight: 1.55, margin: '4px 24px', wordBreak: 'keep-all' }}>
+                  {msg.content}
+                </p>
+              );
+            }
+            // 반주 약속 카드
+            if (kind === 'BOOKING') {
+              const bk = bookingMap.get((msg as any).bookingId);
+              return (
+                <div key={msg.id} className={`flex flex-col gap-1 ${isMine ? 'items-end' : 'items-start'}`}>
+                  {bk && user ? (
+                    <BookingCard
+                      booking={bk}
+                      myId={user.id}
+                      otherName={other?.nickname ?? '상대'}
+                      onChanged={upsertBooking}
+                      onRevise={(b) => setBookingSheet({ open: true, revising: b })}
+                      onReview={() => setShowReviewModal(true)}
+                      reviewed={reviewed}
+                    />
+                  ) : (
+                    <div style={{ fontSize: 13, color: '#989BA2' }}>{msg.content}</div>
+                  )}
+                  <p className="text-xs text-gray-400 px-1">{formatTime(msg.createdAt)}</p>
+                </div>
+              );
+            }
+
+            const showTime = isLast || !isPlain(messages[idx + 1]) || messages[idx + 1]?.sender.id !== msg.sender.id;
+            const firstOfGroup = idx === 0 || !isPlain(messages[idx - 1]) || messages[idx - 1]?.sender.id !== msg.sender.id;
 
             return (
               <div
@@ -654,7 +798,7 @@ export default function ChatRoomPage() {
               >
                 {/* 상대방 아바타 (첫 메시지 또는 발신자 변경 시) */}
                 {!isMine ? (
-                  idx === 0 || messages[idx - 1]?.sender.id !== msg.sender.id ? (
+                  firstOfGroup ? (
                     <Avatar grade={(msg.sender as any).noteGrade ?? (msg.sender.id === other?.id ? other?.noteGrade : undefined)} score={msg.sender.id === other?.id ? opponent?.trustScore : undefined} />
                   ) : (
                     <div className="w-8 flex-shrink-0" />
@@ -663,7 +807,7 @@ export default function ChatRoomPage() {
 
                 <div className={`max-w-[72%] flex flex-col gap-0.5 ${isMine ? 'items-end' : 'items-start'}`}>
                   {/* 발신자 이름 (상대방, 첫 메시지) */}
-                  {!isMine && (idx === 0 || messages[idx - 1]?.sender.id !== msg.sender.id) && (
+                  {!isMine && firstOfGroup && (
                     <p className="text-xs text-gray-500 ml-1 mb-0.5">{msg.sender.nickname ?? '익명'}</p>
                   )}
 
@@ -718,33 +862,68 @@ export default function ChatRoomPage() {
               </div>
             );
           })}
+          {/* 약속 시간 3시간 뒤: "연주는 잘 마쳤나요?" */}
+          {pinned && user && (
+            <div className="flex justify-start">
+              <AfterPerformanceCard booking={pinned} myId={user.id} onChanged={upsertBooking} />
+            </div>
+          )}
           <div ref={bottomRef} />
         </div>
       </div>
 
-      {/* 입력창 - translateY로 키보드 바로 위에 붙음 */}
+      {/* 입력창 — 화면 맨 아래(키보드가 열리면 키보드 바로 위)에 붙음 */}
       <div
         ref={inputBarRef}
-        className="flex-shrink-0 border-t border-gray-100 bg-white px-4 py-3"
+        className="flex-shrink-0 border-t border-gray-100 bg-white px-3"
         style={{
-          paddingBottom: 'calc(env(safe-area-inset-bottom) + 4px)',
-          willChange: 'transform', // 레이어 분리로 translateY 성능 개선
+          paddingTop: 8,
+          // 키보드가 열려 있으면 홈 인디케이터 여백이 필요 없어 바짝 붙임
+          paddingBottom: keyboardOpen ? 8 : 'calc(env(safe-area-inset-bottom) + 8px)',
         }}
       >
+        {/* + 메뉴: 사진 · 반주 약속 */}
+        {plusOpen && (
+          <div className="mx-auto max-w-3xl" style={{ display: 'flex', gap: 22, padding: '6px 6px 12px' }}>
+            <PlusItem
+              label="사진"
+              icon={<ImageIcon size={22} color="#37383C" strokeWidth={1.8} />}
+              onClick={() => { setPlusOpen(false); imageRef.current?.click(); }}
+            />
+            <PlusItem
+              label="반주 약속"
+              dark
+              icon={<CalendarCheck size={22} color="#fff" strokeWidth={1.8} />}
+              onClick={() => {
+                setPlusOpen(false);
+                if (pinned?.status === 'CONFIRMED') {
+                  toast('이미 확정된 약속이 있어요. 바꾸려면 먼저 취소해 주세요.', { id: 'booking-exists' });
+                  scrollToBooking(pinned.id);
+                  return;
+                }
+                setBookingSheet({ open: true, revising: null });
+              }}
+            />
+          </div>
+        )}
         <div className="mx-auto flex items-end gap-2 max-w-3xl">
           <button
-            onClick={() => imageRef.current?.click()}
+            type="button"
+            onClick={() => setPlusOpen((v) => !v)}
             disabled={imageUploading}
+            aria-label={plusOpen ? '메뉴 닫기' : '사진 · 반주 약속'}
+            aria-expanded={plusOpen}
             style={{
-              width: 40, height: 40, borderRadius: 10,
-              background: '#F7F7F8', border: 'none',
+              width: 40, height: 40, borderRadius: 20,
+              background: plusOpen ? '#171719' : '#F1F2F4', border: 'none',
               cursor: 'pointer', flexShrink: 0,
               display: 'flex', alignItems: 'center', justifyContent: 'center',
+              transition: 'background .15s',
             }}
           >
             {imageUploading
               ? <span style={{ fontSize: 11, color: '#9CA3AF' }}>...</span>
-              : <ImageIcon size={18} color="#1C1C1C" strokeWidth={1.8} />
+              : <Plus size={20} color={plusOpen ? '#fff' : '#37383C'} strokeWidth={2} style={{ transform: plusOpen ? 'rotate(45deg)' : 'none', transition: 'transform .15s' }} />
             }
           </button>
           <input
@@ -779,8 +958,21 @@ export default function ChatRoomPage() {
             <Send size={18} color={input.trim() ? '#FFFFFF' : '#C2C4C8'} strokeWidth={2} />
           </button>
         </div>
-        <p className="mt-1.5 text-center text-xs text-gray-400">Enter 전송 · Shift+Enter 줄바꿈</p>
+        {/* 키보드 단축키 안내는 PC에서만 (휴대폰에는 Shift+Enter가 없음) */}
+        <p className="chat-key-hint mt-1.5 text-center text-xs text-gray-400">Enter 전송 · Shift+Enter 줄바꿈</p>
+        <style jsx>{`
+          @media (hover: none), (max-width: 767px) { .chat-key-hint { display: none; } }
+        `}</style>
       </div>
     </div>
+  );
+}
+
+function PlusItem({ label, icon, dark, onClick }: { label: string; icon: React.ReactNode; dark?: boolean; onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}>
+      <span style={{ width: 52, height: 52, borderRadius: 16, display: 'grid', placeItems: 'center', background: dark ? '#171719' : '#F1F2F4' }}>{icon}</span>
+      <span style={{ fontSize: 12, fontWeight: 600, color: dark ? '#171719' : '#37383C' }}>{label}</span>
+    </button>
   );
 }

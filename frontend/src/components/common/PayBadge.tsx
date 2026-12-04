@@ -1,4 +1,4 @@
-const MIN_HOURLY = 10030;
+const MIN_HOURLY = 10320; // 2026년 최저시급 (매년 1월 갱신)
 
 const PAY_TYPE_LABEL: Record<string, string> = {
   HOURLY: '시급',

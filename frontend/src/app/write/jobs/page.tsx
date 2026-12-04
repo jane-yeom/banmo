@@ -7,29 +7,26 @@ import { useRequireLogin } from '@/hooks/useRequireLogin';
 import { useLeaveConfirm } from '@/hooks/useLeaveConfirm';
 import api from '@/lib/axios';
 import SubHeader from '@/components/layout/SubHeader';
+import WriteKindBar from '@/components/write/WriteKindBar';
+import SubmitDock, { pointToField } from '@/components/write/SubmitDock';
 import { Info, Calendar } from 'lucide-react';
 import InstrumentSelect from '@/components/common/InstrumentSelect';
 
 const DRAFT_KEY = 'draft_jobs';
 
-// 공고 / 지원 상위 분류
-const TOP_TYPES = [
-  { value: 'offer', label: '모집중이에요', desc: '반주자·레슨·학원 등 구하는 글' },
-  { value: 'seek',  label: '일자리구해요', desc: '반주·레슨·학원취업 등 제공하는 글' },
-] as const;
-
+// 세부 분류 — 글 종류(모집중이에요/일자리구해요)가 이미 '구함/지원'을 말해 주므로 이름은 짧게
 const JOB_CATEGORIES_OFFER = [
-  { value: 'JOB_OFFER',    label: '반주자 구함' },
-  { value: 'LESSON_OFFER', label: '레슨 구함' },
+  { value: 'JOB_OFFER',    label: '반주자' },
+  { value: 'LESSON_OFFER', label: '레슨' },
   { value: 'ACADEMY_OFFER',label: '학원 채용' },
-  { value: 'PERFORMANCE',  label: '공연도우미 구인' },
-  { value: 'AFTERSCHOOL',  label: '방과후 교사 구인' },
+  { value: 'PERFORMANCE',  label: '공연 도우미' },
+  { value: 'AFTERSCHOOL',  label: '방과후 교사' },
   { value: 'ETC',          label: '기타' },
 ];
 const JOB_CATEGORIES_SEEK = [
-  { value: 'JOB_SEEK',     label: '반주 지원' },
-  { value: 'LESSON_SEEK',  label: '레슨 지원' },
-  { value: 'ACADEMY_SEEK', label: '학원 취업 원해요' },
+  { value: 'JOB_SEEK',     label: '반주' },
+  { value: 'LESSON_SEEK',  label: '레슨' },
+  { value: 'ACADEMY_SEEK', label: '학원 취업' },
   { value: 'ETC',          label: '기타' },
 ];
 const JOB_CATEGORIES = [...JOB_CATEGORIES_OFFER, ...JOB_CATEGORIES_SEEK];
@@ -97,7 +94,8 @@ function WriteJobsContent() {
     ? validCategory
     : initialTopType === 'seek' ? 'JOB_SEEK' : 'JOB_OFFER';
 
-  const [topType, setTopType] = useState<'offer' | 'seek'>(initialTopType);
+  // 모집중이에요 / 일자리구해요는 글쓰기 맨 위(WriteKindBar)에서 고르고, 주소(?type=)로 들어옴
+  const topType: 'offer' | 'seek' = initialTopType;
 
   type FormState = { category: string; title: string; content: string; instruments: string[]; region: string; regionCity: string; payText: string };
   const [form, setForm] = useState<FormState>(() => {
@@ -120,6 +118,13 @@ function WriteJobsContent() {
       payText: '',
     };
   });
+  // 위에서 모집중이에요 ↔ 일자리구해요를 바꾸면 세부 분류도 그쪽 기본값으로 (쓰던 내용은 유지)
+  useEffect(() => {
+    setForm(p => (p.category === 'ETC' || isSeekCategory(p.category) === (topType === 'seek'))
+      ? p
+      : { ...p, category: topType === 'seek' ? 'JOB_SEEK' : 'JOB_OFFER' });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [topType]);
   const [saving, setSaving] = useState(false);
   const [draftSaved, setDraftSaved] = useState(false);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -141,9 +146,10 @@ function WriteJobsContent() {
   const goBack = useLeaveConfirm(dirty && !saving);
 
   const handleSubmit = async () => {
-    if (!form.title.trim()) return alert('제목을 입력해주세요');
-    if (!form.content.trim()) return alert('내용을 입력해주세요');
-    if (!form.payText.trim()) return alert('페이를 입력해주세요');
+    // 빈 필수 칸이 있으면 그 칸으로 데려가서 알려 줌 (화면 위에서부터 순서대로)
+    if (!form.title.trim()) return pointToField('write-title', '제목을 입력해 주세요');
+    if (!form.payText.trim()) return pointToField('write-pay', '페이를 입력해 주세요');
+    if (!form.content.trim()) return pointToField('write-content', '상세 내용을 입력해 주세요');
     setSaving(true);
     try {
       const regionValue = form.region
@@ -173,64 +179,33 @@ function WriteJobsContent() {
   return (
     <div style={{ maxWidth: 600, margin: '0 auto', background: 'white', minHeight: '100vh' }}>
       <SubHeader
-        title="공고 작성"
+        title="글쓰기"
         onBack={goBack}
         rightElement={
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            {draftSaved && <span style={{ fontSize: 11, color: '#9CA3AF' }}>초안 저장됨</span>}
-            <button
-              onClick={handleSubmit}
-              disabled={saving}
-              style={{
-                padding: '8px 18px',
-                background: saving ? '#F4F4F5' : '#37383C',
-                color: saving ? '#C2C4C8' : '#FFFFFF', border: 'none',
-                borderRadius: 99, fontSize: 14,
-                fontWeight: 700, cursor: saving ? 'not-allowed' : 'pointer',
-              }}>
-              {saving ? '등록 중...' : '등록'}
-            </button>
-          </div>
+          draftSaved ? <span style={{ fontSize: 12, color: '#70737C' }}>초안 저장됨</span> : undefined
         }
       />
 
-      <div style={{ padding: '20px 16px 100px', display: 'flex', flexDirection: 'column', gap: 20 }}>
+      <WriteKindBar current={topType} />
+
+      <div style={{ padding: '20px 16px 24px', display: 'flex', flexDirection: 'column', gap: 20 }}>
 
         {/* 카테고리 */}
         <div>
-          <label style={{ fontSize: 13, fontWeight: 700, color: '#444', display: 'block', marginBottom: 10 }}>
-            카테고리 <span style={{ color: '#1C1C1C' }}>*</span>
+          <label style={{ fontSize: 14, fontWeight: 700, color: '#171719', display: 'block', marginBottom: 10 }}>
+            세부 분류 <span style={{ color: '#1C1C1C' }}>*</span>
           </label>
-          {/* 공고 / 지원 상위 선택: 세그먼트 컨트롤 */}
-          <div style={{ display: 'flex', gap: 4, padding: 4, background: '#F4F4F5', borderRadius: 14, marginBottom: 14 }}>
-            {TOP_TYPES.map(t => (
-              <button key={t.value} onClick={() => {
-                setTopType(t.value);
-                const defaultCat = t.value === 'offer' ? 'JOB_OFFER' : 'JOB_SEEK';
-                setForm(p => ({ ...p, category: defaultCat }));
-              }} style={{
-                flex: 1, padding: '11px 8px', borderRadius: 11, border: 'none',
-                background: topType === t.value ? '#FFFFFF' : 'transparent',
-                boxShadow: topType === t.value ? '0 1px 3px rgba(0,0,0,0.12)' : 'none',
-                color: topType === t.value ? '#171719' : '#989BA2',
-                fontSize: 15, fontWeight: topType === t.value ? 700 : 600, cursor: 'pointer',
-                transition: 'all 0.15s',
-              }}>
-                {t.label}
-                <div style={{ fontSize: 11, fontWeight: 400, marginTop: 3, color: topType === t.value ? '#70737C' : '#AEB0B6' }}>{t.desc}</div>
-              </button>
-            ))}
-          </div>
-          {/* 세부 카테고리 */}
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+          {/* 세부 카테고리: 같은 크기 3칸 격자 */}
+          <div role="radiogroup" aria-label="세부 분류" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6 }}>
             {(topType === 'offer' ? JOB_CATEGORIES_OFFER : JOB_CATEGORIES_SEEK).map(c => (
-              <button key={c.value} onClick={() => setForm(p => ({ ...p, category: c.value }))}
+              <button key={c.value} type="button" role="radio" aria-checked={form.category === c.value}
+                onClick={() => setForm(p => ({ ...p, category: c.value }))}
                 style={{
-                  padding: '8px 14px', borderRadius: 99,
-                  border: `1.2px solid ${form.category === c.value ? '#171719' : '#E1E2E4'}`,
+                  height: 44, borderRadius: 12, padding: '0 4px',
+                  border: `${form.category === c.value ? 1.5 : 1}px solid ${form.category === c.value ? '#171719' : '#E1E2E4'}`,
                   background: form.category === c.value ? '#171719' : '#FFFFFF',
                   color: form.category === c.value ? '#FFFFFF' : '#37383C',
-                  fontSize: 13, fontWeight: form.category === c.value ? 700 : 500,
+                  fontSize: 14, fontWeight: form.category === c.value ? 700 : 600,
                   cursor: 'pointer', transition: 'all 0.15s',
                 }}>
                 {c.label}
@@ -256,6 +231,7 @@ function WriteJobsContent() {
             제목 <span style={{ color: '#1C1C1C' }}>*</span>
           </label>
           <input
+            id="write-title"
             value={form.title}
             onChange={e => setForm(p => ({ ...p, title: e.target.value }))}
             placeholder="공고 제목을 입력해주세요"
@@ -323,6 +299,7 @@ function WriteJobsContent() {
             페이 <span style={{ color: '#1C1C1C' }}>*</span>
           </label>
           <input
+            id="write-pay"
             value={form.payText}
             onChange={e => setForm(p => ({ ...p, payText: e.target.value }))}
             placeholder="예) 시급 15,000원 / 회당 8만원 / 협의 가능"
@@ -334,7 +311,7 @@ function WriteJobsContent() {
             }}
           />
           <p style={{ fontSize: 12, color: '#9CA3AF', marginTop: 6, display: 'flex', alignItems: 'center', gap: 4 }}>
-            <Info size={12} strokeWidth={1.8} /> 시급 기준 최저임금(10,030원) 이상으로 입력해주세요
+            <Info size={12} strokeWidth={1.8} /> 시급 기준 2026년 최저임금(10,320원) 이상으로 입력해주세요
           </p>
         </div>
 
@@ -355,6 +332,7 @@ function WriteJobsContent() {
             상세 내용 <span style={{ color: '#1C1C1C' }}>*</span>
           </label>
           <textarea
+            id="write-content"
             value={form.content}
             onChange={e => setForm(p => ({ ...p, content: e.target.value }))}
             placeholder={placeholder}
@@ -372,6 +350,7 @@ function WriteJobsContent() {
           </div>
         </div>
       </div>
+      <SubmitDock label="공고 등록하기" busyLabel="등록 중..." busy={saving} onClick={handleSubmit} />
     </div>
   );
 }

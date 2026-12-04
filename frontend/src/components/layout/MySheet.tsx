@@ -2,7 +2,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import {
   Bell, Bookmark, CheckCheck, ChevronRight, Download, FileText, HelpCircle,
 } from 'lucide-react';
@@ -56,19 +56,32 @@ export default function MySheet({ open, onClose, onInstall, onLogout }: Props) {
 
   const num = (v: number | undefined) => (v === undefined ? '–' : v);
 
+  // 한 번도 안 열었으면 그리지 않음 (페이지를 열 때 시트가 잠깐 비치는 것 방지)
+  const [everOpened, setEverOpened] = useState(false);
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    if (!open) { setShown(false); return; }
+    setEverOpened(true);
+    // 그린 다음 프레임에 열어야 아래에서 올라오는 움직임이 보임
+    let id2 = 0;
+    const id1 = requestAnimationFrame(() => { id2 = requestAnimationFrame(() => setShown(true)); });
+    return () => { cancelAnimationFrame(id1); cancelAnimationFrame(id2); };
+  }, [open]);
+  if (!everOpened) return null;
+
   return (
     <>
       <div
-        className={`mysheet-dim${open ? ' open' : ''}`}
+        className={`mysheet-dim${shown ? ' open' : ''}`}
         onClick={onClose}
         aria-hidden="true"
       />
       <div
-        className={`mysheet${open ? ' open' : ''}`}
+        className={`mysheet${shown ? ' open' : ''}`}
         role="dialog"
         aria-modal="true"
         aria-label={isLoggedIn ? '내 정보' : '로그인'}
-        aria-hidden={!open}
+        aria-hidden={!shown}
       >
         <div className="mysheet-grab" />
 

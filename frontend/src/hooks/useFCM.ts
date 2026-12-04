@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { useAuthStore } from '@/store/auth.store';
 import { initFirebase, requestNotificationPermission, onForegroundMessage } from '@/lib/firebase';
 import apiClient from '@/lib/axios';
+import { PUSH_GRANTED_EVENT } from '@/components/common/NotificationPrompt';
 
 export function useFCM() {
   const { isLoggedIn, isRestoring } = useAuthStore();
@@ -14,6 +15,8 @@ export function useFCM() {
     let cleanup: (() => void) | undefined;
 
     const setup = async () => {
+      // 허용 창은 NotificationPrompt(버튼 누를 때)에서만 띄움 — 여기서 바로 물으면 브라우저가 조용히 막음
+      if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
       try {
         initFirebase();
 
@@ -32,8 +35,11 @@ export function useFCM() {
     };
 
     setup();
+    // 로그인한 채로 방금 허용했으면 토큰 등록
+    window.addEventListener(PUSH_GRANTED_EVENT, setup);
 
     return () => {
+      window.removeEventListener(PUSH_GRANTED_EVENT, setup);
       cleanup?.();
     };
   }, [isLoggedIn, isRestoring]);

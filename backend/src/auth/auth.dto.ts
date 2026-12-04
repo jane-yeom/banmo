@@ -22,10 +22,12 @@ export class RegisterDto {
   @MinLength(8, { message: '비밀번호는 최소 8자 이상이어야 합니다.' })
   password: string;
 
+  /** 비우면 음악가 닉네임을 자동으로 만들어 줌 */
+  @IsOptional()
   @IsString()
   @MinLength(2, { message: '닉네임은 최소 2자 이상이어야 합니다.' })
   @MaxLength(20, { message: '닉네임은 최대 20자까지 가능합니다.' })
-  nickname: string;
+  nickname?: string;
 
   @IsArray()
   @IsOptional()

@@ -1,5 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { BadRequestException, ConflictException, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, ConflictException, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
@@ -30,8 +30,11 @@ describe('AuthService', () => {
     findByKakaoId: jest.fn(),
     createEmailUser: jest.fn(),
     createKakaoUser: jest.fn(),
+    generateNickname: jest.fn().mockResolvedValue('하품하는베토벤'),
     saveResetToken: jest.fn(),
     updateVerifyToken: jest.fn().mockResolvedValue(undefined),
+    findById: jest.fn(),
+    findForDevLogin: jest.fn(),
   };
 
   const mockKakaoUser = {
@@ -83,6 +86,23 @@ describe('AuthService', () => {
 
       expect(result).toBeDefined();
       expect(result.message).toBeDefined();
+    });
+
+    it('닉네임 없이 가입하면 음악가 닉네임을 자동으로 붙인다', async () => {
+      mockUsersService.findByUsername.mockResolvedValue(null);
+      mockUsersService.findByEmail.mockResolvedValue(null);
+      mockUsersService.findByNickname.mockResolvedValue(null);
+      mockUsersService.createEmailUser.mockResolvedValue(mockUser);
+
+      await service.register({
+        username: 'autonick',
+        email: 'auto@test.com',
+        password: 'password123!',
+      });
+
+      expect(mockUsersService.createEmailUser).toHaveBeenCalledWith(
+        expect.objectContaining({ nickname: '하품하는베토벤' }),
+      );
     });
 
     it('중복 이메일 회원가입 실패', async () => {
@@ -222,6 +242,17 @@ describe('AuthService', () => {
       );
     });
 
+    it('신규 유저: 반모 닉네임은 자동 생성, 카카오 닉네임은 따로 보관', async () => {
+      mockUsersService.findByKakaoId.mockResolvedValue(null);
+      mockUsersService.createKakaoUser.mockResolvedValue(mockKakaoUser);
+
+      await service.kakaoLoginWithCode('auth-code-nick');
+
+      expect(mockUsersService.createKakaoUser).toHaveBeenCalledWith(
+        expect.objectContaining({ nickname: '하품하는베토벤', kakaoNickname: '카카오유저' }),
+      );
+    });
+
     it('기존 유저: isNewUser = false 반환', async () => {
       mockUsersService.findByKakaoId.mockResolvedValue(mockKakaoUser);
 
@@ -276,6 +307,74 @@ describe('AuthService', () => {
         'https://kapi.kakao.com/v2/user/me',
         expect.objectContaining({ headers: { Authorization: 'Bearer kakao-access-token' } }),
       );
+    });
+  });
+
+  // ─── 개발용 바로 로그인 ─────────────────────────────────────────
+  describe('개발용 바로 로그인', () => {
+    const prevEnv = process.env.NODE_ENV;
+    const setEnv = (nodeEnv: string, devLogin: string | undefined, dbUrl: string) => {
+      process.env.NODE_ENV = nodeEnv;
+      mockConfigService.get.mockImplementation((key: string) =>
+        key === 'DEV_LOGIN' ? devLogin : key === 'DATABASE_URL' ? dbUrl : 'test-secret');
+    };
+    afterEach(() => {
+      process.env.NODE_ENV = prevEnv;
+      mockConfigService.get.mockReset().mockReturnValue('test-secret');
+    });
+
+    const LOCAL_DB = 'postgresql://postgres:pw@localhost:5432/banmo_dev';
+
+    it('개발 모드 + DEV_LOGIN=true + 로컬 DB면 토큰을 준다', async () => {
+      setEnv('development', 'true', LOCAL_DB);
+      mockUsersService.findById.mockResolvedValue(mockUser);
+      const res = await service.devLogin('user-uuid-1');
+      expect(res.accessToken).toBe('mock.jwt.token');
+      expect(res.user).toBe(mockUser);
+    });
+
+    it('운영 모드면 404', async () => {
+      setEnv('production', 'true', LOCAL_DB);
+      await expect(service.devLogin('user-uuid-1')).rejects.toThrow(NotFoundException);
+      await expect(service.devLoginUsers()).rejects.toThrow(NotFoundException);
+    });
+
+    it('DEV_LOGIN이 없으면 404', async () => {
+      setEnv('development', undefined, LOCAL_DB);
+      await expect(service.devLogin('user-uuid-1')).rejects.toThrow(NotFoundException);
+    });
+
+    it('DB가 로컬이 아니면(운영 DB 연결) 404', async () => {
+      setEnv('development', 'true', 'postgresql://u:pw@db.railway.internal:5432/railway');
+      await expect(service.devLogin('user-uuid-1')).rejects.toThrow(NotFoundException);
+    });
+
+    it('정지된 계정으로는 로그인할 수 없다', async () => {
+      setEnv('development', 'true', LOCAL_DB);
+      mockUsersService.findById.mockResolvedValue({ ...mockUser, isBanned: true });
+      await expect(service.devLogin('user-uuid-1')).rejects.toThrow(NotFoundException);
+    });
+
+    it('계정 목록은 닉네임·등급·역할만 준다', async () => {
+      setEnv('development', 'true', LOCAL_DB);
+      mockUsersService.findForDevLogin.mockResolvedValue([{ ...mockUser, noteGrade: 'HALF' }]);
+      expect(await service.devLoginUsers()).toEqual([{ id: 'user-uuid-1', nickname: '테스터', noteGrade: 'HALF', role: 'USER' }]);
+    });
+
+    it('새 회원 가입: 자동 닉네임으로 카카오 신규 가입과 같은 계정을 만든다', async () => {
+      setEnv('development', 'true', LOCAL_DB);
+      mockUsersService.createKakaoUser.mockResolvedValue(mockUser);
+      const res = await service.devSignup();
+      expect(res.isNewUser).toBe(true);
+      expect(mockUsersService.createKakaoUser).toHaveBeenCalledWith(expect.objectContaining({
+        kakaoId: expect.stringMatching(/^dev-/),
+        nickname: expect.any(String),
+      }));
+    });
+
+    it('새 회원 가입도 운영 모드면 404', async () => {
+      setEnv('production', 'true', LOCAL_DB);
+      await expect(service.devSignup()).rejects.toThrow(NotFoundException);
     });
   });
 });

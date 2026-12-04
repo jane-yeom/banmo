@@ -151,23 +151,31 @@ export class User {
   @Column({ nullable: true, type: 'text' })
   banReason: string;
 
+  @Exclude()
   @Column({ nullable: true })
   resetToken: string;
 
+  @Exclude()
   @Column({ nullable: true, type: 'timestamptz' })
   resetTokenExpires: Date;
 
+  @Exclude()
   @Column({ nullable: true })
   emailVerifyToken: string;
 
   @Column({ default: false })
   isEmailVerified: boolean;
 
+  @Exclude()
   @Column({ nullable: true, type: 'timestamptz' })
   emailVerifyExpires: Date;
 
   @Column({ nullable: true, type: 'timestamptz' })
   deletedAt: Date;
+
+  /** 이용약관·개인정보처리방침에 동의한 시각 (가입 환영 화면) */
+  @Column({ type: 'timestamptz', nullable: true })
+  termsAgreedAt: Date | null;
 
   @CreateDateColumn()
   createdAt: Date;

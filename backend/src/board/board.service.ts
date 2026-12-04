@@ -263,12 +263,12 @@ export class BoardService {
     await this.boardsRepository.increment({ id: boardId }, 'commentCount', 1);
 
     this.notificationsService
-      .sendCommentNotification(userId, board.authorId, boardId, isAnonymous)
+      .sendCommentNotification(userId, board.authorId, boardId, isAnonymous, content)
       .catch(() => {});
     // 원 댓글 작성자에게도 알림 (글쓴이와 같으면 위 알림으로 충분)
     if (parent && !parent.isDeleted && parent.authorId !== board.authorId) {
       this.notificationsService
-        .sendReplyNotification(userId, parent.authorId, boardId, isAnonymous)
+        .sendReplyNotification(userId, parent.authorId, boardId, isAnonymous, content)
         .catch(() => {});
     }
 

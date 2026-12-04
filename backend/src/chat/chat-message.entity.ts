@@ -37,6 +37,14 @@ export class ChatMessage {
   @Column({ nullable: true })
   imageUrl: string;
 
+  /** TEXT 일반 · BOOKING 반주 약속 카드 · SYSTEM 가운데 안내 문구 */
+  @Column({ length: 12, default: 'TEXT' })
+  kind: string;
+
+  /** kind가 BOOKING/SYSTEM일 때 관련 약속 */
+  @Column({ nullable: true })
+  bookingId: string;
+
   @CreateDateColumn()
   createdAt: Date;
 }

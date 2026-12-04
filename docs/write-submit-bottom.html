@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>글쓰기 등록 버튼 하단 배치 시안</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Noto Sans KR', sans-serif; background: #ECEDEF; color: #171719; padding: 36px 32px; width: 1660px; -webkit-font-smoothing: antialiased; }
+  h1.page { font-size: 22px; font-weight: 700; }
+  .lead { font-size: 13px; color: #70737C; margin: 6px 0 24px; }
+  .row { display: flex; gap: 26px; align-items: flex-start; }
+  .col { width: 375px; }
+  .cap { font-size: 15px; font-weight: 700; height: 52px; }
+  .cap small { display: block; font-size: 12px; font-weight: 400; color: #70737C; margin-top: 3px; }
+  .cap.now { color: #70737C; }
+  .phone { position: relative; width: 375px; height: 760px; background: #fff; border-radius: 36px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,.10), 0 0 0 1px rgba(0,0,0,.05); }
+  .ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .sub { height: 54px; display: flex; align-items: center; gap: 6px; padding: 0 12px; border-bottom: 1px solid #F1F2F4; background: #fff; position: relative; z-index: 2; }
+  .sub b { font-size: 17px; font-weight: 700; flex: 1; }
+  .saved { font-size: 11px; color: #989BA2; margin-right: 6px; }
+  .head-btn { height: 34px; padding: 0 14px; border-radius: 17px; background: #37383C; color: #fff; font-size: 14px; font-weight: 700; display: flex; align-items: center; }
+  .form { padding: 6px 16px 0; }
+  .label { font-size: 13px; font-weight: 700; color: #171719; margin: 18px 0 8px; }
+  .label i { font-style: normal; color: #70737C; font-weight: 500; }
+  .input { height: 46px; border: 1px solid #E1E2E4; border-radius: 12px; padding: 0 14px; display: flex; align-items: center; font-size: 15px; color: #171719; }
+  .input.ph { color: #989BA2; }
+  .input.err { border-color: #D14343; }
+  .textarea { border: 1px solid #E1E2E4; border-radius: 12px; padding: 12px 14px; font-size: 15px; line-height: 1.65; color: #171719; height: 168px; overflow: hidden; white-space: pre-wrap; }
+  .hint { font-size: 11.5px; color: #70737C; margin-top: 6px; }
+  .notice { margin-top: 14px; background: #F7F7F8; border-radius: 10px; padding: 10px 12px; font-size: 12px; color: #37383C; }
+  .photos { display: flex; gap: 8px; }
+  .photo { width: 72px; height: 72px; border-radius: 12px; border: 1.5px dashed #D7D8DB; display: grid; place-items: center; color: #989BA2; font-size: 12px; text-align: center; line-height: 1.3; }
+  .hl { outline: 2px dashed #FF6B6B; outline-offset: 3px; }
+  .thumb { position: absolute; width: 44px; height: 44px; border-radius: 50%; background: rgba(255,107,107,.16); border: 2px solid rgba(255,107,107,.6); }
+  .note { font-size: 12.5px; color: #37383C; line-height: 1.7; margin-top: 12px; }
+  .note b { color: #171719; }
+  .foot { margin-top: 22px; background: #fff; border-radius: 14px; padding: 16px 18px; font-size: 13px; line-height: 1.8; color: #37383C; }
+  .foot b { color: #171719; }
+  /* 하단 고정 */
+  .dock { position: absolute; left: 0; right: 0; bottom: 0; background: #fff; border-top: 1px solid #F1F2F4; padding: 12px 16px 28px; z-index: 3; }
+  .big { height: 54px; border-radius: 14px; background: #171719; color: #fff; font-size: 17px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .big.off { background: #E1E2E4; color: #989BA2; }
+  .dock-row { display: flex; align-items: center; gap: 12px; }
+  .need { flex: 1; min-width: 0; }
+  .need b { display: block; font-size: 14px; font-weight: 700; }
+  .need span { font-size: 12.5px; color: #D14343; font-weight: 600; }
+  .bar { height: 4px; background: #F1F2F4; border-radius: 2px; margin-top: 6px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 66%; background: #171719; border-radius: 2px; }
+  .mid { width: 120px; height: 50px; border-radius: 14px; background: #E1E2E4; color: #989BA2; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex: none; }
+  .ghost { height: 50px; border-radius: 14px; border: 1px solid #D7D8DB; color: #171719; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center; margin-top: 8px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="back" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="cam" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+</svg>
+
+<h1 class="page">글쓰기 · 등록 버튼을 아래로</h1>
+<p class="lead">공고 작성 화면을 끝까지 쓴 상태예요. 빨간 동그라미가 엄지가 닿는 자리, 빨간 점선이 바뀌는 곳이에요. 라운지·고민·공연 글쓰기도 같은 방식으로 맞춰요.</p>
+
+<div class="row">
+  <!-- 지금 -->
+  <div class="col">
+    <div class="cap now">지금<small>등록 버튼이 오른쪽 위에만 있어 엄지가 닿지 않아요</small></div>
+    <div class="phone">
+      <div class="sub"><svg class="ico"><use href="#back"/></svg><b>공고 작성</b><span class="saved">조금 전 저장됨</span><span class="head-btn hl">등록</span></div>
+      <div class="form">
+        <div class="label">페이 *</div><div class="input">회당 8만원</div>
+        <div class="notice">공고는 등록 후 30일이 지나면 자동으로 마감돼요.</div>
+        <div class="label">상세 내용 *</div>
+        <div class="textarea">플루트 독주회 반주자를 모십니다.
+- 1월 18일(토) 오후 3시, 서초 연습실
+- 리허설 2회 (1월 셋째 주)
+- 곡: 프랑크 소나타 외 2곡
+악보는 미리 보내 드려요.</div>
+        <div class="label">사진 <i>최대 5장</i></div>
+        <div class="photos"><div class="photo"><svg class="ico"><use href="#cam"/></svg></div></div>
+      </div>
+      <div class="thumb" style="left:166px;bottom:70px"></div>
+    </div>
+    <p class="note">글을 다 쓰면 손가락은 화면 아래에 있는데, 버튼은 <b>반대쪽 맨 위 구석</b>에 있어요.</p>
+  </div>
+
+  <!-- A -->
+  <div class="col">
+    <div class="cap">A. 하단 고정 큰 버튼<small>화면 아래에 항상 "공고 등록하기". 위쪽은 저장 상태만</small></div>
+    <div class="phone">
+      <div class="sub"><svg class="ico"><use href="#back"/></svg><b>공고 작성</b><span class="saved">조금 전 저장됨</span></div>
+      <div class="form">
+        <div class="label">페이 *</div><div class="input">회당 8만원</div>
+        <div class="notice">공고는 등록 후 30일이 지나면 자동으로 마감돼요.</div>
+        <div class="label">상세 내용 *</div>
+        <div class="textarea">플루트 독주회 반주자를 모십니다.
+- 1월 18일(토) 오후 3시, 서초 연습실
+- 리허설 2회 (1월 셋째 주)
+- 곡: 프랑크 소나타 외 2곡
+악보는 미리 보내 드려요.</div>
+        <div class="label">사진 <i>최대 5장</i></div>
+        <div class="photos"><div class="photo"><svg class="ico"><use href="#cam"/></svg></div></div>
+      </div>
+      <div class="dock hl" style="outline-offset:-4px"><div class="big">공고 등록하기</div></div>
+      <div class="thumb" style="left:166px;bottom:34px"></div>
+    </div>
+    <p class="note">가장 익숙한 방식이에요. 빈 칸이 있으면 누를 때 <b>그 칸으로 데려가서</b> 알려 줘요. 키보드가 올라와 있을 땐 글을 가리지 않게 잠깐 숨겨요.</p>
+  </div>
+
+  <!-- B -->
+  <div class="col">
+    <div class="cap">B. 남은 항목 안내 + 등록<small>아래 바에 "몇 개 남았는지"와 등록 버튼. 다 채우면 버튼이 켜짐</small></div>
+    <div class="phone">
+      <div class="sub"><svg class="ico"><use href="#back"/></svg><b>공고 작성</b><span class="saved">조금 전 저장됨</span></div>
+      <div class="form">
+        <div class="label">페이 *</div><div class="input">회당 8만원</div>
+        <div class="notice">공고는 등록 후 30일이 지나면 자동으로 마감돼요.</div>
+        <div class="label">상세 내용 *</div>
+        <div class="textarea">플루트 독주회 반주자를 모십니다.
+- 1월 18일(토) 오후 3시, 서초 연습실
+- 리허설 2회 (1월 셋째 주)
+- 곡: 프랑크 소나타 외 2곡
+악보는 미리 보내 드려요.</div>
+        <div class="label">사진 <i>최대 5장</i></div>
+        <div class="photos"><div class="photo"><svg class="ico"><use href="#cam"/></svg></div></div>
+      </div>
+      <div class="dock hl" style="outline-offset:-4px">
+        <div class="dock-row">
+          <div class="need"><b>필수 3개 중 2개 입력</b><span>제목을 써 주세요 ›</span><div class="bar"><i></i></div></div>
+          <div class="mid">등록</div>
+        </div>
+      </div>
+      <div class="thumb" style="left:282px;bottom:34px"></div>
+    </div>
+    <p class="note">긴 공고 양식에서 <b>뭘 빠뜨렸는지 바로 보여요.</b> "제목을 써 주세요"를 누르면 그 칸으로 올라가요. 다 채우면 버튼이 검게 켜져요.</p>
+  </div>
+
+  <!-- C -->
+  <div class="col">
+    <div class="cap">C. 글 맨 끝에 버튼 (위 버튼도 유지)<small>마지막 칸 바로 아래 큰 버튼. 고정 바 없이 화면을 가리지 않음</small></div>
+    <div class="phone">
+      <div class="sub"><svg class="ico"><use href="#back"/></svg><b>공고 작성</b><span class="saved">조금 전 저장됨</span><span class="head-btn">등록</span></div>
+      <div class="form">
+        <div class="label">상세 내용 *</div>
+        <div class="textarea">플루트 독주회 반주자를 모십니다.
+- 1월 18일(토) 오후 3시, 서초 연습실
+- 리허설 2회 (1월 셋째 주)
+- 곡: 프랑크 소나타 외 2곡
+악보는 미리 보내 드려요.</div>
+        <div class="label">사진 <i>최대 5장</i></div>
+        <div class="photos"><div class="photo"><svg class="ico"><use href="#cam"/></svg></div></div>
+        <div class="hl" style="margin-top:28px;border-radius:14px">
+          <div class="big">공고 등록하기</div>
+        </div>
+        <div class="ghost">미리보기</div>
+        <p class="hint" style="text-align:center;margin-top:10px">작성 중인 글은 자동으로 저장돼요</p>
+      </div>
+      <div class="thumb" style="left:166px;bottom:296px"></div>
+    </div>
+    <p class="note">화면을 가리는 고정 바가 없어 <b>글 쓰는 공간이 가장 넓어요.</b> 대신 글을 끝까지 내려야 버튼이 보여요. 짧은 글엔 위 버튼을 그대로 써요.</p>
+  </div>
+</div>
+
+<div class="foot">
+  <b>공통</b> · 라운지 글쓰기(등록)·고민 쓰기(고민 올리기)·공연 글쓰기에도 같은 방식으로 맞춰요. 글쓰기 이탈 방지(뒤로 가면 확인)와 자동 저장은 그대로예요.
+  <br><b>참고</b> · C의 "미리보기"는 지금 없는 기능이라 새로 만들어야 해요. 빼고 등록 버튼만 둘 수도 있어요.
+</div>
+</body>
+</html>

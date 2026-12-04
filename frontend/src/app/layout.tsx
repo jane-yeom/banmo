@@ -20,6 +20,8 @@ export const viewport: Viewport = {
   maximumScale: 1,
   userScalable: false,
   viewportFit: 'cover',
+  // 설치한 앱의 상단 상태바 색 (흰색 화면과 맞춤)
+  themeColor: '#FFFFFF',
 };
 
 export const metadata: Metadata = {

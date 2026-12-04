@@ -1,7 +1,7 @@
 'use client'
 import { useState, useRef, useEffect } from 'react'
 import { ChevronDown, X, Search } from 'lucide-react'
-import { INSTRUMENTS, INSTRUMENT_CATEGORIES } from '@/constants/instruments'
+import { INSTRUMENTS, INSTRUMENT_CATEGORIES, LEGACY_INSTRUMENT } from '@/constants/instruments'
 
 interface InstrumentSelectProps {
   value: string[]
@@ -72,7 +72,7 @@ export default function InstrumentSelect({
                 background: '#F4F4F5', borderRadius: 99,
                 padding: '3px 10px', fontSize: 13, fontWeight: 500,
               }}>
-                {inst}
+                {LEGACY_INSTRUMENT[inst] ?? inst}
                 <button
                   onClick={e => { e.stopPropagation(); toggle(inst) }}
                   style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, display: 'flex' }}>

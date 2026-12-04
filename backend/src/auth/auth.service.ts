@@ -1,4 +1,4 @@
-import { BadRequestException, ConflictException, ForbiddenException, Injectable, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import axios from 'axios';
@@ -7,6 +7,7 @@ import * as crypto from 'crypto';
 import { UsersService } from '../users/users.service';
 import { User } from '../users/user.entity';
 import { RegisterDto, LoginDto as EmailLoginDto } from './auth.dto';
+import { checkNickname } from '../common/word-filter';
 
 export { RegisterDto, EmailLoginDto };
 
@@ -39,7 +40,12 @@ export class AuthService {
     if (existingEmail) {
       throw new ConflictException('이미 사용 중인 이메일입니다.');
     }
-    const existingNickname = await this.usersService.findByNickname(dto.nickname);
+    const nickname = dto.nickname?.trim() || (await this.usersService.generateNickname());
+    if (dto.nickname?.trim()) {
+      const problem = checkNickname(nickname);
+      if (problem) throw new BadRequestException(problem);
+    }
+    const existingNickname = await this.usersService.findByNickname(nickname);
     if (existingNickname) {
       throw new ConflictException('이미 사용 중인 닉네임입니다.');
     }
@@ -48,7 +54,7 @@ export class AuthService {
       username: dto.username,
       email: dto.email,
       password: hashed,
-      nickname: dto.nickname,
+      nickname,
       instruments: dto.instruments,
     });
     console.log('[Auth] 유저 생성 완료:', user.id);
@@ -58,7 +64,7 @@ export class AuthService {
 
     // 이메일 발송 실패해도 가입 완료
     try {
-      await this.sendVerifyEmail(dto.email, dto.nickname, token);
+      await this.sendVerifyEmail(dto.email, nickname, token);
       console.log('[Auth] 인증 이메일 발송 완료:', dto.email);
     } catch (e: any) {
       console.error('[Auth] 이메일 발송 실패:', e.message);
@@ -249,7 +255,7 @@ export class AuthService {
 
       const kakaoAccount = userRes.data.kakao_account;
       const kakaoId      = String(userRes.data.id);
-      const nickname     = kakaoAccount?.profile?.nickname || '반모유저';
+      const kakaoNickname = kakaoAccount?.profile?.nickname as string | undefined;
       const email        = kakaoAccount?.email as string | undefined;
       const profileImage = kakaoAccount?.profile?.profile_image_url as string | undefined;
       const phone        = kakaoAccount?.phone_number || null;
@@ -259,10 +265,11 @@ export class AuthService {
       let user = await this.usersService.findByKakaoId(kakaoId);
       const isNewUser = !user;
       if (!user) {
+        // 반모 닉네임은 음악가 닉네임으로 자동 생성 (카카오 닉네임은 따로 보관)
         user = await this.usersService.createKakaoUser({
           kakaoId,
-          nickname,
-          kakaoNickname: nickname,
+          nickname: await this.usersService.generateNickname(),
+          kakaoNickname,
           kakaoEmail: email,
           kakaoProfileImage: profileImage,
           email,
@@ -293,7 +300,7 @@ export class AuthService {
   private async kakaoUpsert(data: any): Promise<{ accessToken: string; user: User; isNewUser: boolean }> {
     const kakaoId      = String(data.id);
     const email        = data.kakao_account?.email as string | undefined;
-    const nickname     = data.kakao_account?.profile?.nickname as string | undefined;
+    const kakaoNickname = data.kakao_account?.profile?.nickname as string | undefined;
     const profileImage = data.kakao_account?.profile?.profile_image_url as string | undefined;
 
     let user = await this.usersService.findByKakaoId(kakaoId);
@@ -301,8 +308,8 @@ export class AuthService {
     if (!user) {
       user = await this.usersService.createKakaoUser({
         kakaoId,
-        nickname,
-        kakaoNickname: nickname,
+        nickname: await this.usersService.generateNickname(),
+        kakaoNickname,
         kakaoEmail: email,
         kakaoProfileImage: profileImage,
         email,
@@ -376,6 +383,48 @@ export class AuthService {
     await this.usersService.updatePassword(user.id, hashed);
 
     return { success: true, message: '비밀번호가 변경되었습니다' };
+  }
+
+  // ── 개발용 바로 로그인 (로컬 전용) ─────────────────────────────────────
+  /**
+   * 세 가지가 모두 맞을 때만 켜짐. 하나라도 아니면 없는 주소처럼 404.
+   *  1) NODE_ENV=development  2) DEV_LOGIN=true  3) DB가 이 컴퓨터(localhost)
+   */
+  isDevLoginEnabled(): boolean {
+    const dbUrl = this.config.get<string>('DATABASE_URL') ?? '';
+    return (
+      process.env.NODE_ENV === 'development' &&
+      this.config.get<string>('DEV_LOGIN') === 'true' &&
+      /@(localhost|127\.0\.0\.1)(:|\/)/.test(dbUrl)
+    );
+  }
+
+  private assertDevLogin() {
+    if (!this.isDevLoginEnabled()) throw new NotFoundException();
+  }
+
+  async devLoginUsers() {
+    this.assertDevLogin();
+    const users = await this.usersService.findForDevLogin();
+    return users.map((u) => ({ id: u.id, nickname: u.nickname, noteGrade: u.noteGrade, role: u.role }));
+  }
+
+  async devLogin(userId: string): Promise<{ accessToken: string; user: User }> {
+    this.assertDevLogin();
+    const user = await this.usersService.findById(userId);
+    if (!user || user.isBanned) throw new NotFoundException('계정을 찾을 수 없어요');
+    return { accessToken: this.generateToken(user), user };
+  }
+
+  /** 개발용 새 회원 가입 — 카카오 신규 가입과 같은 경로(자동 닉네임 → 환영 화면) */
+  async devSignup(): Promise<{ accessToken: string; user: User; isNewUser: true }> {
+    this.assertDevLogin();
+    const user = await this.usersService.createKakaoUser({
+      kakaoId: `dev-${crypto.randomBytes(6).toString('hex')}`,
+      nickname: await this.usersService.generateNickname(),
+      kakaoNickname: '개발용 신규회원',
+    });
+    return { accessToken: this.generateToken(user), user, isNewUser: true };
   }
 
   private generateToken(user: User): string {

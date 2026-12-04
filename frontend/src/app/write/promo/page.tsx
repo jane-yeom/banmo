@@ -8,6 +8,8 @@ import { useLeaveConfirm } from '@/hooks/useLeaveConfirm';
 import api from '@/lib/axios';
 import { uploadImage } from '@/lib/upload';
 import SubHeader from '@/components/layout/SubHeader';
+import WriteKindBar, { WriteKind } from '@/components/write/WriteKindBar';
+import SubmitDock, { pointToField } from '@/components/write/SubmitDock';
 import { Camera, X, MapPin, Coins, Calendar, Info } from 'lucide-react';
 
 const PROMO_CATEGORIES = [
@@ -22,6 +24,8 @@ const REGIONS = [
   '충북', '충남', '전북', '전남', '경북', '경남', '제주',
 ];
 
+/** 글 종류 선택(맨 위)에서 쓰는 이름 */
+const PROMO_KIND: Record<string, WriteKind> = { PROMO_CONCERT: 'concert', PROMO_SPACE: 'space', PROMO_CONTEST: 'contest' };
 const VALID_PROMO_CATEGORIES = PROMO_CATEGORIES.map(c => c.value);
 
 const DRAFT_KEY = 'draft_promo';
@@ -49,6 +53,11 @@ function WritePromoContent() {
     };
   });
   const [images, setImages] = useState<string[]>(() => readDraft().images || []);
+  // 맨 위에서 공연 ↔ 연습실 ↔ 콩쿨을 바꾸면 주소가 바뀜 → 분류만 바꾸고 쓰던 내용은 유지
+  const urlCategory = searchParams.get('category');
+  useEffect(() => {
+    if (urlCategory && VALID_PROMO_CATEGORIES.includes(urlCategory)) setForm(p => ({ ...p, category: urlCategory }));
+  }, [urlCategory]);
   const [draftSaved, setDraftSaved] = useState(false);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -95,8 +104,9 @@ function WritePromoContent() {
   const goBack = useLeaveConfirm(dirty && !saving);
 
   const handleSubmit = async () => {
-    if (!form.title.trim()) return alert('제목을 입력해주세요');
-    if (!form.content.trim()) return alert('내용을 입력해주세요');
+    // 빈 필수 칸이 있으면 그 칸으로 데려가서 알려 줌
+    if (!form.title.trim()) return pointToField('write-title', '제목을 입력해 주세요');
+    if (!form.content.trim()) return pointToField('write-content', '내용을 입력해 주세요');
     setSaving(true);
     try {
       const res = await api.post('/posts', {
@@ -128,56 +138,16 @@ function WritePromoContent() {
   return (
     <div style={{ maxWidth: 600, margin: '0 auto', background: 'white', minHeight: '100vh' }}>
       <SubHeader
-        title={isSpace ? '연습실/공연장 등록' : '공연/연주회 홍보'}
+        title="글쓰기"
         onBack={goBack}
         rightElement={
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          {draftSaved && <span style={{ fontSize: 11, color: '#9CA3AF' }}>초안 저장됨</span>}
-          <button
-            onClick={handleSubmit}
-            disabled={saving}
-            style={{
-              padding: '8px 18px',
-              background: saving ? '#F4F4F5' : '#37383C',
-              color: saving ? '#C2C4C8' : '#FFFFFF', border: 'none',
-              borderRadius: 99, fontSize: 14,
-              fontWeight: 700, cursor: saving ? 'not-allowed' : 'pointer',
-            }}
-          >
-            {saving ? '등록 중...' : '등록'}
-          </button>
-          </div>
+          draftSaved ? <span style={{ fontSize: 12, color: '#70737C' }}>초안 저장됨</span> : undefined
         }
       />
 
-      <div style={{ padding: '20px 16px 100px', display: 'flex', flexDirection: 'column', gap: 22 }}>
+      <WriteKindBar current={PROMO_KIND[form.category] ?? 'concert'} />
 
-        {/* 카테고리 */}
-        <div>
-          <label style={{ fontSize: 13, fontWeight: 700, color: '#444', display: 'block', marginBottom: 10 }}>
-            카테고리 <span style={{ color: '#1C1C1C' }}>*</span>
-          </label>
-          <div style={{ display: 'flex', gap: 8 }}>
-            {PROMO_CATEGORIES.map(c => (
-              <button
-                key={c.value}
-                onClick={() => setForm(p => ({ ...p, category: c.value }))}
-                style={{
-                  flex: 1, padding: '10px',
-                  borderRadius: 12,
-                  border: `1.5px solid ${form.category === c.value ? '#1C1C1C' : '#EAEBEC'}`,
-                  background: form.category === c.value ? '#F4F4F5' : 'white',
-                  color: form.category === c.value ? '#000000' : '#666',
-                  fontSize: 13,
-                  fontWeight: form.category === c.value ? 700 : 400,
-                  cursor: 'pointer',
-                }}
-              >
-                {c.label}
-              </button>
-            ))}
-          </div>
-        </div>
+      <div style={{ padding: '20px 16px 24px', display: 'flex', flexDirection: 'column', gap: 22 }}>
 
         {/* 이미지 첨부 */}
         <div>
@@ -275,6 +245,7 @@ function WritePromoContent() {
             제목 <span style={{ color: '#1C1C1C' }}>*</span>
           </label>
           <input
+            id="write-title"
             value={form.title}
             onChange={e => setForm(p => ({ ...p, title: e.target.value }))}
             placeholder={isSpace
@@ -392,6 +363,7 @@ function WritePromoContent() {
             상세 내용 <span style={{ color: '#1C1C1C' }}>*</span>
           </label>
           <textarea
+            id="write-content"
             value={form.content}
             onChange={e => setForm(p => ({ ...p, content: e.target.value }))}
             placeholder={isSpace
@@ -409,6 +381,7 @@ function WritePromoContent() {
         </div>
 
       </div>
+      <SubmitDock label={isSpace ? '연습실 등록하기' : '홍보 글 등록하기'} busyLabel="등록 중..." busy={saving} onClick={handleSubmit} />
     </div>
   );
 }

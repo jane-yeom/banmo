@@ -5,7 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
 import SubHeader from '@/components/layout/SubHeader';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import apiClient from '@/lib/axios';
 import { useAuthStore } from '@/store/auth.store';
 import { User, Post } from '@/types';
@@ -147,6 +147,13 @@ export default function ProfilePage() {
 
   const isMyProfile = me?.id === id;
   const isOwner = isMyProfile;
+  const qc = useQueryClient();
+  // 함께 일한 사람에게만 "후기 남기기"를 보여 줌
+  const { data: canReview } = useQuery({
+    queryKey: ['canReview', id],
+    queryFn: () => apiClient.get<{ canReview: boolean }>(`/reviews/can/${id}`).then((r) => r.data.canReview),
+    enabled: !!me && !!id && !isMyProfile,
+  });
   const isRecruiter = false;
   const [showAttachment, setShowAttachment] = useState(false);
   const [showResume, setShowResume] = useState(false);
@@ -193,6 +200,7 @@ export default function ProfilePage() {
         <ReviewModal
           revieweeId={id}
           revieweeName={user?.nickname ?? ''}
+          onSuccess={() => qc.invalidateQueries({ queryKey: ['reviews', id] })}
           onClose={() => setShowReviewModal(false)}
         />
       )}
@@ -340,7 +348,7 @@ export default function ProfilePage() {
                   <Star size={13} fill="#171719" strokeWidth={0} />{reviewsData.avgRating.toFixed(1)}
                 </span>
               ) : undefined}
-              action={!isMyProfile && me ? (
+              action={!isMyProfile && me && canReview ? (
                 <button onClick={() => setShowReviewModal(true)} style={textBtn}>후기 남기기</button>
               ) : null}
             >
@@ -426,7 +434,7 @@ const textBtn: React.CSSProperties = {
 const CATEGORY_LABEL: Record<string, string> = {
   JOB_OFFER: '반주자 구함', JOB_SEEK: '반주 지원',
   LESSON_OFFER: '레슨 구함', LESSON_SEEK: '레슨 지원',
-  PERFORMANCE: '공연도우미', AFTERSCHOOL: '방과후 교사', ETC: '기타',
+  PERFORMANCE: '공연 도우미', AFTERSCHOOL: '방과후 교사', ETC: '기타',
   PROMO_CONCERT: '공연/연주회', PROMO_SPACE: '연습실', PROMO_CONTEST: '콩쿨',
   TRADE_LESSON: '레슨 양도', TRADE_SPACE: '연습실 양도', TRADE_TICKET: '티켓 양도', TRADE_INSTRUMENT: '중고 악기',
 };
