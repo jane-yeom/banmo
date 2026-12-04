@@ -53,7 +53,9 @@ export const requestNotificationPermission = async (): Promise<string | null> =>
     let swRegistration: ServiceWorkerRegistration | undefined;
     if ('serviceWorker' in navigator) {
       try {
-        swRegistration = await navigator.serviceWorker.register('/firebase-messaging-sw.js', { scope: '/' });
+        // updateViaCache: 'none' + update(): 앱을 열 때마다 새 서비스워커가 있는지 확인 (아이폰은 옛 것을 오래 붙잡고 있음)
+        swRegistration = await navigator.serviceWorker.register('/firebase-messaging-sw.js', { scope: '/', updateViaCache: 'none' });
+        swRegistration.update().catch(() => {});
         await navigator.serviceWorker.ready;
       } catch (e) {
         console.warn('[FCM] SW 등록 실패:', e);

@@ -9,6 +9,7 @@ import { User } from '../users/user.entity';
 import { Server } from 'socket.io';
 import { publicUser } from '../common/public-user';
 import { ChatRoom } from '../chat/chat-room.entity';
+import { PushToken } from './push-token.entity';
 
 /** 푸시·알림 목록에 보일 내용 미리보기 (한 줄, 60자) */
 export const preview = (text: string, max = 60) => {
@@ -33,6 +34,8 @@ export class NotificationsService {
     @InjectRepository(ChatRoom)
     private readonly roomRepo: Repository<ChatRoom>,
     private readonly fcmService: FcmService,
+    @InjectRepository(PushToken)
+    private readonly pushTokenRepo: Repository<PushToken>,
   ) {}
 
   /** ChatGateway 에서 Socket.io Server 주입 */
@@ -59,11 +62,52 @@ export class NotificationsService {
     return this.settingRepo.save(setting);
   }
 
+  /** 이 기기의 푸시 주소 저장. 기기마다 한 줄이라 다른 기기 주소를 덮지 않음 (같은 기기로 다른 계정에 들어가면 그 계정으로 옮김) */
   async saveFcmToken(userId: string, token: string): Promise<void> {
+    if (!token) return;
+    await this.pushTokenRepo.upsert({ userId, token }, ['token']);
     const setting = await this.getSetting(userId);
-    setting.fcmToken = token;
     setting.pushEnabled = true;
     await this.settingRepo.save(setting);
+  }
+
+  /**
+   * 그 사람의 모든 기기로 푸시. 보낸 기기 수를 돌려줌.
+   * 더는 쓸 수 없는 주소만 지우고, 잠깐의 오류면 주소를 그대로 둠.
+   */
+  async pushToUser(
+    setting: NotificationSetting,
+    msg: { title: string; body: string; link?: string; badgeCount?: number },
+  ): Promise<number> {
+    const rows = await this.pushTokenRepo.find({ where: { userId: setting.userId } });
+    // 예전엔 알림 설정에 주소를 하나만 저장했음 → 그것도 같이 (겹치면 한 번)
+    const tokens = [...new Set([...rows.map((r) => r.token), setting.fcmToken].filter(Boolean) as string[])];
+    let sent = 0;
+    await Promise.all(tokens.map(async (token) => {
+      const result = await this.fcmService.sendToDevice(token, msg);
+      if (result === 'sent') sent++;
+      if (result !== 'invalid') return;
+      await this.pushTokenRepo.delete({ token });
+      if (setting.fcmToken === token) {
+        setting.fcmToken = null;
+        await this.settingRepo.save(setting);
+      }
+    }));
+    return sent;
+  }
+
+  /** 알림 설정의 '테스트 알림': 5초 뒤에 보냄 (그사이 다른 앱으로 넘어가 확인할 수 있게). 등록된 기기 수를 돌려줌 */
+  async sendTestPush(userId: string): Promise<{ devices: number }> {
+    const setting = await this.getSetting(userId);
+    const rows = await this.pushTokenRepo.find({ where: { userId } });
+    const devices = new Set([...rows.map((r) => r.token), setting.fcmToken].filter(Boolean)).size;
+    if (devices > 0) {
+      setTimeout(() => {
+        this.pushToUser(setting, { title: '반모 테스트 알림', body: '알림이 잘 와요! 🎹', link: '/notifications/settings' })
+          .catch((err) => this.logger.error('test push error:', err));
+      }, 5000);
+    }
+    return { devices };
   }
 
   // ─── 알림 CRUD ──────────────────────────────────────────────────
@@ -149,23 +193,18 @@ export class NotificationsService {
           .emit('notification', payload);
       }
 
-      // FCM 푸시
-      if (setting.pushEnabled && setting.fcmToken) {
+      // FCM 푸시 (그 사람의 모든 기기로)
+      if (setting.pushEnabled) {
         // 이 알림 포함한 미읽음 수 계산 → 배지 카운트로 전달
         const unreadCount = await this.notificationRepo.count({
           where: { recipientId: dto.recipientId, isRead: false },
         });
-        const sent = await this.fcmService.sendToDevice(setting.fcmToken, {
+        await this.pushToUser(setting, {
           title: dto.title,
           body: dto.body,
           link: dto.link,
           badgeCount: unreadCount,
         });
-        if (!sent) {
-          // 만료된 토큰 삭제
-          setting.fcmToken = null;
-          await this.settingRepo.save(setting);
-        }
       }
 
       return notification;

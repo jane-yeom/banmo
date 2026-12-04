@@ -9,10 +9,11 @@ import { KeywordsController } from './keywords.controller';
 import { FcmService } from './fcm.service';
 import { User } from '../users/user.entity';
 import { ChatRoom } from '../chat/chat-room.entity';
+import { PushToken } from './push-token.entity';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Notification, Keyword, NotificationSetting, User, ChatRoom]),
+    TypeOrmModule.forFeature([Notification, Keyword, NotificationSetting, User, ChatRoom, PushToken]),
   ],
   providers: [NotificationsService, FcmService],
   controllers: [NotificationsController, KeywordsController],

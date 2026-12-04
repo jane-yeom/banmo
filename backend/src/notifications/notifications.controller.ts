@@ -52,4 +52,10 @@ export class NotificationsController {
   saveFcmToken(@CurrentUser() user: User, @Body() body: { token: string }) {
     return this.notificationsService.saveFcmToken(user.id, body.token);
   }
+
+  /** 알림 설정의 '테스트 알림 보내기' (5초 뒤 도착) */
+  @Post('test-push')
+  sendTestPush(@CurrentUser() user: User) {
+    return this.notificationsService.sendTestPush(user.id);
+  }
 }

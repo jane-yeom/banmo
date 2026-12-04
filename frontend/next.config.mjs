@@ -29,6 +29,14 @@ const nextConfig = {
   async headers() {
     return [
       {
+        // 푸시 서비스워커는 늘 새로 받게 (캐시에 옛 파일이 남아 알림 고친 게 안 퍼지는 일 방지)
+        source: '/firebase-messaging-sw.js',
+        headers: [
+          { key: 'Cache-Control', value: 'no-cache, no-store, must-revalidate' },
+          { key: 'Service-Worker-Allowed', value: '/' },
+        ],
+      },
+      {
         source: '/(.*)',
         headers: [
           { key: 'X-Content-Type-Options', value: 'nosniff' },

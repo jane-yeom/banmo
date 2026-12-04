@@ -158,6 +158,28 @@ export default function NotificationSettingsPage() {
             알림 허용
           </button>
         </div>
+        {/* 테스트 알림: 5초 뒤에 도착 → 그사이 다른 앱으로 넘어가 휴대폰 알림이 오는지 확인 */}
+        <button
+          type="button"
+          onClick={async () => {
+            try {
+              const { data } = await apiClient.post<{ devices: number }>('/notifications/test-push');
+              if (data.devices > 0) {
+                toast.success('5초 뒤에 테스트 알림이 와요.\n지금 홈 화면이나 다른 앱으로 넘어가 보세요.', { duration: 4500 });
+              } else {
+                toast.error('이 기기가 알림 받을 곳으로 등록돼 있지 않아요.\n위의 \'알림 허용\'을 먼저 눌러 주세요.', { duration: 4500 });
+              }
+            } catch {
+              toast.error('테스트 알림을 보내지 못했어요. 잠시 뒤 다시 해 주세요.');
+            }
+          }}
+          style={{
+            width: '100%', height: 44, marginBottom: 16, borderRadius: 12, border: '1px solid #E1E2E4', background: '#fff',
+            fontSize: 14, fontWeight: 600, color: '#37383C', cursor: 'pointer',
+          }}
+        >
+          테스트 알림 보내기
+        </button>
         <p style={{ fontSize: 13, color: '#888', margin: '0 0 4px' }}>받고 싶은 알림을 선택하세요</p>
 
         {isLoading ? (

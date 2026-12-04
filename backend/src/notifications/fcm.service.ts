@@ -40,19 +40,25 @@ export class FcmService {
     }
   }
 
+  /**
+   * 기기 하나에 푸시 보내기.
+   * - 'sent': 보냄
+   * - 'invalid': 그 기기 주소가 더는 쓸 수 없음 (앱 삭제·알림 끔 등) → 호출자가 주소를 지움
+   * - 'failed': 잠깐의 오류 (네트워크 등) → 주소는 그대로 둠
+   *   (예전엔 어떤 오류든 주소를 지워서, 한 번 삐끗하면 앱을 다시 열 때까지 알림이 끊겼음)
+   */
   async sendToDevice(
     token: string,
     notification: { title: string; body: string; link?: string; badgeCount?: number },
-  ): Promise<boolean> {
-    if (!this.app) return false;
+  ): Promise<'sent' | 'invalid' | 'failed'> {
+    if (!this.app) return 'failed';
 
     try {
       // eslint-disable-next-line @typescript-eslint/no-var-requires
       const admin = require('firebase-admin');
       await admin.messaging().send({
         token,
-        // notification 필드를 제거해야 Android Chrome이 서비스워커 onBackgroundMessage를 호출함
-        // notification 필드가 있으면 Android Chrome이 자동으로 알림을 표시하고 SW를 우회함
+        // notification 필드를 빼야 서비스워커가 직접 알림을 띄움 (firebase-messaging-sw.js 의 push 처리)
         data: {
           title: notification.title,
           body: notification.body,
@@ -60,22 +66,24 @@ export class FcmService {
           badgeCount: String(notification.badgeCount ?? 1),
         },
         webpush: {
+          // 아이폰은 우선순위가 낮으면 다른 앱을 쓰는 동안 알림을 미루거나 버림 → 높음으로
+          headers: { Urgency: 'high', TTL: '86400' },
           fcmOptions: {
             link: notification.link,
           },
         },
       });
-      return true;
+      return 'sent';
     } catch (err: any) {
       if (
         err.code === 'messaging/invalid-registration-token' ||
         err.code === 'messaging/registration-token-not-registered'
       ) {
-        this.logger.warn(`Expired FCM token: ${token}`);
-        return false; // 호출자가 토큰 삭제 처리
+        this.logger.warn(`Expired FCM token: ${token.slice(0, 12)}…`);
+        return 'invalid';
       }
       this.logger.error('FCM send error:', err);
-      return false;
+      return 'failed';
     }
   }
 }
