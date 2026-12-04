@@ -9,9 +9,13 @@ import InstrumentSelect from '@/components/common/InstrumentSelect';
 import apiClient from '@/lib/axios';
 import { Post } from '@/types';
 import EmptyState from '@/components/common/EmptyState';
+import { useQuery } from '@tanstack/react-query';
+import AuditionList from '@/components/audition/AuditionList';
+import { Audition } from '@/lib/audition';
 
-// 공고 분류: 모집중이에요(구하는 글) / 일자리구해요(하겠다는 글)
-type JobType = 'all' | 'offer' | 'seek';
+// 공고 분류: 모집중이에요(구하는 글) / 일자리구해요(하겠다는 글) / 오디션(합창단 오디션 반주자 찾기)
+type PostType = 'all' | 'offer' | 'seek';
+type JobType = PostType | 'audition';
 // 학원(ACADEMY_*)은 백엔드 분류에 아직 없어 목록에서 뺌 (PRD 알려진 문제 1번)
 const OFFER_TABS = [
   { value: 'JOB_OFFER',     label: '반주자 구함' },
@@ -29,13 +33,15 @@ const TYPE_TABS: { value: JobType; label: string }[] = [
   { value: 'offer', label: '모집중이에요' },
   { value: 'seek',  label: '일자리구해요' },
 ];
-const SUB_TABS: Record<JobType, { value: string; label: string }[]> = {
+/** 접수 중인 오디션이 있을 때만 붙는 탭 */
+const AUDITION_TAB = { value: 'audition' as const, label: '오디션' };
+const SUB_TABS: Record<PostType, { value: string; label: string }[]> = {
   all: [...OFFER_TABS.filter(t => t.value !== 'ETC'), ...SEEK_TABS, { value: 'ETC', label: '기타' }],
   offer: OFFER_TABS,
   seek: SEEK_TABS,
 };
 /** 분류 전체를 볼 때 보내는 카테고리 목록 (홍보 글이 섞이지 않게) */
-const TYPE_CATEGORIES: Record<JobType, string> = {
+const TYPE_CATEGORIES: Record<PostType, string> = {
   all: SUB_TABS.all.map(t => t.value).join(','),
   offer: OFFER_TABS.map(t => t.value).join(','),
   seek: SEEK_TABS.map(t => t.value).join(','),
@@ -71,7 +77,16 @@ function JobsContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const rawType = searchParams.get('type');
-  const jobType: JobType = rawType === 'offer' || rawType === 'seek' ? rawType : 'all';
+  const jobType: JobType = rawType === 'offer' || rawType === 'seek' || rawType === 'audition' ? rawType : 'all';
+  const postType: PostType = jobType === 'audition' ? 'all' : jobType;
+
+  // 접수 중인 합창단 오디션 (운영진이 올림). 하나도 없으면 탭을 숨김
+  const { data: auditions = [], isLoading: auditionsLoading } = useQuery({
+    queryKey: ['auditions'],
+    queryFn: () => apiClient.get<Audition[]>('/auditions').then((r) => r.data),
+    staleTime: 60_000,
+  });
+  const typeTabs = auditions.length > 0 || jobType === 'audition' ? [...TYPE_TABS, AUDITION_TAB] : TYPE_TABS;
   const [category, setCategory] = useState('');
   const [instrument, setInstrument] = useState('');
   const [region, setRegion] = useState('');
@@ -85,14 +100,14 @@ function JobsContent() {
   const [initialLoading, setInitialLoading] = useState(true);
 
   const observerRef = useRef<HTMLDivElement>(null);
-  const filterRef = useRef({ jobType, category, instrument, region });
+  const filterRef = useRef({ postType, category, instrument, region });
 
   const buildParams = useCallback((p: number) => {
     const params = new URLSearchParams();
     params.set('page', String(p));
     params.set('limit', String(LIMIT));
     if (filterRef.current.category) params.set('category', filterRef.current.category);
-    else params.set('categories', TYPE_CATEGORIES[filterRef.current.jobType]);
+    else params.set('categories', TYPE_CATEGORIES[filterRef.current.postType]);
     if (filterRef.current.instrument) params.set('instrument', filterRef.current.instrument);
     if (filterRef.current.region) params.set('region', filterRef.current.region);
     return params;
@@ -120,14 +135,15 @@ function JobsContent() {
 
   // 필터 변경 시 리셋
   useEffect(() => {
-    filterRef.current = { jobType, category, instrument, region };
+    if (jobType === 'audition') return;
+    filterRef.current = { postType, category, instrument, region };
     setInitialLoading(true);
     setPage(1);
     setHasMore(true);
     setPosts([]);
     loadPage(1, true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [jobType, category, instrument, region]);
+  }, [jobType, postType, category, instrument, region]);
 
   // 분류 바꾸기: 주소에도 남겨서 뒤로 가기·공유 때 유지
   const changeType = (next: JobType) => {
@@ -159,7 +175,7 @@ function JobsContent() {
       <div className="sticky top-16 z-40 bg-white border-b border-gray-100 shadow-sm">
         <div style={{ padding: '10px 16px 0' }}>
           <div role="tablist" style={{ display: 'flex', background: '#F1F2F4', borderRadius: 10, padding: 4 }}>
-            {TYPE_TABS.map((t) => {
+            {typeTabs.map((t) => {
               const on = jobType === t.value;
               return (
                 <button
@@ -172,7 +188,8 @@ function JobsContent() {
                     background: on ? '#FFFFFF' : 'transparent',
                     boxShadow: on ? '0 1px 3px rgba(0,0,0,0.08)' : 'none',
                     color: on ? '#171719' : '#70737C',
-                    fontSize: 14, fontWeight: on ? 700 : 500,
+                    // 탭이 넷이면 좁은 화면에서 글자가 붙지 않게 조금 작게
+                    fontSize: typeTabs.length > 3 ? 13 : 14, fontWeight: on ? 700 : 500, whiteSpace: 'nowrap',
                   }}
                 >
                   {t.label}
@@ -181,11 +198,12 @@ function JobsContent() {
             })}
           </div>
         </div>
+        {jobType === 'audition' ? <div style={{ height: 10 }} /> : (
         <div
           style={{ display: 'flex', gap: 6, overflowX: 'auto', padding: '10px 16px', msOverflowStyle: 'none', scrollbarWidth: 'none' }}
           className="scrollbar-none"
         >
-          {[{ value: '', label: '전체' }, ...SUB_TABS[jobType]].map((tab) => (
+          {[{ value: '', label: '전체' }, ...SUB_TABS[postType]].map((tab) => (
             <button
               key={tab.value}
               onClick={() => setCategory(tab.value)}
@@ -201,8 +219,15 @@ function JobsContent() {
             </button>
           ))}
         </div>
+        )}
       </div>
 
+      {jobType === 'audition' ? (
+        <div style={{ maxWidth: 960, margin: '0 auto', padding: '16px' }}>
+          <p style={{ fontSize: 13, color: '#6B7280', margin: '0 0 14px' }}>합창단 오디션에 함께 갈 반주자를 찾아보세요.</p>
+          <AuditionList auditions={auditions} loading={auditionsLoading} />
+        </div>
+      ) : (
       <div style={{ maxWidth: 960, margin: '0 auto', padding: '16px' }}>
         {/* 상단 바 */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
@@ -301,6 +326,7 @@ function JobsContent() {
           </>
         )}
       </div>
+      )}
     </div>
   );
 }

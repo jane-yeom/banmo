@@ -17,6 +17,7 @@ import { NotificationsModule } from './notifications/notifications.module';
 import { FavoritesModule } from './favorites/favorites.module';
 import { ReviewsModule } from './reviews/reviews.module';
 import { AttendanceModule } from './attendance/attendance.module';
+import { AuditionsModule } from './auditions/auditions.module';
 
 const isProd = process.env.NODE_ENV === 'production';
 
@@ -57,6 +58,7 @@ const isProd = process.env.NODE_ENV === 'production';
     FavoritesModule,
     ReviewsModule,
     AttendanceModule,
+    AuditionsModule,
   ],
 })
 export class AppModule {}

@@ -132,9 +132,9 @@ export default function ChatListPage() {
                   </div>
 
                   {/* 연결된 공고 */}
-                  {(room as any).post?.title && (
+                  {((room as any).post?.title || (room as any).audition) && (
                     <p className="text-xs font-bold text-[#1C1C1C] truncate mb-0.5 bg-[#EAEBEC] rounded px-1.5 py-0.5 inline-block max-w-full">
-                      {(room as any).post.title}
+                      {(room as any).post?.title ?? `${(room as any).audition.org} ${(room as any).audition.title}`}
                     </p>
                   )}
 

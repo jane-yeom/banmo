@@ -8,6 +8,7 @@ import { FcmService } from './fcm.service';
 import { User } from '../users/user.entity';
 import { Server } from 'socket.io';
 import { publicUser } from '../common/public-user';
+import { ChatRoom } from '../chat/chat-room.entity';
 
 /** 푸시·알림 목록에 보일 내용 미리보기 (한 줄, 60자) */
 export const preview = (text: string, max = 60) => {
@@ -29,6 +30,8 @@ export class NotificationsService {
     private readonly settingRepo: Repository<NotificationSetting>,
     @InjectRepository(User)
     private readonly userRepo: Repository<User>,
+    @InjectRepository(ChatRoom)
+    private readonly roomRepo: Repository<ChatRoom>,
     private readonly fcmService: FcmService,
   ) {}
 
@@ -185,7 +188,7 @@ export class NotificationsService {
       senderId,
       type: NotificationType.CHAT_MESSAGE,
       title: nickname,
-      body: preview(message),
+      body: await this.chatBody(roomId, message),
       link: `/chat/${roomId}`,
     });
   }
@@ -229,20 +232,7 @@ export class NotificationsService {
     content: string,
     authorId: string,
   ): Promise<void> {
-    const activeKeywords = await this.keywordRepo.find({ where: { isActive: true } });
-
-    const matched = new Map<string, string>(); // userId → keyword
-    for (const kw of activeKeywords) {
-      if (kw.userId === authorId) continue; // 본인 공고는 제외
-      if (
-        postTitle.toLowerCase().includes(kw.keyword.toLowerCase()) ||
-        content.toLowerCase().includes(kw.keyword.toLowerCase())
-      ) {
-        if (!matched.has(kw.userId)) {
-          matched.set(kw.userId, kw.keyword);
-        }
-      }
-    }
+    const matched = await this.matchKeywords(`${postTitle}\n${content}`, authorId);
 
     await Promise.all(
       [...matched.entries()].map(([userId, keyword]) =>
@@ -256,6 +246,37 @@ export class NotificationsService {
         }),
       ),
     );
+  }
+
+  /** 새 합창단 오디션이 공개되면 키워드가 맞는 회원(주로 반주자)에게 알림 */
+  async sendAuditionKeywordNotification(auditionId: string, name: string, extra = ''): Promise<void> {
+    const matched = await this.matchKeywords(`${name}\n${extra}`);
+    await Promise.all(
+      [...matched.entries()].map(([userId, keyword]) =>
+        this.create({
+          recipientId: userId,
+          type: NotificationType.KEYWORD,
+          title: `‘${keyword}’ 새 오디션`,
+          body: `${preview(name)} · 반주 등록할까요?`,
+          link: `/auditions/${auditionId}`,
+          data: { auditionId, keyword },
+        }),
+      ),
+    );
+  }
+
+  /** 글에 키워드가 들어 있는 회원 → 맞은 키워드 (한 사람당 하나) */
+  private async matchKeywords(text: string, excludeUserId?: string): Promise<Map<string, string>> {
+    const activeKeywords = await this.keywordRepo.find({ where: { isActive: true } });
+    const lower = text.toLowerCase();
+    const matched = new Map<string, string>();
+    for (const kw of activeKeywords) {
+      if (kw.userId === excludeUserId) continue; // 본인 글은 제외
+      if (lower.includes(kw.keyword.toLowerCase()) && !matched.has(kw.userId)) {
+        matched.set(kw.userId, kw.keyword);
+      }
+    }
+    return matched;
   }
 
   async sendCommentNotification(
@@ -325,6 +346,18 @@ export class NotificationsService {
       body: '고민을 올린 분이 내 답변을 골랐어요. 신뢰 점수 +10',
       link: `/board/${boardId}`,
     });
+  }
+
+  /**
+   * 채팅 알림 본문: 공고에서 시작한 채팅이면 첫 줄에 글 제목, 다음 줄에 메시지
+   *   [12월 독주회 피아노 반주자 구해요]
+   *   네 가능해요!
+   */
+  async chatBody(roomId: string, message: string): Promise<string> {
+    const room = await this.roomRepo.findOne({ where: { id: roomId }, relations: ['post', 'audition'] }).catch(() => null);
+    const title = room?.post?.title?.trim() || (room?.audition ? `${room.audition.org} ${room.audition.title}` : '');
+    return title ? `[${preview(title, 40)}]
+${preview(message)}` : preview(message);
   }
 
   /** 익명 글·댓글이면 알림에도 닉네임을 드러내지 않음 */

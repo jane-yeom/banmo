@@ -13,27 +13,28 @@ export class ChatService {
     private readonly messagesRepository: Repository<ChatMessage>,
   ) {}
 
-  async createRoom(senderId: string, receiverId: string, postId?: string): Promise<ChatRoom> {
+  async createRoom(senderId: string, receiverId: string, postId?: string, auditionId?: string): Promise<ChatRoom> {
     if (senderId === receiverId) throw new BadRequestException('자신과 채팅할 수 없습니다.');
 
     // 이미 존재하는 채팅방 반환
     const where1: Record<string, unknown> = { senderId, receiverId };
     const where2: Record<string, unknown> = { senderId: receiverId, receiverId: senderId };
     if (postId) { where1.postId = postId; where2.postId = postId; }
+    if (auditionId) { where1.auditionId = auditionId; where2.auditionId = auditionId; }
 
     const existing = await this.roomsRepository.findOne({
       where: [where1 as any, where2 as any],
-      relations: ['post'],
+      relations: ['post', 'audition'],
     });
     if (existing) return existing;
 
-    const room = this.roomsRepository.create({ senderId, receiverId, postId });
+    const room = this.roomsRepository.create({ senderId, receiverId, postId, auditionId: auditionId ?? null });
     const saved = await this.roomsRepository.save(room);
 
     // eager relation이 save() 후 자동 로딩 안 될 수 있으므로 재조회
     const found = await this.roomsRepository.findOne({
       where: { id: saved.id },
-      relations: ['post'],
+      relations: ['post', 'audition'],
     });
     if (!found) throw new NotFoundException('채팅방 생성 후 조회에 실패했습니다.');
     return found;
@@ -42,7 +43,7 @@ export class ChatService {
   async getMyRooms(userId: string): Promise<ChatRoom[]> {
     return this.roomsRepository.find({
       where: [{ senderId: userId }, { receiverId: userId }],
-      relations: ['post'],
+      relations: ['post', 'audition'],
       order: { lastMessageAt: 'DESC' },
     });
   }
@@ -50,7 +51,7 @@ export class ChatService {
   async getRoomById(userId: string, roomId: string): Promise<ChatRoom> {
     const room = await this.roomsRepository.findOne({
       where: { id: roomId },
-      relations: ['post'],
+      relations: ['post', 'audition'],
     });
     if (!room) throw new NotFoundException('채팅방을 찾을 수 없습니다.');
     if (room.senderId !== userId && room.receiverId !== userId) {

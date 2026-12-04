@@ -19,6 +19,10 @@ class CreateRoomDto {
   @IsOptional()
   @IsString()
   postId?: string;
+
+  @IsOptional()
+  @IsUUID()
+  auditionId?: string;
 }
 
 @Controller('chat')
@@ -32,7 +36,7 @@ export class ChatController {
 
   @Post('rooms')
   async createRoom(@CurrentUser() user: User, @Body() dto: CreateRoomDto) {
-    return stripRoom(await this.chatService.createRoom(user.id, dto.receiverId, dto.postId));
+    return stripRoom(await this.chatService.createRoom(user.id, dto.receiverId, dto.postId, dto.auditionId));
   }
 
   @Get('rooms')

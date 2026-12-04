@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>합창단 오디션 반주자 찾기 시안</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; background: #EDEDEF; color: #171719; padding: 36px 32px 40px; width: 1280px; }
+  h1 { font-size: 24px; font-weight: 800; }
+  .sub { font-size: 14px; color: #70737C; margin: 6px 0 26px; line-height: 1.6; }
+  .row { display: flex; gap: 28px; align-items: flex-start; }
+  .col { width: 390px; }
+  .cap { font-size: 15px; font-weight: 800; margin-bottom: 4px; }
+  .capd { font-size: 12.5px; color: #70737C; margin-bottom: 12px; line-height: 1.5; min-height: 38px; }
+  .phone { width: 390px; height: 800px; background: #fff; border-radius: 36px; overflow: hidden; position: relative; box-shadow: 0 8px 30px rgba(0,0,0,.08); border: 1px solid #E1E2E4; }
+  .status { height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 26px; font-size: 14px; font-weight: 700; }
+  .top { height: 52px; display: flex; align-items: center; gap: 10px; padding: 0 16px; border-bottom: 1px solid #F1F1F3; }
+  .top b { font-size: 17px; font-weight: 800; }
+  .back { font-size: 22px; color: #37383C; width: 24px; }
+  .body { padding: 14px 16px; }
+  .tabs { display: flex; gap: 18px; padding: 0 16px; border-bottom: 1px solid #F1F1F3; }
+  .tab { padding: 12px 0; font-size: 15px; font-weight: 700; color: #989BA2; }
+  .tab.on { color: #171719; border-bottom: 2px solid #171719; }
+  .chip { display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-radius: 99px; border: 1px solid #E1E2E4; font-size: 13px; font-weight: 600; color: #37383C; background: #fff; white-space: nowrap; }
+  .chip.on { background: #171719; color: #fff; border-color: #171719; }
+  .card { border: 1px solid #E1E2E4; border-radius: 16px; padding: 16px; margin-bottom: 12px; }
+  .org { font-size: 12.5px; color: #70737C; font-weight: 600; }
+  .ttl { font-size: 16.5px; font-weight: 800; margin-top: 3px; line-height: 1.4; }
+  .meta { font-size: 13px; color: #37383C; margin-top: 10px; line-height: 1.75; }
+  .meta span { color: #989BA2; display: inline-block; width: 56px; }
+  .foot { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; padding-top: 12px; border-top: 1px solid #F1F1F3; }
+  .dday { font-size: 12px; font-weight: 800; color: #fff; background: #171719; border-radius: 6px; padding: 3px 7px; }
+  .dday.soft { background: #F4F4F5; color: #70737C; }
+  .cnt { font-size: 13.5px; font-weight: 700; }
+  .cnt small { font-weight: 500; color: #70737C; }
+  .hero { background: #F7F7F8; padding: 16px; }
+  .link { display: inline-block; margin-top: 10px; font-size: 12.5px; color: #37383C; text-decoration: underline; }
+  .songs { font-size: 13px; color: #37383C; margin-top: 8px; line-height: 1.6; }
+  .sec { display: flex; align-items: baseline; justify-content: space-between; padding: 16px 16px 8px; }
+  .sec b { font-size: 16px; font-weight: 800; }
+  .sec small { font-size: 12.5px; color: #70737C; }
+  .filters { display: flex; gap: 6px; padding: 0 16px 10px; overflow: hidden; }
+  .acc { display: flex; gap: 12px; padding: 14px 16px; border-top: 1px solid #F1F1F3; }
+  .ava { width: 44px; height: 44px; border-radius: 50%; background: #E1E2E4; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-weight: 800; color: #70737C; }
+  .nm { font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+  .badge { font-size: 11px; font-weight: 700; color: #37383C; background: #F4F4F5; border-radius: 5px; padding: 2px 6px; }
+  .trust { font-size: 12px; color: #70737C; margin-top: 2px; }
+  .price { font-size: 14px; font-weight: 800; margin-top: 6px; }
+  .price small { font-size: 12px; font-weight: 500; color: #70737C; }
+  .days { font-size: 12.5px; color: #37383C; margin-top: 4px; }
+  .days i { font-style: normal; color: #989BA2; }
+  .one { font-size: 12.5px; color: #70737C; margin-top: 4px; }
+  .chat { align-self: center; height: 34px; padding: 0 14px; border-radius: 10px; border: 1px solid #171719; background: #fff; font-size: 13.5px; font-weight: 700; flex-shrink: 0; display: inline-flex; align-items: center; }
+  .cta { position: absolute; left: 0; right: 0; bottom: 0; background: #fff; border-top: 1px solid #F1F1F3; padding: 10px 16px 26px; }
+  .btn { height: 52px; border-radius: 14px; background: #171719; color: #fff; font-size: 16px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+  .btn.line { background: #fff; color: #171719; border: 1.5px solid #171719; }
+  .dim { position: absolute; inset: 0; background: rgba(23,23,25,.42); }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; background: #fff; border-radius: 24px 24px 0 0; padding: 10px 18px 26px; }
+  .grab { width: 40px; height: 5px; border-radius: 3px; background: #E1E2E4; margin: 0 auto 14px; }
+  .sh { font-size: 18px; font-weight: 800; }
+  .shd { font-size: 13px; color: #70737C; margin-top: 4px; }
+  .lbl { font-size: 13px; font-weight: 700; color: #37383C; margin: 16px 0 7px; display: flex; justify-content: space-between; }
+  .lbl small { font-weight: 500; color: #989BA2; }
+  .prof { display: flex; gap: 10px; align-items: center; background: #F7F7F8; border-radius: 12px; padding: 12px; }
+  .prof div { font-size: 13px; color: #37383C; line-height: 1.5; }
+  .prof b { font-size: 14px; }
+  .edit { margin-left: auto; font-size: 12.5px; color: #70737C; text-decoration: underline; }
+  .inp { height: 46px; border: 1px solid #E1E2E4; border-radius: 12px; display: flex; align-items: center; padding: 0 14px; font-size: 15px; justify-content: space-between; }
+  .inp small { color: #989BA2; font-size: 13px; }
+  .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+  .d { height: 40px; border-radius: 10px; border: 1px solid #E1E2E4; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; }
+  .d small { font-size: 10px; font-weight: 500; color: #989BA2; }
+  .d.on { background: #171719; color: #fff; border-color: #171719; }
+  .d.on small { color: #C2C4C8; }
+  .d.ex { border-style: dashed; color: #37383C; }
+  .ta { height: 64px; border: 1px solid #E1E2E4; border-radius: 12px; padding: 12px 14px; font-size: 13.5px; color: #989BA2; }
+  .check { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: #37383C; margin-top: 14px; }
+  .box { width: 20px; height: 20px; border-radius: 6px; background: #171719; color: #fff; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+  .note { margin-top: 22px; background: #fff; border-radius: 16px; padding: 18px 22px; font-size: 13.5px; line-height: 1.8; color: #37383C; border: 1px solid #E1E2E4; }
+  .note b { color: #171719; }
+</style>
+</head>
+<body>
+  <h1>합창단 오디션 반주자 찾기 — 시안</h1>
+  <p class="sub">합창단 공고 하나에 반주자들이 "반주 가요"로 등록하고, 지원자는 그 공고에서 바로 반주자를 골라 채팅해요. 반주자가 하루에 맡을 인원은 따로 정하지 않아요.</p>
+
+  <div class="row">
+    <!-- 1. 목록 -->
+    <div class="col">
+      <div class="cap">① 오디션 목록</div>
+      <div class="capd">공고 탭 위에 "오디션" 탭을 하나 더 둬요. 마감이 가까운 순으로 보이고, 카드마다 등록한 반주자 수가 보여요.</div>
+      <div class="phone">
+        <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+        <div class="top"><b>공고</b></div>
+        <div class="tabs"><div class="tab">모집중이에요</div><div class="tab">일자리구해요</div><div class="tab on">오디션</div></div>
+        <div class="body">
+          <div style="display:flex;gap:6px;margin-bottom:14px"><span class="chip on">접수 중</span><span class="chip">서울</span><span class="chip">경기</span><span class="chip">지난 오디션</span></div>
+          <div class="card">
+            <div class="org">한빛시립합창단</div>
+            <div class="ttl">2027 상임단원 정기 오디션</div>
+            <div class="meta"><span>접수</span>~ 1월 8일 (금)<br><span>오디션</span>1월 15일 (금) · 한빛아트홀<br><span>파트</span>소프라노 · 알토 · 테너 · 베이스</div>
+            <div class="foot"><span class="dday">D-5</span><span class="cnt">반주자 14명 <small>등록</small></span></div>
+          </div>
+          <div class="card">
+            <div class="org">푸른도립합창단</div>
+            <div class="ttl">객원단원 모집 오디션</div>
+            <div class="meta"><span>접수</span>~ 1월 20일 (수)<br><span>오디션</span>1월 27일 (수) · 도립예술회관<br><span>파트</span>테너 · 베이스</div>
+            <div class="foot"><span class="dday soft">D-17</span><span class="cnt">반주자 6명 <small>등록</small></span></div>
+          </div>
+          <div class="card">
+            <div class="org">새솔구립여성합창단</div>
+            <div class="ttl">2027 신입단원 모집</div>
+            <div class="meta"><span>접수</span>~ 2월 3일 (수)<br><span>오디션</span>2월 10일 (수) · 새솔구민회관</div>
+            <div class="foot"><span class="dday soft">D-31</span><span class="cnt">반주자 2명 <small>등록</small></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. 상세 + 반주자 목록 -->
+    <div class="col">
+      <div class="cap">② 오디션 상세 · 반주자 고르기 (지원자)</div>
+      <div class="capd">위에는 오디션 정보, 아래는 반주자 목록이에요. 내 리허설 날짜를 누르면 그날 되는 반주자만 남아요.</div>
+      <div class="phone">
+        <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+        <div class="top"><span class="back">‹</span><b>오디션</b></div>
+        <div class="hero">
+          <div class="org">한빛시립합창단</div>
+          <div class="ttl">2027 상임단원 정기 오디션</div>
+          <div class="meta" style="margin-top:6px"><span>오디션</span>1월 15일 (금) · 한빛아트홀<br><span>접수</span>~ 1월 8일 (금) <b style="font-size:12px">D-5</b></div>
+          <div class="songs"><b>지정곡</b> 가곡 1곡 + 자유곡(오페라 아리아 또는 예술가곡) 1곡</div>
+          <a class="link">합창단 공식 공고 보기</a>
+        </div>
+        <div class="sec"><b>반주자 14명</b><small>후기 많은 순 ▾</small></div>
+        <div class="filters"><span class="chip on">1/11 (월) 리허설 가능</span><span class="chip">1/12</span><span class="chip">1/13</span><span class="chip">날짜 더보기</span></div>
+        <div class="acc">
+          <div class="ava">김</div>
+          <div style="flex:1;min-width:0">
+            <div class="nm">김피아노 <span class="badge">작년 이 오디션 반주</span></div>
+            <div class="trust">후기 23 · 반주 약속 41번</div>
+            <div class="price">15만원 <small>리허설 1회 + 오디션 당일</small></div>
+            <div class="days"><i>리허설</i> 1/10 · 1/11 · 1/13</div>
+          </div>
+          <span class="chat">채팅</span>
+        </div>
+        <div class="acc">
+          <div class="ava">박</div>
+          <div style="flex:1;min-width:0">
+            <div class="nm">박반주</div>
+            <div class="trust">후기 9 · 반주 약속 12번</div>
+            <div class="price">12만원 <small>리허설 1회 + 오디션 당일</small></div>
+            <div class="days"><i>리허설</i> 1/11 · 1/12</div>
+            <div class="one">"독일 가곡·오페라 아리아 반주 많이 했어요"</div>
+          </div>
+          <span class="chat">채팅</span>
+        </div>
+        <div class="acc">
+          <div class="ava">이</div>
+          <div style="flex:1;min-width:0">
+            <div class="nm">이건반</div>
+            <div class="trust">후기 4</div>
+            <div class="price">13만원 <small>리허설 2회 + 오디션 당일</small></div>
+            <div class="days"><i>리허설</i> 1/9 · 1/11 · 1/14</div>
+          </div>
+          <span class="chat">채팅</span>
+        </div>
+        <div class="cta"><div class="btn line">나도 이 오디션 반주 가요</div></div>
+      </div>
+    </div>
+
+    <!-- 3. 등록 시트 -->
+    <div class="col">
+      <div class="cap">③ "반주 가요" 등록 (반주자)</div>
+      <div class="capd">프로필은 자동으로 붙고, 비용과 리허설 가능일만 고르면 끝이에요. 오디션이 끝나면 등록은 자동으로 내려가요.</div>
+      <div class="phone">
+        <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+        <div class="top"><span class="back">‹</span><b>오디션</b></div>
+        <div class="hero"><div class="org">한빛시립합창단</div><div class="ttl">2027 상임단원 정기 오디션</div></div>
+        <div class="dim"></div>
+        <div class="sheet">
+          <div class="grab"></div>
+          <div class="sh">이 오디션 반주 가요</div>
+          <div class="shd">한빛시립합창단 · 1월 15일 (금) 한빛아트홀</div>
+
+          <div class="lbl">내 프로필 <small>지원자에게 보여요</small></div>
+          <div class="prof"><div class="ava">김</div><div><b>김피아노</b><br>피아노 · 서울 · 경력 8년</div><span class="edit">수정</span></div>
+
+          <div class="lbl">비용</div>
+          <div class="inp"><span>150,000원</span><small>리허설 1회 + 오디션 당일</small></div>
+
+          <div class="lbl">리허설 가능한 날 <small>여러 날 고를 수 있어요</small></div>
+          <div class="cal">
+            <div class="d"><small>토</small>9</div><div class="d on"><small>일</small>10</div><div class="d on"><small>월</small>11</div><div class="d"><small>화</small>12</div><div class="d on"><small>수</small>13</div><div class="d"><small>목</small>14</div><div class="d ex"><small>금</small>15</div>
+          </div>
+
+          <div class="lbl">한마디 <small>선택</small></div>
+          <div class="ta">예: 작년에 이 오디션 3명 반주했어요</div>
+
+          <div class="check"><span class="box">✓</span>작년에 이 오디션에서 반주했어요</div>
+
+          <div class="btn" style="margin-top:18px">등록하기</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="note">
+    <b>흐름</b> 합창단 공고(오디션 카드) → 반주자는 "반주 가요"로 등록 → 지원자는 오디션 카드에서 반주자 비교 → 채팅(알림·채팅방에 오디션 이름이 붙음) → 반주 약속 카드로 확정 → 후기<br>
+    <b>오디션 카드는 운영진이 등록</b>해서 같은 오디션이 여러 개로 쪼개지지 않게 해요. 사용자는 "이 오디션도 올려 주세요"로 제안만 해요.<br>
+    <b>알림</b> "시립" 같은 키워드를 걸어 둔 반주자에게 새 오디션이 열리면 "반주 등록할까요?" 알림이 가요.
+  </div>
+</body>
+</html>

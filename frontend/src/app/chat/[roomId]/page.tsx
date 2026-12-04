@@ -27,6 +27,11 @@ interface RoomInfo {
   id: string;
   postId: string | null;
   post: { id: string; title: string; category?: string; authorId?: string; region?: string | null; payMin?: number | null } | null;
+  /** 합창단 오디션 카드에서 시작한 채팅 (채팅을 건 사람 = 지원자, 받은 사람 = 반주자) */
+  auditionId?: string | null;
+  audition?: { id: string; org: string; title: string; venue: string | null; auditionDate: string } | null;
+  senderId?: string;
+  receiverId?: string;
   sender: { id: string; nickname: string | null; profileImage: string | null; noteGrade: string };
   receiver: { id: string; nickname: string | null; profileImage: string | null; noteGrade: string };
 }
@@ -138,15 +143,29 @@ export default function ChatRoomPage() {
     const el = containerRef.current;
     const vv = window.visualViewport;
     if (!el || !vv) return;
+    // 키보드가 열렸는지: window.innerHeight와 비교하면 안 됨
+    //  (홈 화면 앱에서는 키보드가 뜰 때 innerHeight도 같이 줄어 "닫힘"으로 잘못 판단 →
+    //   홈 인디케이터 여백(약 34pt)이 남아 입력창이 키보드 위에 떠 있었음)
+    //  → 키보드 없을 때 가장 컸던 높이와 비교 + 입력칸에 포커스가 있는지로 판단
+    let fullHeight = vv.height;
+    let typing = false;
     const update = () => {
+      fullHeight = Math.max(fullHeight, vv.height);
       el.style.height = `${vv.height}px`;
       el.style.transform = `translateY(${vv.offsetTop}px)`;
-      setKeyboardOpen(window.innerHeight - vv.height > 120);
+      setKeyboardOpen(typing || fullHeight - vv.height > 120);
     };
+    const isField = (t: EventTarget | null) => t instanceof HTMLElement && (t.tagName === 'TEXTAREA' || t.tagName === 'INPUT');
+    const onFocusIn = (e: FocusEvent) => { if (isField(e.target)) { typing = true; update(); } };
+    const onFocusOut = (e: FocusEvent) => { if (isField(e.target)) { typing = false; setTimeout(update, 50); } };
+    const onRotate = () => { fullHeight = 0; setTimeout(update, 300); }; // 가로·세로 바뀌면 기준 다시
     update();
     vv.addEventListener('resize', update);
     vv.addEventListener('scroll', update);
     window.addEventListener('resize', update);
+    window.addEventListener('orientationchange', onRotate);
+    el.addEventListener('focusin', onFocusIn);
+    el.addEventListener('focusout', onFocusOut);
     // 채팅방에서는 문서 자체가 스크롤되지 않게 (iOS 바운스로 화면이 들뜨는 것 방지)
     const html = document.documentElement;
     const prev = [html.style.overflow, document.body.style.overflow];
@@ -156,6 +175,9 @@ export default function ChatRoomPage() {
       vv.removeEventListener('resize', update);
       vv.removeEventListener('scroll', update);
       window.removeEventListener('resize', update);
+      window.removeEventListener('orientationchange', onRotate);
+      el.removeEventListener('focusin', onFocusIn);
+      el.removeEventListener('focusout', onFocusOut);
       [html.style.overflow, document.body.style.overflow] = prev;
     };
   }, []);
@@ -367,6 +389,10 @@ export default function ChatRoomPage() {
   //  - 구직 글(반주자가 올린 글)이면 글쓴이가 반주자, 그 밖의 공고는 글쓴이가 구인자
   const bookingPrefill: BookingPrefill | undefined = room && otherId ? (() => {
     const post = room.post;
+    const au = room.audition;
+    if (!post && au) {
+      return { title: `${au.org} 오디션 반주`, location: au.venue ?? undefined, accompanistId: room.receiver.id };
+    }
     if (!post) return { accompanistId: otherId };
     const authorIsAccompanist = post.category === 'JOB_SEEK';
     const author = post.authorId;
@@ -720,8 +746,23 @@ export default function ChatRoomPage() {
                     <ClipboardList size={14} /> 공고 보기
                   </button>
                 )}
+                {!room?.post && room?.audition && (
+                  <button
+                    onClick={() => router.push(`/auditions/${room.audition!.id}`)}
+                    style={{
+                      flex: 1, padding: '10px',
+                      background: '#F7F7F8', color: '#6B7280',
+                      border: 'none', borderRadius: 10,
+                      fontSize: 13, fontWeight: 600,
+                      cursor: 'pointer',
+                      display: 'flex', alignItems: 'center',
+                      justifyContent: 'center', gap: 5,
+                    }}>
+                    <ClipboardList size={14} /> 오디션 보기
+                  </button>
+                )}
               </div>
-              {room?.post && otherId && !reviewed && (
+              {(room?.post || room?.audition) && otherId && !reviewed && (
                 <button
                   onClick={() => setShowReviewModal(true)}
                   style={{

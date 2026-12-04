@@ -197,8 +197,9 @@ export default function NotificationsPage() {
                     lineHeight: 1.5, marginBottom: 4,
                     overflow: 'hidden', textOverflow: 'ellipsis',
                     display: '-webkit-box',
-                    WebkitLineClamp: 1,
+                    WebkitLineClamp: 2, // 채팅: [글 제목] + 메시지 두 줄
                     WebkitBoxOrient: 'vertical',
+                    whiteSpace: 'pre-line',
                   } as React.CSSProperties}>
                     {notif.body}
                   </div>

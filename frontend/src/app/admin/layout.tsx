@@ -16,6 +16,7 @@ const NAV = [
   { href: '/admin',          label: '대시보드' },
   { href: '/admin/users',    label: '회원 관리' },
   { href: '/admin/posts',    label: '공고 관리' },
+  { href: '/admin/auditions', label: '오디션 관리' },
   { href: '/admin/boards',   label: '게시판 관리' },
   { href: '/admin/notices',  label: '공지사항' },
   { href: '/admin/reports',  label: '신고 관리',  badge: 'reports' },
