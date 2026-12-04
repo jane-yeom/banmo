@@ -280,6 +280,10 @@ export default function ChatRoomPage() {
         if (prev.some((m) => m.id === msg.id)) return prev;
         return [...prev, msg];
       });
+      // 저장해 둔 메시지 목록에도 넣어 둠 → 다시 들어왔을 때 서버 응답 전에도 방금 온 채팅이 보임
+      qc.setQueryData<ChatMessage[]>(['chatMessages', roomId], (old) =>
+        old && !old.some((m) => m.id === msg.id) ? [...old, msg] : old,
+      );
       // 상대방 메시지면 즉시 읽음 처리
       if (msg.sender.id !== user?.id) {
         socket.emit('markAsRead', roomId);
