@@ -6,7 +6,7 @@ import { useAuthStore } from '@/store/auth.store';
 import api from '@/lib/axios';
 import { uploadImage } from '@/lib/upload';
 import SubHeader from '@/components/layout/SubHeader';
-import { Plus, X } from 'lucide-react';
+import { Plus, X, RefreshCw } from 'lucide-react';
 import InstrumentSelect from '@/components/common/InstrumentSelect';
 import { extractYoutubeId, getYoutubeThumbnail, isValidYoutubeUrl } from '@/lib/youtube';
 import { StaffBadge } from '@/components/common/GradeStaff';
@@ -40,6 +40,7 @@ export default function WelcomePage() {
   const [videoError, setVideoError] = useState('');
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [suggesting, setSuggesting] = useState(false);
   const [step, setStep] = useState(1);
   const [agreed, setAgreed] = useState(false);
   const [agreedPrivacy, setAgreedPrivacy] = useState(false);
@@ -60,8 +61,24 @@ export default function WelcomePage() {
     if (user) {
       setNickname(user.nickname || '');
       setProfileImage(user.profileImage || '');
+      if (!user.nickname) handleSuggestNickname();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
+
+  // 음악가 닉네임 새로 뽑기 (예: 하품하는베토벤)
+  const handleSuggestNickname = async () => {
+    setSuggesting(true);
+    try {
+      const res = await api.get('/users/nickname/suggest');
+      const next = (res.data.data || res.data)?.nickname;
+      if (next) setNickname(next);
+    } catch {
+      // 추천 실패 시 지금 닉네임을 그대로 둠
+    } finally {
+      setSuggesting(false);
+    }
+  };
 
   const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -179,19 +196,37 @@ export default function WelcomePage() {
               }}>
                 닉네임 <span style={{ color: 'red' }}>*</span>
               </label>
-              <input
-                value={nickname}
-                onChange={e => setNickname(e.target.value)}
-                placeholder="사용할 닉네임을 입력해주세요"
-                maxLength={20}
-                style={{
-                  width: '100%', padding: '12px',
-                  border: '1px solid #E5E7EB', borderRadius: 8,
-                  fontSize: 15, boxSizing: 'border-box',
-                  outline: 'none',
-                }}/>
+              <div style={{ display: 'flex', gap: 8 }}>
+                <input
+                  value={nickname}
+                  onChange={e => setNickname(e.target.value)}
+                  placeholder="사용할 닉네임을 입력해주세요"
+                  maxLength={20}
+                  style={{
+                    flex: 1, minWidth: 0, padding: '12px',
+                    border: '1px solid #E5E7EB', borderRadius: 8,
+                    fontSize: 15, boxSizing: 'border-box',
+                    outline: 'none',
+                  }}/>
+                <button
+                  type="button"
+                  onClick={handleSuggestNickname}
+                  disabled={suggesting}
+                  aria-label="다른 닉네임 추천받기"
+                  style={{
+                    flexShrink: 0, display: 'flex', alignItems: 'center', gap: 4,
+                    padding: '0 12px', border: 'none', borderRadius: 8,
+                    background: '#F1F2F4', color: '#37383C',
+                    fontSize: 14, fontWeight: 600, cursor: 'pointer',
+                    opacity: suggesting ? 0.6 : 1,
+                  }}
+                >
+                  <RefreshCw size={15} strokeWidth={2} />
+                  다른 이름
+                </button>
+              </div>
               <p style={{ fontSize: 12, color: '#9CA3AF', marginTop: 4 }}>
-                2~20자, 나중에 변경 가능해요
+                음악가 이름으로 지어 봤어요. 2~20자, 나중에 변경 가능해요
               </p>
             </div>
 
@@ -287,6 +322,10 @@ export default function WelcomePage() {
                   alert('이용약관과 개인정보처리방침에 동의해주세요');
                   return;
                 }
+                // 동의 기록을 서버에 남김 (실패해도 진행은 막지 않음)
+                api.post('/users/me/agree-terms')
+                  .then((r) => { if (user && accessToken) setAuth({ ...user, termsAgreedAt: r.data?.termsAgreedAt ?? new Date().toISOString() }, accessToken); })
+                  .catch(() => {});
                 setStep(2);
               }}
               style={{

@@ -1,4 +1,4 @@
-import { BadRequestException, Inject, Injectable, NotFoundException, forwardRef } from '@nestjs/common';
+import { BadRequestException, ConflictException, Inject, Injectable, NotFoundException, forwardRef } from '@nestjs/common';
 import { IsArray, IsOptional, IsString } from 'class-validator';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -6,6 +6,8 @@ import { User, LoginType, NoteGrade } from './user.entity';
 import { Block } from './block.entity';
 import { NotificationsService } from '../notifications/notifications.service';
 import { NotificationType } from '../notifications/notification.entity';
+import { generateUniqueNickname } from './nickname-generator';
+import { checkNickname } from '../common/word-filter';
 
 function calcGrade(score: number): NoteGrade {
   if (score >= 196) return NoteGrade.WHOLE;
@@ -116,6 +118,15 @@ export class UsersService {
     return this.usersRepository.save(user);
   }
 
+  /** 개발용 바로 로그인 화면에 보여 줄 계정 목록 (탈퇴·정지 제외, 오래된 순) */
+  async findForDevLogin(limit = 12): Promise<User[]> {
+    return this.usersRepository.find({
+      where: { isBanned: false },
+      order: { createdAt: 'ASC' },
+      take: limit,
+    });
+  }
+
   async findById(id: string): Promise<User | null> {
     return this.usersRepository.findOne({ where: { id } });
   }
@@ -176,13 +187,34 @@ export class UsersService {
     return saved;
   }
 
+  async agreeTerms(id: string): Promise<{ termsAgreedAt: Date }> {
+    const user = await this.usersRepository.findOneOrFail({ where: { id } });
+    if (!user.termsAgreedAt) {
+      user.termsAgreedAt = new Date();
+      await this.usersRepository.update(id, { termsAgreedAt: user.termsAgreedAt });
+    }
+    return { termsAgreedAt: user.termsAgreedAt };
+  }
+
   async updateProfile(id: string, dto: UpdateProfileDto): Promise<User> {
     const user = await this.usersRepository.findOneOrFail({ where: { id } });
 
     console.log('[Users] 업데이트 전 videoUrls:', user.videoUrls);
     console.log('[Users] 업데이트 할 videoUrls:', dto.videoUrls);
 
-    if (dto.nickname !== undefined) user.nickname = dto.nickname;
+    if (dto.nickname !== undefined) {
+      const nickname = dto.nickname.trim();
+      if (nickname !== user.nickname) {
+        // 길이·욕설·운영진 사칭 단어 검사 (관리자는 운영진 단어 허용)
+        const problem = checkNickname(nickname, { isAdmin: user.role === 'ADMIN' });
+        if (problem) throw new BadRequestException(problem);
+        const owner = await this.findByNickname(nickname);
+        if (owner && owner.id !== user.id) {
+          throw new ConflictException('이미 사용 중인 닉네임입니다.');
+        }
+      }
+      user.nickname = nickname;
+    }
     if (dto.profileImage !== undefined) user.profileImage = dto.profileImage;
     if (dto.bio !== undefined) user.bio = dto.bio;
     if (dto.career !== undefined) (user as any).career = dto.career;
@@ -318,6 +350,11 @@ export class UsersService {
 
   async findByNickname(nickname: string): Promise<User | null> {
     return this.usersRepository.findOne({ where: { nickname } });
+  }
+
+  /** 아직 아무도 쓰지 않는 "꾸밈말 + 음악가" 닉네임 (예: 하품하는베토벤) */
+  async generateNickname(): Promise<string> {
+    return generateUniqueNickname(async (n) => (await this.findByNickname(n)) !== null);
   }
 
   async findByEmailVerifyToken(token: string): Promise<User | null> {

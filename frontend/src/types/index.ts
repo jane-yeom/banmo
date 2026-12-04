@@ -13,6 +13,8 @@ export interface User {
   role: 'USER' | 'ADMIN';
   isBanned: boolean;
   isVerified: boolean;
+  /** 약관 동의 시각 (없으면 아직 동의 기록 없음) */
+  termsAgreedAt?: string | null;
   createdAt: string;
 }
 
@@ -57,5 +59,8 @@ export interface ChatMessage {
   content: string;
   isRead: boolean;
   imageUrl?: string;
+  /** TEXT 일반 · BOOKING 반주 약속 카드 · SYSTEM 가운데 안내 */
+  kind?: 'TEXT' | 'BOOKING' | 'SYSTEM';
+  bookingId?: string | null;
   createdAt: string;
 }

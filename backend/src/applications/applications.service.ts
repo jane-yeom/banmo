@@ -12,6 +12,11 @@ import { Post } from '../posts/post.entity';
 import { ChatService } from '../chat/chat.service';
 import { TrustService, TrustEvent } from '../users/trust.service';
 import { NotificationsService } from '../notifications/notifications.service';
+import { publicUser } from '../common/public-user';
+
+/** 공고 작성자에게 보내는 지원자 정보에서 연락처 등 개인정보 제거 */
+const stripApplicants = (apps: Application[]) =>
+  apps.map((a) => Object.assign(a, { applicant: publicUser(a.applicant) }));
 
 @Injectable()
 export class ApplicationsService {
@@ -55,7 +60,7 @@ export class ApplicationsService {
 
     // 지원 알림
     this.notificationsService
-      .sendApplicationNotification(applicantId, post.authorId, postId)
+      .sendApplicationNotification(applicantId, post.authorId, postId, post.title)
       .catch(() => {});
 
     return application;
@@ -71,7 +76,8 @@ export class ApplicationsService {
       .innerJoinAndSelect('app.applicant', 'applicant')
       .where('app.postId = :postId', { postId })
       .orderBy('app.createdAt', 'DESC')
-      .getMany();
+      .getMany()
+      .then(stripApplicants);
   }
 
   async getMyApplications(applicantId: string): Promise<Application[]> {
@@ -89,7 +95,8 @@ export class ApplicationsService {
       .innerJoinAndSelect('app.applicant', 'applicant')
       .where('post.authorId = :authorId', { authorId })
       .orderBy('app.createdAt', 'DESC')
-      .getMany();
+      .getMany()
+      .then(stripApplicants);
   }
 
   async updateStatus(
@@ -104,11 +111,16 @@ export class ApplicationsService {
     if (!app) throw new NotFoundException('지원 정보를 찾을 수 없습니다.');
     if (app.post.authorId !== userId) throw new ForbiddenException('권한이 없습니다.');
 
+    // 같은 상태로 다시 누르면 아무 일도 없게 (알림·점수 중복 방지)
+    if (app.status === status) return app;
+
+    const firstAccept = status === ApplicationStatus.ACCEPTED && !app.acceptedAt;
     app.status = status;
+    if (firstAccept) app.acceptedAt = new Date();
     const saved = await this.appRepo.save(app);
 
-    // 합격 처리 시 → 지원자 +5점, 공고 작성자 +5점
-    if (status === ApplicationStatus.ACCEPTED) {
+    // 처음 채택할 때만 → 지원자 +5점, 공고 작성자 +5점 (채택↔거절 반복으로 점수 올리기 방지)
+    if (firstAccept) {
       await Promise.all([
         this.trustService.applyEvent(app.applicantId, TrustEvent.DEAL_ACCEPTED).catch(() => {}),
         this.trustService.applyEvent(userId, TrustEvent.DEAL_ACCEPTED).catch(() => {}),

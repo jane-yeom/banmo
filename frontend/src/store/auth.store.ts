@@ -10,6 +10,8 @@ export interface AuthUser {
   role: string;
   trustScore?: number;
   kakaoId?: string | null;
+  /** 약관 동의 시각 — null이면 동의 기록 없음 (undefined는 아직 모름) */
+  termsAgreedAt?: string | null;
 }
 
 interface AuthState {
@@ -51,6 +53,10 @@ export const useAuthStore = create<AuthState>()(
         if (typeof window !== 'undefined') {
           localStorage.removeItem('accessToken');
           removeCookie();
+          // 글쓰기 임시저장은 기기에 남으므로, 같은 기기의 다음 계정에 보이지 않게 지움
+          Object.keys(localStorage)
+            .filter((k) => k.startsWith('draft_'))
+            .forEach((k) => localStorage.removeItem(k));
         }
         set({ user: null, accessToken: null, isLoggedIn: false });
       },

@@ -55,12 +55,12 @@ export class PostCommentsService {
     const link = this.linkOf(post);
     // 공고 작성자에게 (본인 문의 제외)
     this.notificationsService
-      .sendPostCommentNotification(userId, post.authorId, link, false)
+      .sendPostCommentNotification(userId, post.authorId, link, false, text)
       .catch(() => {});
     // 원 문의 작성자에게 답글 알림 (공고 작성자와 겹치면 위 알림으로 충분)
     if (parent && parent.authorId !== post.authorId) {
       this.notificationsService
-        .sendPostCommentNotification(userId, parent.authorId, link, true)
+        .sendPostCommentNotification(userId, parent.authorId, link, true, text)
         .catch(() => {});
     }
 

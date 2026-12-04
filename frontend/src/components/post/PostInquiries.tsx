@@ -208,7 +208,7 @@ export default function PostInquiries({
       <div style={{ marginTop: 6 }}>
         {isLoading ? null : threads.length === 0 ? (
           <p style={{ padding: '22px 0', textAlign: 'center', fontSize: 14, color: '#989BA2', margin: 0 }}>
-            아직 문의가 없어요. 궁금한 점을 먼저 물어보세요.
+            {isOwner ? '아직 문의가 없어요. 문의가 오면 알림으로 알려 드려요.' : '아직 문의가 없어요. 궁금한 점을 먼저 물어보세요.'}
           </p>
         ) : (
           threads.map(({ root, replies }) => (

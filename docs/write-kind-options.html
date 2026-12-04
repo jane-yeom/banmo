@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>글쓰기 · 글 종류 선택 시안</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; background: #EEEFF1; color: #171719; padding: 36px 32px 44px; width: 1320px; }
+  h1 { font-size: 24px; font-weight: 800; }
+  .lead { font-size: 14px; color: #70737C; margin: 6px 0 28px; }
+  .row { display: flex; gap: 28px; align-items: flex-start; }
+  .opt { width: 408px; }
+  .tag { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 800; margin-bottom: 4px; }
+  .tag b { background: #171719; color: #fff; border-radius: 7px; padding: 2px 8px; font-size: 13px; }
+  .tag .rec { background: #FFF; color: #171719; border: 1.5px solid #171719; border-radius: 99px; font-size: 11.5px; padding: 1px 8px; }
+  .sub { font-size: 12.5px; color: #70737C; margin-bottom: 12px; min-height: 34px; line-height: 1.45; }
+  .phone { width: 375px; background: #fff; border-radius: 28px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,.10); position: relative; }
+  .hdr { height: 52px; display: flex; align-items: center; padding: 0 16px; gap: 10px; font-size: 17px; font-weight: 700; border-bottom: 1px solid #F1F2F4; }
+  .hdr .back { font-size: 22px; color: #37383C; }
+  .sec { padding: 18px 16px; }
+  .lbl { font-size: 14px; font-weight: 700; color: #171719; margin-bottom: 10px; }
+  .lbl i { font-style: normal; color: #989BA2; font-weight: 500; font-size: 12.5px; margin-left: 4px; }
+  .gap { height: 8px; background: #F7F7F8; }
+  .notes { margin-top: 14px; font-size: 12.5px; line-height: 1.65; color: #37383C; }
+  .notes div { display: flex; gap: 6px; }
+  .notes .p::before { content: '＋'; color: #171719; font-weight: 800; }
+  .notes .m::before { content: '－'; color: #B4403A; font-weight: 800; }
+
+  /* 세부 분류: 같은 크기 3칸 그리드 */
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .cell { height: 44px; border: 1px solid #E1E2E4; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; color: #37383C; text-align: center; line-height: 1.2; }
+  .cell.on { border: 1.5px solid #171719; background: #171719; color: #fff; }
+  .hint { margin-top: 10px; background: #F7F7F8; border-radius: 10px; padding: 9px 11px; font-size: 12.5px; color: #5A5C63; line-height: 1.5; }
+  .field { height: 50px; border: 1px solid #E1E2E4; border-radius: 12px; display: flex; align-items: center; padding: 0 14px; font-size: 15px; color: #AEB0B6; }
+
+  /* A: 큰 탭 + 설명 붙은 선택 */
+  .seg { display: flex; background: #F4F4F5; border-radius: 12px; padding: 4px; gap: 4px; }
+  .seg span { flex: 1; height: 40px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 14.5px; font-weight: 600; color: #70737C; }
+  .seg span.on { background: #fff; color: #171719; font-weight: 800; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .card { border: 1px solid #E1E2E4; border-radius: 14px; padding: 12px 13px; }
+  .card .t { font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; }
+  .card .d { font-size: 12px; color: #70737C; margin-top: 3px; line-height: 1.4; }
+  .card.on { border: 1.5px solid #171719; background: #F7F7F8; }
+  .radio { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid #C2C4C8; flex-shrink: 0; }
+  .card.on .radio { border: 5.5px solid #171719; }
+
+  /* B: 아이콘 카드 그리드 */
+  .glabel { font-size: 12px; font-weight: 700; color: #989BA2; margin: 12px 0 7px; }
+  .glabel:first-of-type { margin-top: 0; }
+  .icards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .icards.three { grid-template-columns: repeat(3, 1fr); }
+  .ic { border: 1px solid #E1E2E4; border-radius: 14px; padding: 11px 12px; display: flex; align-items: center; gap: 9px; }
+  .icards.three .ic { flex-direction: column; gap: 5px; padding: 11px 6px; }
+  .ic .em { width: 30px; height: 30px; border-radius: 9px; background: #F4F4F5; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+  .ic .t { font-size: 14px; font-weight: 700; }
+  .ic.on { border: 1.5px solid #171719; background: #171719; color: #fff; }
+  .ic.on .em { background: rgba(255,255,255,.14); }
+
+  /* C: 한 줄 선택 + 시트 */
+  .picker { height: 58px; border: 1.5px solid #171719; border-radius: 14px; display: flex; align-items: center; padding: 0 14px; gap: 11px; }
+  .picker .em { width: 34px; height: 34px; border-radius: 10px; background: #F4F4F5; display: flex; align-items: center; justify-content: center; font-size: 17px; }
+  .picker .tx { flex: 1; }
+  .picker .k { font-size: 11.5px; color: #989BA2; font-weight: 600; }
+  .picker .v { font-size: 16px; font-weight: 800; }
+  .picker .ch { font-size: 13px; font-weight: 700; color: #37383C; background: #F4F4F5; border-radius: 99px; padding: 6px 11px; }
+  .dim { position: absolute; inset: 0; background: rgba(23,23,25,.42); }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; background: #fff; border-radius: 24px 24px 0 0; padding: 10px 16px 18px; }
+  .grab { width: 40px; height: 5px; border-radius: 3px; background: #E1E2E4; margin: 0 auto 14px; }
+  .sh { font-size: 18px; font-weight: 800; margin-bottom: 10px; }
+  .sg { font-size: 12px; font-weight: 700; color: #989BA2; margin: 12px 0 4px; }
+  .li { display: flex; align-items: center; gap: 12px; padding: 9px 4px; border-radius: 12px; }
+  .li .em { width: 36px; height: 36px; border-radius: 11px; background: #F4F4F5; display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0; }
+  .li .t { font-size: 15.5px; font-weight: 700; }
+  .li .d { font-size: 12px; color: #70737C; margin-top: 1px; }
+  .li .ck { margin-left: auto; font-size: 18px; font-weight: 800; }
+  .li.on { background: #F7F7F8; }
+</style>
+</head>
+<body>
+  <h1>글쓰기 · "어떤 글인가요?" 시안</h1>
+  <p class="lead">지금 문제: 분류 이름(공고·커뮤니티…)이 흐린 회색이라 버튼과 따로 놀고, 칩 크기가 제각각이라 줄이 들쭉날쭉해요. 세부 분류도 줄바꿈이 어색해요.<br>세 시안 모두 세부 분류는 <b>같은 크기 3칸 격자</b>로 바꿔서 한눈에 비교되게 했어요.</p>
+
+  <div class="row">
+    <!-- A -->
+    <div class="opt">
+      <div class="tag"><b>A</b> 큰 탭 + 설명 카드</div>
+      <div class="sub">먼저 큰 갈래(공고·커뮤니티·공연)를 탭으로, 그 안의 종류는 설명이 붙은 카드로 골라요.</div>
+      <div class="phone">
+        <div class="hdr"><span class="back">‹</span>글쓰기</div>
+        <div class="sec">
+          <div class="lbl">어떤 글인가요?</div>
+          <div class="seg"><span class="on">공고</span><span>커뮤니티</span><span>공연·연습실</span></div>
+          <div class="pair">
+            <div class="card on"><div class="t">모집중이에요<span class="radio"></span></div><div class="d">반주자·레슨 선생님을 구해요</div></div>
+            <div class="card"><div class="t">일자리구해요<span class="radio"></span></div><div class="d">반주·레슨 일을 찾고 있어요</div></div>
+          </div>
+        </div>
+        <div class="gap"></div>
+        <div class="sec">
+          <div class="lbl">세부 분류</div>
+          <div class="grid3">
+            <div class="cell on">반주자</div><div class="cell">레슨</div><div class="cell">학원 채용</div>
+            <div class="cell">공연 도우미</div><div class="cell">방과후 교사</div><div class="cell">기타</div>
+          </div>
+          <div class="hint">ⓘ 레퍼토리, 일정, 연습 횟수를 자세히 적어 주세요.</div>
+        </div>
+        <div class="sec" style="padding-top:2px"><div class="lbl">제목</div><div class="field">공고 제목을 입력해 주세요</div></div>
+      </div>
+      <div class="notes">
+        <div class="p">무엇을 고르는지 설명이 붙어 처음 쓰는 사람도 헷갈리지 않아요</div>
+        <div class="p">탭·카드라 손가락으로 누르기 넓어요</div>
+        <div class="m">두 번 골라야 해요 (갈래 → 종류)</div>
+      </div>
+    </div>
+
+    <!-- B -->
+    <div class="opt">
+      <div class="tag"><b>B</b> 아이콘 카드 한눈에</div>
+      <div class="sub">7가지를 모두 아이콘 카드로 펼쳐 놓아요. 갈래 이름은 작은 제목으로만.</div>
+      <div class="phone">
+        <div class="hdr"><span class="back">‹</span>글쓰기</div>
+        <div class="sec">
+          <div class="lbl">어떤 글인가요?</div>
+          <div class="glabel">공고</div>
+          <div class="icards">
+            <div class="ic on"><span class="em">📢</span><span class="t">모집중이에요</span></div>
+            <div class="ic"><span class="em">🙋</span><span class="t">일자리구해요</span></div>
+          </div>
+          <div class="glabel">커뮤니티</div>
+          <div class="icards">
+            <div class="ic"><span class="em">💬</span><span class="t">라운지</span></div>
+            <div class="ic"><span class="em">🫶</span><span class="t">고민상담소</span></div>
+          </div>
+          <div class="glabel">공연·연습실</div>
+          <div class="icards three">
+            <div class="ic"><span class="em">🎼</span><span class="t">공연</span></div>
+            <div class="ic"><span class="em">🎹</span><span class="t">연습실</span></div>
+            <div class="ic"><span class="em">🏆</span><span class="t">콩쿨</span></div>
+          </div>
+        </div>
+        <div class="gap"></div>
+        <div class="sec">
+          <div class="lbl">세부 분류</div>
+          <div class="grid3">
+            <div class="cell on">반주자</div><div class="cell">레슨</div><div class="cell">학원 채용</div>
+            <div class="cell">공연 도우미</div><div class="cell">방과후 교사</div><div class="cell">기타</div>
+          </div>
+        </div>
+      </div>
+      <div class="notes">
+        <div class="p">한 번에 다 보이고 한 번만 누르면 돼요</div>
+        <div class="p">줄·크기가 맞아 깔끔해요</div>
+        <div class="m">화면 위쪽을 많이 차지해서 제목·내용이 아래로 밀려요</div>
+      </div>
+    </div>
+
+    <!-- C -->
+    <div class="opt">
+      <div class="tag"><b>C</b> 한 줄 선택 + 시트 <span class="rec">추천</span></div>
+      <div class="sub">평소엔 고른 종류만 한 줄로. 누르면 아래에서 7가지가 설명과 함께 올라와요.</div>
+      <div class="phone" style="height:760px">
+        <div class="hdr"><span class="back">‹</span>글쓰기</div>
+        <div class="sec">
+          <div class="picker"><span class="em">📢</span><span class="tx"><div class="k">글 종류</div><div class="v">모집중이에요</div></span><span class="ch">바꾸기 ▾</span></div>
+        </div>
+        <div class="sec" style="padding-top:2px">
+          <div class="lbl">세부 분류</div>
+          <div class="grid3">
+            <div class="cell on">반주자</div><div class="cell">레슨</div><div class="cell">학원 채용</div>
+            <div class="cell">공연 도우미</div><div class="cell">방과후 교사</div><div class="cell">기타</div>
+          </div>
+        </div>
+        <div class="dim"></div>
+        <div class="sheet">
+          <div class="grab"></div>
+          <div class="sh">어떤 글을 쓸까요?</div>
+          <div class="sg">공고</div>
+          <div class="li on"><span class="em">📢</span><span><div class="t">모집중이에요</div><div class="d">반주자·레슨 선생님을 구해요</div></span><span class="ck">✓</span></div>
+          <div class="li"><span class="em">🙋</span><span><div class="t">일자리구해요</div><div class="d">반주·레슨 일을 찾고 있어요</div></span></div>
+          <div class="sg">커뮤니티</div>
+          <div class="li"><span class="em">💬</span><span><div class="t">라운지</div><div class="d">음악인끼리 자유롭게</div></span></div>
+          <div class="li"><span class="em">🫶</span><span><div class="t">고민상담소</div><div class="d">익명으로 털어놓기</div></span></div>
+          <div class="sg">공연·연습실</div>
+          <div class="li"><span class="em">🎼</span><span><div class="t">공연</div><div class="d">연주회·공연 홍보</div></span></div>
+          <div class="li"><span class="em">🎹</span><span><div class="t">연습실</div><div class="d">연습실·공연장 대여</div></span></div>
+          <div class="li"><span class="em">🏆</span><span><div class="t">콩쿨</div><div class="d">콩쿨·오디션 안내</div></span></div>
+        </div>
+      </div>
+      <div class="notes">
+        <div class="p">글쓰기 화면이 바로 제목·내용으로 이어져 가장 덜 복잡해요</div>
+        <div class="p">+로 들어오면 대부분 그대로 쓰니, 바꿀 때만 시트를 열어요</div>
+        <div class="p">시트 목록은 설명이 붙어 처음 쓰는 사람도 쉬워요</div>
+        <div class="m">고르기 전엔 다른 종류가 안 보여요 (한 번 눌러야 보임)</div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

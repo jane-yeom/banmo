@@ -7,6 +7,13 @@ import { NotificationSetting } from './notification-setting.entity';
 import { FcmService } from './fcm.service';
 import { User } from '../users/user.entity';
 import { Server } from 'socket.io';
+import { publicUser } from '../common/public-user';
+
+/** 푸시·알림 목록에 보일 내용 미리보기 (한 줄, 60자) */
+export const preview = (text: string, max = 60) => {
+  const one = (text ?? '').replace(/\s+/g, ' ').trim();
+  return one.length > max ? one.slice(0, max) + '…' : one;
+};
 
 @Injectable()
 export class NotificationsService {
@@ -68,6 +75,7 @@ export class NotificationsService {
       take: 50,
     });
     const unreadCount = notifications.filter((n) => !n.isRead).length;
+    for (const n of notifications) n.sender = publicUser(n.sender);
     return { notifications, unreadCount };
   }
 
@@ -171,15 +179,13 @@ export class NotificationsService {
     roomId: string,
     message: string,
   ): Promise<void> {
-    const sender = await this.userRepo.findOne({ where: { id: senderId } });
-    const nickname = sender?.nickname ?? '누군가';
-    const preview = message.length > 40 ? message.slice(0, 40) + '…' : message;
+    const nickname = await this.displayName(senderId, false);
     await this.create({
       recipientId: receiverId,
       senderId,
       type: NotificationType.CHAT_MESSAGE,
-      title: `${nickname}님의 메시지`,
-      body: preview,
+      title: nickname,
+      body: preview(message),
       link: `/chat/${roomId}`,
     });
   }
@@ -188,15 +194,15 @@ export class NotificationsService {
     applicantId: string,
     postAuthorId: string,
     postId: string,
+    postTitle?: string,
   ): Promise<void> {
-    const applicant = await this.userRepo.findOne({ where: { id: applicantId } });
-    const nickname = applicant?.nickname ?? '누군가';
+    const nickname = await this.displayName(applicantId, false);
     await this.create({
       recipientId: postAuthorId,
       senderId: applicantId,
       type: NotificationType.APPLICATION,
-      title: '새로운 지원자가 있습니다',
-      body: `${nickname}님이 지원했습니다`,
+      title: nickname,
+      body: postTitle ? `지원했어요 · ${preview(postTitle)}` : '공고에 지원했어요',
       link: `/mypage`,
       data: { postId },
     });
@@ -211,8 +217,8 @@ export class NotificationsService {
     await this.create({
       recipientId: applicantId,
       type: NotificationType.APPLICATION_STATUS,
-      title: isAccepted ? '지원 합격!' : '지원 결과 안내',
-      body: `${postTitle} - ${isAccepted ? '합격' : '불합격'}`,
+      title: isAccepted ? '지원이 채택됐어요' : '지원 결과',
+      body: isAccepted ? preview(postTitle) : `${preview(postTitle)} · 이번엔 함께하지 못하게 됐어요`,
       link: `/mypage`,
     });
   }
@@ -243,7 +249,7 @@ export class NotificationsService {
         this.create({
           recipientId: userId,
           type: NotificationType.KEYWORD,
-          title: `키워드 알림: ${keyword}`,
+          title: `‘${keyword}’ 새 공고`,
           body: postTitle,
           link: `/jobs/${postId}`,
           data: { postId, keyword },
@@ -257,6 +263,7 @@ export class NotificationsService {
     boardAuthorId: string,
     boardId: string,
     isAnonymous = false,
+    content = '',
   ): Promise<void> {
     if (commentAuthorId === boardAuthorId) return;
     const nickname = await this.displayName(commentAuthorId, isAnonymous);
@@ -264,8 +271,8 @@ export class NotificationsService {
       recipientId: boardAuthorId,
       senderId: isAnonymous ? undefined : commentAuthorId,
       type: NotificationType.COMMENT,
-      title: '새 댓글이 달렸습니다',
-      body: `${nickname}님이 댓글을 남겼습니다`,
+      title: nickname,
+      body: content ? preview(content) : '댓글을 남겼어요',
       link: `/board/${boardId}`,
     });
   }
@@ -275,6 +282,7 @@ export class NotificationsService {
     commentAuthorId: string,
     boardId: string,
     isAnonymous = false,
+    content = '',
   ): Promise<void> {
     if (replyAuthorId === commentAuthorId) return;
     const nickname = await this.displayName(replyAuthorId, isAnonymous);
@@ -282,8 +290,8 @@ export class NotificationsService {
       recipientId: commentAuthorId,
       senderId: isAnonymous ? undefined : replyAuthorId,
       type: NotificationType.COMMENT,
-      title: '내 댓글에 답글이 달렸습니다',
-      body: `${nickname}님이 답글을 남겼습니다`,
+      title: nickname,
+      body: content ? preview(content) : '답글을 남겼어요',
       link: `/board/${boardId}`,
     });
   }
@@ -294,6 +302,7 @@ export class NotificationsService {
     recipientId: string,
     link: string,
     isReply: boolean,
+    content = '',
   ): Promise<void> {
     if (senderId === recipientId) return;
     const nickname = await this.displayName(senderId, false);
@@ -301,8 +310,8 @@ export class NotificationsService {
       recipientId,
       senderId,
       type: NotificationType.COMMENT,
-      title: isReply ? '내 문의에 답글이 달렸습니다' : '공고에 새 문의가 달렸습니다',
-      body: isReply ? `${nickname}님이 답글을 남겼습니다` : `${nickname}님이 공고에 문의를 남겼습니다`,
+      title: nickname,
+      body: content ? preview(content) : isReply ? '답글을 남겼어요' : '공고에 문의를 남겼어요',
       link,
     });
   }
@@ -344,7 +353,7 @@ export class NotificationsService {
         this.create({
           recipientId: userId,
           type: NotificationType.FAVORITE_POST,
-          title: '찜한 공고가 업데이트됐습니다',
+          title: '찜한 공고가 바뀌었어요',
           body: postTitle,
           link: `/jobs/${postId}`,
           data: { postId },

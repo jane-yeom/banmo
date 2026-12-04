@@ -306,7 +306,7 @@ describe('BoardService', () => {
       const answer = await service.addComment('senior', '1', { content: '답변', isAnonymous: true } as any);
       expect(answer.isAnonymous).toBe(false);
       expect(mockNotificationsService.sendCommentNotification)
-        .toHaveBeenCalledWith('senior', 'asker', '1', false);
+        .toHaveBeenCalledWith('senior', 'asker', '1', false, expect.any(String));
     });
   });
 
@@ -327,7 +327,7 @@ describe('BoardService', () => {
       const result = await service.addComment('replier', '1', { content: '답글', parentId: 'c1' } as any);
       expect(result.parentId).toBe('c1');
       expect(mockNotificationsService.sendReplyNotification)
-        .toHaveBeenCalledWith('replier', 'commenter', '1', false);
+        .toHaveBeenCalledWith('replier', 'commenter', '1', false, '답글');
     });
 
     it('답글에 답하면 원 댓글 아래로 붙음 (한 단계)', async () => {

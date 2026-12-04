@@ -5,6 +5,7 @@ import { useAuthStore } from '@/store/auth.store'
 import api from '@/lib/axios'
 import { uploadImage } from '@/lib/upload'
 import SubHeader from '@/components/layout/SubHeader'
+import SubmitDock, { pointToField } from '@/components/write/SubmitDock'
 import { Camera, X, MapPin, Coins, Calendar } from 'lucide-react'
 
 const PROMO_CATEGORIES = [
@@ -90,8 +91,9 @@ function PromoEditContent() {
   }
 
   const handleSubmit = async () => {
-    if (!form.title.trim()) return alert('제목을 입력해주세요')
-    if (!form.content.trim()) return alert('내용을 입력해주세요')
+    // 빈 필수 칸이 있으면 그 칸으로 데려가서 알려 줌
+    if (!form.title.trim()) return pointToField('write-title', '제목을 입력해 주세요')
+    if (!form.content.trim()) return pointToField('write-content', '내용을 입력해 주세요')
     setSaving(true)
     try {
       await api.patch(`/posts/${id}`, { ...form, imageUrls: images, date: form.date || undefined, venue: form.venue || undefined })
@@ -115,20 +117,9 @@ function PromoEditContent() {
     <div style={{ maxWidth: 600, margin: '0 auto', background: 'white', minHeight: '100vh' }}>
       <SubHeader
         title={isSpace ? '연습실/공연장 수정' : '공연/연주회 수정'}
-        rightElement={
-          <button onClick={handleSubmit} disabled={saving} style={{
-            padding: '8px 18px',
-            background: saving ? '#F4F4F5' : '#37383C',
-            color: saving ? '#C2C4C8' : '#FFFFFF', border: 'none',
-            borderRadius: 8, fontSize: 14,
-            fontWeight: 700, cursor: saving ? 'not-allowed' : 'pointer',
-          }}>
-            {saving ? '저장 중...' : '저장'}
-          </button>
-        }
       />
 
-      <div style={{ padding: '20px 16px 100px', display: 'flex', flexDirection: 'column', gap: 22 }}>
+      <div style={{ padding: '20px 16px 24px', display: 'flex', flexDirection: 'column', gap: 22 }}>
 
         {/* 카테고리 */}
         <div>
@@ -211,7 +202,7 @@ function PromoEditContent() {
         {/* 제목 */}
         <div>
           <label style={{ fontSize: 13, fontWeight: 700, color: '#444', display: 'block', marginBottom: 8 }}>제목 *</label>
-          <input value={form.title} onChange={e => setForm(p => ({ ...p, title: e.target.value }))}
+          <input id="write-title" value={form.title} onChange={e => setForm(p => ({ ...p, title: e.target.value }))}
             placeholder={isSpace ? '예) 강남 그랜드 피아노 연습실 시간당 대여' : '예) 5월 봄 피아노 독주회'}
             maxLength={50}
             style={{ width: '100%', padding: '12px 14px', border: '1.5px solid #EAEBEC', borderRadius: 10, fontSize: 15, outline: 'none', boxSizing: 'border-box' }}
@@ -271,13 +262,14 @@ function PromoEditContent() {
         {/* 내용 */}
         <div>
           <label style={{ fontSize: 13, fontWeight: 700, color: '#444', display: 'block', marginBottom: 8 }}>상세 내용 *</label>
-          <textarea value={form.content} onChange={e => setForm(p => ({ ...p, content: e.target.value }))}
+          <textarea id="write-content" value={form.content} onChange={e => setForm(p => ({ ...p, content: e.target.value }))}
             placeholder={isSpace ? '시설 안내, 예약 방법 등을 입력해주세요' : '프로그램, 예매 방법 등을 입력해주세요'}
             rows={8}
             style={{ width: '100%', padding: '14px', border: '1.5px solid #EAEBEC', borderRadius: 10, fontSize: 14, outline: 'none', resize: 'none', boxSizing: 'border-box', lineHeight: 1.8, minHeight: 180 }}
           />
         </div>
       </div>
+      <SubmitDock label="수정 완료" busyLabel="저장 중..." busy={saving} onClick={handleSubmit} />
     </div>
   )
 }

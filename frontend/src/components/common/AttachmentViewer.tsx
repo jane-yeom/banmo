@@ -1,6 +1,7 @@
 'use client'
 import { useState } from 'react'
 import { X, ZoomIn, ZoomOut, FileText } from 'lucide-react'
+import { useEscape } from '@/hooks/useEscape'
 
 interface AttachmentViewerProps {
   attachmentUrl: string
@@ -13,6 +14,7 @@ export default function AttachmentViewer({
   attachmentName,
   onClose,
 }: AttachmentViewerProps) {
+  useEscape(onClose)
   const [zoom, setZoom] = useState(1)
   const isPdf = attachmentName?.toLowerCase().endsWith('.pdf')
   const isImage = /\.(jpg|jpeg|png|gif|webp)$/i.test(attachmentName || '')

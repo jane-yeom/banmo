@@ -17,6 +17,7 @@ jest.mock('@/lib/axios', () => ({
   default: {
     patch: jest.fn().mockResolvedValue({ data: { nickname: '저장완료', profileImage: '' } }),
     get: jest.fn().mockResolvedValue({ data: {} }),
+    post: jest.fn().mockResolvedValue({ data: {} }),
   },
 }))
 
@@ -135,6 +136,14 @@ describe('신규 가입 - 스텝2 (유효한 닉네임)', () => {
     render(<WelcomePage />)
     goToStep2()
     expect(screen.getByText('나중에 설정할게요')).toBeInTheDocument()
+  })
+
+  it('약관 동의 후 다음으로 넘어가면 동의 기록을 서버에 남긴다', () => {
+    const { default: api } = require('@/lib/axios')
+    api.post.mockClear()
+    render(<WelcomePage />)
+    goToStep2()
+    expect(api.post).toHaveBeenCalledWith('/users/me/agree-terms')
   })
 
   it('스텝2: 시작하기 버튼이 있다', () => {

@@ -7,6 +7,7 @@ import CategoryIcon from '@/components/common/CategoryIcons';
 import { useChatStore } from '@/store/chat.store';
 import { useAuthStore } from '@/store/auth.store';
 import { useLoginSheet } from '@/store/loginSheet.store';
+import { DEFAULT_WRITE_HREF } from '@/components/write/WriteKindBar';
 
 /**
  * 하단 탭바 — 리퀴드 글래스 (밝은 유리 캡슐)
@@ -50,9 +51,10 @@ function writeHref(pathname: string): string {
   if (pathname.startsWith('/promo')) return '/write/promo';
   if (pathname.startsWith('/jobs')) {
     const type = new URLSearchParams(window.location.search).get('type');
-    return type === 'offer' || type === 'seek' ? `/write/jobs?type=${type}` : '/write';
+    return type === 'seek' ? '/write/jobs?type=seek' : DEFAULT_WRITE_HREF;
   }
-  return '/write';
+  // 그 밖의 화면: 바로 글쓰기로 (글 종류는 글쓰기 맨 위에서 고름)
+  return DEFAULT_WRITE_HREF;
 }
 
 export default function BottomNav() {
@@ -65,6 +67,8 @@ export default function BottomNav() {
   if (hideOn.some((p) => pathname.startsWith(p))) return null;
   // 커뮤니티 글 상세: 아래에 댓글 입력창이 붙으므로 하단바를 숨김
   if (/^\/board\/(?!write(\/|$))[^/]+$/.test(pathname)) return null;
+  // 공고 상세: 아래에 채팅·지원 버튼이 고정되므로 하단바를 숨김
+  if (/^\/jobs\/[^/]+$/.test(pathname)) return null;
 
   const renderTab = (tab: Tab) => {
     const isActive = tab.match.some((m) => (m === '/' ? pathname === '/' : pathname.startsWith(m)));

@@ -3,6 +3,8 @@
 import { useState, useEffect, useRef, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import SubHeader from '@/components/layout/SubHeader';
+import WriteKindBar from '@/components/write/WriteKindBar';
+import SubmitDock, { pointToField } from '@/components/write/SubmitDock';
 import { useRequireLogin } from '@/hooks/useRequireLogin';
 import { useLeaveConfirm } from '@/hooks/useLeaveConfirm';
 import { useCreateBoardPost, BOARD_TOPICS, type BoardTopic } from '@/hooks/useBoard';
@@ -54,7 +56,6 @@ function WriteBoardContent() {
   }, [title, content, tags, topic, type]);
 
   const isAnonymous = type === 'ANONYMOUS';
-  const pageTitle = isAnonymous ? '고민 쓰기' : '라운지 글쓰기';
 
   const handleTagInput = async (val: string) => {
     setTagInput(val);
@@ -92,14 +93,10 @@ function WriteBoardContent() {
 
   const handleSubmit = () => {
     if (submittingRef.current) return;
-    if (!title.trim() || !content.trim()) {
-      toast.error(isAnonymous ? '고민 제목과 내용을 입력해 주세요.' : '제목과 내용을 입력해 주세요.');
-      return;
-    }
-    if (!isAnonymous && !topic) {
-      toast.error('주제방을 골라 주세요.');
-      return;
-    }
+    // 빈 필수 칸이 있으면 그 칸으로 데려가서 알려 줌 (화면 위에서부터 순서대로)
+    if (!isAnonymous && !topic) return pointToField('write-topic', '주제방을 골라 주세요');
+    if (!title.trim()) return pointToField('write-title', isAnonymous ? '고민 제목을 입력해 주세요' : '제목을 입력해 주세요');
+    if (!content.trim()) return pointToField('write-content', isAnonymous ? '고민 내용을 입력해 주세요' : '내용을 입력해 주세요');
     submittingRef.current = true;
     createPost.mutate(
       isAnonymous
@@ -129,28 +126,16 @@ function WriteBoardContent() {
   return (
     <div style={{ maxWidth: 600, margin: '0 auto', background: 'white', minHeight: '100vh' }}>
       <SubHeader
-        title={pageTitle}
+        title="글쓰기"
         onBack={goBack}
         rightElement={
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            {draftSaved && <span style={{ fontSize: 11, color: '#9CA3AF' }}>초안 저장됨</span>}
-            <button
-              onClick={handleSubmit}
-              disabled={createPost.isPending}
-              style={{
-                padding: '8px 18px',
-                background: createPost.isPending ? '#F4F4F5' : '#37383C',
-                color: createPost.isPending ? '#C2C4C8' : '#FFFFFF', border: 'none',
-                borderRadius: 99, fontSize: 14,
-                fontWeight: 700, cursor: createPost.isPending ? 'not-allowed' : 'pointer',
-              }}>
-              {createPost.isPending ? '등록 중...' : isAnonymous ? '고민 올리기' : '등록'}
-            </button>
-          </div>
+          draftSaved ? <span style={{ fontSize: 12, color: '#70737C' }}>초안 저장됨</span> : undefined
         }
       />
 
-      <div style={{ padding: '20px 16px 100px', display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <WriteKindBar current={isAnonymous ? 'worry' : 'lounge'} />
+
+      <div style={{ padding: '20px 16px 24px', display: 'flex', flexDirection: 'column', gap: 16 }}>
 
         {isAnonymous ? (
           <div style={{ background: '#F7F7F8', borderRadius: 12, padding: '12px 14px' }}>
@@ -164,7 +149,7 @@ function WriteBoardContent() {
             <label style={{ fontSize: 13, fontWeight: 700, color: '#444', display: 'block', marginBottom: 8 }}>
               주제방 <span style={{ color: '#1C1C1C' }}>*</span>
             </label>
-            <div role="radiogroup" aria-label="주제방" style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+            <div id="write-topic" role="radiogroup" aria-label="주제방" style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
               {BOARD_TOPICS.map((t) => {
                 const on = topic === t.value;
                 return (
@@ -195,6 +180,7 @@ function WriteBoardContent() {
             제목 <span style={{ color: '#1C1C1C' }}>*</span>
           </label>
           <input
+            id="write-title"
             value={title}
             onChange={e => setTitle(e.target.value)}
             placeholder={isAnonymous ? '어떤 고민인지 한 줄로 적어 주세요' : '제목을 입력해주세요'}
@@ -213,6 +199,7 @@ function WriteBoardContent() {
             내용 <span style={{ color: '#1C1C1C' }}>*</span>
           </label>
           <textarea
+            id="write-content"
             value={content}
             onChange={e => setContent(e.target.value)}
             placeholder={isAnonymous ? '상황을 편하게 털어놓아 주세요. 겪어 본 선배들이 답해 줄 거예요.' : '내용을 입력해주세요'}
@@ -334,6 +321,12 @@ function WriteBoardContent() {
           </p>
         )}
       </div>
+      <SubmitDock
+        label={isAnonymous ? '고민 올리기' : '글 등록하기'}
+        busyLabel="등록 중..."
+        busy={createPost.isPending}
+        onClick={handleSubmit}
+      />
     </div>
   );
 }

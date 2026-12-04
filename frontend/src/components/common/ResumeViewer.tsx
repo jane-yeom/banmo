@@ -4,6 +4,7 @@ import { extractYoutubeId, getYoutubeThumbnail } from '@/lib/youtube'
 import { useState } from 'react'
 import { GradeIcon, formatScore, CheckIcon, DefaultAvatar } from '@/components/common/Icons';
 import { StaffBadge, GradeText } from '@/components/common/GradeStaff';
+import { useEscape } from '@/hooks/useEscape'
 
 interface ResumeViewerProps {
   user: any
@@ -53,6 +54,7 @@ function VideoThumb({ url, onClick }: { url: string; onClick: () => void }) {
 }
 
 export default function ResumeViewer({ user, onClose }: ResumeViewerProps) {
+  useEscape(onClose)
   const [playingUrl, setPlayingUrl] = useState<string | null>(null)
 
 

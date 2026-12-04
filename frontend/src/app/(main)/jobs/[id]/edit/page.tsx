@@ -12,8 +12,9 @@ import { usePost } from '@/hooks/usePosts';
 import { useAuthStore } from '@/store/auth.store';
 import apiClient from '@/lib/axios';
 import { CloseIcon } from '@/components/common/Icons';
+import InstrumentSelect from '@/components/common/InstrumentSelect';
 
-const MIN_HOURLY = 10030;
+const MIN_HOURLY = 10320; // 2026년 최저시급 (매년 1월 갱신)
 const MAX_IMAGES = 5;
 
 const schema = z.object({
@@ -61,12 +62,6 @@ function getTopType(category: string): 'offer' | 'seek' | 'promo' {
 }
 
 const CATEGORIES = Object.values(CATEGORIES_BY_TYPE).flat();
-
-const INSTRUMENTS_LIST = [
-  '피아노', '바이올린', '비올라', '첼로', '콘트라베이스',
-  '플루트', '오보에', '클라리넷', '바순', '호른',
-  '트럼펫', '트롬본', '타악기', '기타', '하프',
-];
 
 const REGIONS: Record<string, string[]> = {
   서울: ['강남구', '강동구', '강북구', '강서구', '관악구', '광진구', '구로구', '금천구', '노원구', '도봉구', '동대문구', '동작구', '마포구', '서대문구', '서초구', '성동구', '성북구', '송파구', '양천구', '영등포구', '용산구', '은평구', '종로구', '중구', '중랑구'],
@@ -172,12 +167,6 @@ export default function JobEditPage() {
     setImageUrls(post.imageUrls ?? []);
     setInitialized(true);
   }, [post, user, id, initialized, reset, router]);
-
-  const toggleInstrument = (inst: string) => {
-    setSelectedInstruments((prev) =>
-      prev.includes(inst) ? prev.filter((i) => i !== inst) : [...prev, inst],
-    );
-  };
 
   const handleImageFiles = async (files: File[]) => {
     const remaining = MAX_IMAGES - imageUrls.length;
@@ -286,22 +275,8 @@ export default function JobEditPage() {
 
         {/* 악기 */}
         <Field label="악기">
-          <div className="flex flex-wrap gap-2">
-            {INSTRUMENTS_LIST.map((inst) => (
-              <button
-                key={inst}
-                type="button"
-                onClick={() => toggleInstrument(inst)}
-                className={`rounded-full border px-3 py-1 text-sm transition-colors ${
-                  selectedInstruments.includes(inst)
-                    ? 'border-[#1C1C1C] bg-[#1C1C1C] text-white'
-                    : 'border-gray-200 text-gray-600 hover:border-[#1C1C1C]'
-                }`}
-              >
-                {inst}
-              </button>
-            ))}
-          </div>
+          {/* 글쓰기와 같은 악기 고르기 (전체 악기·분류·검색) */}
+          <InstrumentSelect value={selectedInstruments} onChange={setSelectedInstruments} />
         </Field>
 
         {/* 지역 */}

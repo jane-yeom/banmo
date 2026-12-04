@@ -5,6 +5,7 @@ import { X } from 'lucide-react';
 import { kakaoLogin } from '@/lib/kakao';
 import { useLoginSheet } from '@/store/loginSheet.store';
 import { useAuthStore } from '@/store/auth.store';
+import DevLoginList, { DEV_LOGIN_ON } from './DevLoginList';
 
 interface PanelProps {
   open: boolean;
@@ -13,13 +14,15 @@ interface PanelProps {
   onLogin: () => void;
   /** 뒤 화면이 없는 /login 페이지용: 배경을 밝은 회색으로 */
   standalone?: boolean;
+  /** 개발용 바로 로그인 뒤 할 일 (기본: 닫기) */
+  onDevLoggedIn?: () => void;
 }
 
 /**
  * 아래에서 올라오는 로그인 시트.
  * X · "다음에 할게요" · 바깥 누르기 · 아래로 내리기 · Esc 로 닫힘.
  */
-export function LoginSheetPanel({ open, title, onClose, onLogin, standalone }: PanelProps) {
+export function LoginSheetPanel({ open, title, onClose, onLogin, standalone, onDevLoggedIn }: PanelProps) {
   const [drag, setDrag] = useState(0);
   const startY = useRef<number | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -100,6 +103,7 @@ export function LoginSheetPanel({ open, title, onClose, onLogin, standalone }: P
         }}>
           다음에 할게요
         </button>
+        {DEV_LOGIN_ON && <DevLoginList active={open} onDone={onDevLoggedIn ?? onClose} />}
         <p style={{ fontSize: 11, color: '#989BA2', textAlign: 'center', margin: '12px 0 0', lineHeight: 1.6 }}>
           로그인 시 <a href="/terms" style={{ color: '#70737C' }}>이용약관</a> 및{' '}
           <a href="/privacy" style={{ color: '#70737C' }}>개인정보처리방침</a>에 동의하게 됩니다
@@ -154,9 +158,23 @@ export default function LoginSheet() {
   // 로그인되면(다른 탭 등) 자동으로 닫음
   useEffect(() => { if (isLoggedIn && open) hide(); }, [isLoggedIn, open, hide]);
 
+  // 한 번도 안 열었으면 그리지 않음: 시트 CSS는 화면 준비 뒤에 붙어서,
+  // 미리 그려 두면 페이지를 열 때마다 시트가 잠깐 비쳤다가 내려감
+  const [everOpened, setEverOpened] = useState(false);
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    if (!open) { setShown(false); return; }
+    setEverOpened(true);
+    // 그린 다음 프레임에 열어야 아래에서 올라오는 움직임이 보임
+    let id2 = 0;
+    const id1 = requestAnimationFrame(() => { id2 = requestAnimationFrame(() => setShown(true)); });
+    return () => { cancelAnimationFrame(id1); cancelAnimationFrame(id2); };
+  }, [open]);
+  if (!everOpened) return null;
+
   return (
     <LoginSheetPanel
-      open={open}
+      open={shown}
       title={reason}
       onClose={hide}
       onLogin={() => kakaoLogin(returnTo ?? undefined)}

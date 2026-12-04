@@ -67,7 +67,7 @@ export default function LoginPage() {
 
   return (
     <div style={{ minHeight: '100dvh', background: '#F7F7F8' }}>
-      <LoginSheetPanel open={open} onClose={close} onLogin={login} standalone />
+      <LoginSheetPanel open={open} onClose={close} onLogin={login} standalone onDevLoggedIn={() => {}} />
     </div>
   )
 }
