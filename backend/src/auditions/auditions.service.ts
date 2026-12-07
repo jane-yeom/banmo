@@ -1,9 +1,10 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, MoreThanOrEqual, Repository } from 'typeorm';
 import { Audition } from './audition.entity';
 import { AuditionEntry } from './audition-entry.entity';
-import { CreateAuditionDto, SaveEntryDto, UpdateAuditionDto } from './auditions.dto';
+import { CreateAuditionDto, OpenFromPostDto, SaveEntryDto, UpdateAuditionDto } from './auditions.dto';
+import { Post, PostStatus } from '../posts/post.entity';
 import { Review } from '../reviews/review.entity';
 import { Booking, BookingStatus } from '../chat/booking.entity';
 import { publicUser } from '../common/public-user';
@@ -27,6 +28,7 @@ export class AuditionsService {
     @InjectRepository(Review) private readonly reviewRepo: Repository<Review>,
     @InjectRepository(Booking) private readonly bookingRepo: Repository<Booking>,
     private readonly notifications: NotificationsService,
+    @InjectRepository(Post) private readonly postRepo: Repository<Post>,
   ) {}
 
   /** 오디션별 등록 반주자 수 */
@@ -47,11 +49,21 @@ export class AuditionsService {
     return list.map((a) => ({ ...a, entryCount: c.get(a.id) ?? 0, isOpen: isOpen(a) }));
   }
 
+  /** 공고에서 연 오디션인데 그 공고가 운영진에게 숨겨졌으면 오디션도 숨김 */
+  private async hiddenByPost(list: Audition[]): Promise<Set<string>> {
+    const ids = list.map((a) => a.postId).filter((x): x is string => !!x);
+    if (!ids.length) return new Set();
+    const hidden = await this.postRepo.find({ where: { id: In(ids), status: PostStatus.HIDDEN }, select: ['id'] });
+    return new Set(hidden.map((p) => p.id));
+  }
+
   /** 공고 화면 "오디션" 탭: 접수 중인 공개 오디션. 비어 있으면 탭을 숨김 */
   async listOpen() {
-    const list = await this.auditionRepo.find({
+    const all = await this.auditionRepo.find({
       where: { isPublic: true, auditionDate: MoreThanOrEqual(todayKST()) },
     });
+    const hidden = await this.hiddenByPost(all);
+    const list = all.filter((a) => !a.postId || !hidden.has(a.postId));
     // 접수 마감이 가까운 순 (마감 없으면 오디션 날 기준)
     list.sort((a, b) => (a.applyDeadline ?? a.auditionDate).localeCompare(b.applyDeadline ?? b.auditionDate));
     return this.withCounts(list);
@@ -62,6 +74,7 @@ export class AuditionsService {
     const a = await this.auditionRepo.findOne({ where: { id } });
     const admin = viewer?.role === 'ADMIN';
     if (!a || (!a.isPublic && !admin)) throw new NotFoundException('오디션을 찾을 수 없습니다.');
+    if (!admin && (await this.hiddenByPost([a])).size) throw new NotFoundException('오디션을 찾을 수 없습니다.');
     const open = isOpen(a) || (admin && a.auditionDate >= todayKST());
 
     const entries = open
@@ -125,6 +138,56 @@ export class AuditionsService {
   async removeEntry(userId: string, auditionId: string) {
     await this.entryRepo.delete({ auditionId, userId });
     return { ok: true };
+  }
+
+  // ─── 공고에서 연 오디션 ─────────────────────────────────
+
+  /** 외부 지원 링크 공고의 글쓴이가 "반주자 찾기 열기". 이미 열었으면 그것을 돌려줌 */
+  async openFromPost(userId: string, postId: string, dto: OpenFromPostDto) {
+    const post = await this.postRepo.findOne({ where: { id: postId } });
+    if (!post) throw new NotFoundException('공고를 찾을 수 없습니다.');
+    if (post.authorId !== userId) throw new ForbiddenException('공고를 올린 사람만 열 수 있어요.');
+    if (!post.applyUrl) throw new BadRequestException('외부 지원 링크가 있는 공고만 열 수 있어요.');
+    if (post.status !== PostStatus.ACTIVE) throw new BadRequestException('마감된 공고예요.');
+    if (dto.auditionDate < todayKST()) throw new BadRequestException('오디션 날은 오늘이나 그 뒤로 골라 주세요.');
+
+    const existing = await this.auditionRepo.findOne({ where: { postId } });
+    if (existing) return existing;
+
+    const saved = await this.auditionRepo.save(this.auditionRepo.create({
+      org: dto.org.trim(),
+      title: post.title.trim().slice(0, 80),
+      region: clean(post.region)?.slice(0, 20) ?? null,
+      venue: clean(post.venue)?.slice(0, 60) ?? null,
+      auditionDate: dto.auditionDate,
+      officialUrl: post.applyUrl,
+      isPublic: true,
+      postId,
+      createdById: userId,
+    }));
+    await this.notifyIfPublished(saved);
+    return saved;
+  }
+
+  /** 공고 상세 카드: 연결된 오디션 + 반주자 앞 몇 명 */
+  async byPost(postId: string) {
+    const a = await this.auditionRepo.findOne({ where: { postId } });
+    if (!a || !a.isPublic) return { audition: null };
+    const open = isOpen(a);
+    const entries = open
+      ? (await this.entryRepo.find({ where: { auditionId: a.id }, relations: ['user'], order: { createdAt: 'ASC' } }))
+          .filter((e) => e.user && !e.user.isBanned && !e.user.deletedAt)
+      : [];
+    return {
+      audition: {
+        id: a.id,
+        org: a.org,
+        auditionDate: a.auditionDate,
+        isOpen: open,
+        entryCount: entries.length,
+        preview: entries.slice(0, 5).map((e) => ({ id: e.user.id, nickname: e.user.nickname, profileImage: e.user.profileImage })),
+      },
+    };
   }
 
   // ─── 운영진 ─────────────────────────────────────────────

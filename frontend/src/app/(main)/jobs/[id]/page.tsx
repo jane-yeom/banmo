@@ -19,6 +19,7 @@ import NoteGradeBadge from '@/components/common/NoteGradeBadge';
 import StatusBadge from '@/components/common/StatusBadge';
 import LoginGate from '@/components/common/LoginGate';
 import PostInquiries from '@/components/post/PostInquiries';
+import PostAuditionCard from '@/components/audition/PostAuditionCard';
 import { StaffBadge, GradeText } from '@/components/common/GradeStaff';
 import { useLoginSheet } from '@/store/loginSheet.store';
 import { JOB_CATEGORY_LABEL, APPLY_CATEGORIES, activeStatusLabel, isSeekCategory, jobCategoryHref, toHashtag } from '@/constants/jobCategories';
@@ -471,6 +472,11 @@ export default function JobDetailPage() {
           <div className="mb-8">
             <ImageGallery images={post.imageUrls.filter(Boolean)} />
           </div>
+        )}
+
+        {/* 외부 지원 공고: 함께 갈 반주자 찾기 (오디션 반주자 찾기와 이어짐) */}
+        {externalUrl && (
+          <PostAuditionCard postId={post.id} postTitle={post.title} isOwner={isOwner} isActive={post.status === 'ACTIVE'} />
         )}
 
         {/* 작성자 프로필 — 한 줄로 */}

@@ -1,7 +1,8 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ChevronLeft } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -48,6 +49,17 @@ export default function AuditionPage() {
     };
     return [...rows].sort(by[sort]);
   }, [a, day, sort]);
+
+  // 공고 상세의 "반주 가능해요"로 들어오면(?entry=1) 등록 시트를 바로 엶
+  const autoOpened = useRef(false);
+  useEffect(() => {
+    if (autoOpened.current || !a?.isOpen) return;
+    if (new URLSearchParams(window.location.search).get('entry') !== '1') return;
+    autoOpened.current = true;
+    router.replace(`/auditions/${id}`, { scroll: false });
+    if (!user) { useLoginSheet.getState().show('반주자로 등록하려면 로그인이 필요해요'); return; }
+    setSheet(true);
+  }, [a, user, id, router]);
 
   const openEntry = () => {
     if (!user) { useLoginSheet.getState().show('반주자로 등록하려면 로그인이 필요해요'); return; }
@@ -106,6 +118,11 @@ export default function AuditionPage() {
           <a href={a.officialUrl} target="_blank" rel="noreferrer" style={{ display: 'inline-block', marginTop: 10, fontSize: 13, color: '#37383C', textDecoration: 'underline' }}>
             합창단 공식 공고 보기
           </a>
+        )}
+        {a.postId && (
+          <Link href={`/jobs/${a.postId}`} style={{ display: 'inline-block', marginTop: 10, marginLeft: a.officialUrl ? 14 : 0, fontSize: 13, color: '#37383C', textDecoration: 'underline' }}>
+            반모 공고 보기
+          </Link>
         )}
         {a.isOpen && (
           <button

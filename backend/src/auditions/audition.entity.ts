@@ -1,4 +1,5 @@
-import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
+import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
+import { Post } from '../posts/post.entity';
 
 /** 합창단 오디션 — 운영진이 올림. 지원자는 여기서 반주자를 고름 */
 @Entity('auditions')
@@ -42,6 +43,19 @@ export class Audition {
   /** 공개해야 목록에 보임. 공개된 접수 중 오디션이 하나라도 있으면 공고 화면에 "오디션" 탭이 생김 */
   @Column({ default: false })
   isPublic: boolean;
+
+  /** 외부 지원 링크 공고에서 글쓴이가 연 경우 그 공고 (운영진이 만든 오디션은 null) */
+  @Column({ type: 'uuid', nullable: true, unique: true })
+  postId: string | null;
+
+  /** 공고를 지우면 같이 지워짐 */
+  @ManyToOne(() => Post, { nullable: true, onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'postId' })
+  post?: Post | null;
+
+  /** 연 사람 (운영진이 만든 오디션은 null) */
+  @Column({ type: 'uuid', nullable: true })
+  createdById: string | null;
 
   /** 키워드 알림을 한 번만 보내려고 기록 */
   @Column({ default: false })

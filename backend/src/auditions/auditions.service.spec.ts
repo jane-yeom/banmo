@@ -1,10 +1,10 @@
-import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
 import { AuditionsService, isOpen, todayKST } from './auditions.service';
 
 const FUTURE = '2999-01-15';
 const PAST = '2000-01-15';
 
-function setup(audition: any, entries: any[] = []) {
+function setup(audition: any, entries: any[] = [], post: any = null) {
   const auditionRepo = {
     findOne: jest.fn(async () => audition),
     find: jest.fn(async () => (Array.isArray(audition) ? audition : [audition])),
@@ -28,8 +28,9 @@ function setup(audition: any, entries: any[] = []) {
   const reviewRepo = { createQueryBuilder: () => qb };
   const bookingRepo = { createQueryBuilder: () => qb };
   const notifications = { sendAuditionKeywordNotification: jest.fn(async () => undefined) };
+  const postRepo = { findOne: jest.fn(async () => post), find: jest.fn(async () => (post?.status === 'HIDDEN' ? [post] : [])) };
   const service = new AuditionsService(
-    auditionRepo as any, entryRepo as any, reviewRepo as any, bookingRepo as any, notifications as any,
+    auditionRepo as any, entryRepo as any, reviewRepo as any, bookingRepo as any, notifications as any, postRepo as any,
   );
   return { service, auditionRepo, entryRepo, notifications };
 }
@@ -121,5 +122,72 @@ describe('오디션', () => {
     const { service, notifications } = setup(null);
     await service.create({ org: '한빛', title: '오디션', auditionDate: FUTURE });
     expect(notifications.sendAuditionKeywordNotification).not.toHaveBeenCalled();
+  });
+});
+
+describe('공고에서 반주자 찾기 열기', () => {
+  const post = {
+    id: 'p1', authorId: 'u1', title: '서울시합창단 2027 신입단원 오디션', region: '서울', venue: null,
+    applyUrl: 'https://example.com/notice', status: 'ACTIVE',
+  };
+  const dto = { org: '서울시합창단', auditionDate: FUTURE };
+
+  it('글쓴이가 열면 공개 오디션을 만들고 공고와 이음', async () => {
+    const { service, auditionRepo } = setup(null, [], post);
+    await service.openFromPost('u1', 'p1', dto);
+    expect(auditionRepo.save).toHaveBeenCalledWith(expect.objectContaining({
+      org: '서울시합창단', title: post.title, auditionDate: FUTURE, officialUrl: post.applyUrl,
+      isPublic: true, postId: 'p1', createdById: 'u1', region: '서울',
+    }));
+  });
+
+  it('글쓴이가 아니면 막음', async () => {
+    const { service } = setup(null, [], post);
+    await expect(service.openFromPost('u2', 'p1', dto)).rejects.toBeInstanceOf(ForbiddenException);
+  });
+
+  it('외부 지원 링크가 없는 공고는 막음', async () => {
+    const { service } = setup(null, [], { ...post, applyUrl: null });
+    await expect(service.openFromPost('u1', 'p1', dto)).rejects.toBeInstanceOf(BadRequestException);
+  });
+
+  it('지난 날짜는 막음', async () => {
+    const { service } = setup(null, [], post);
+    await expect(service.openFromPost('u1', 'p1', { ...dto, auditionDate: PAST })).rejects.toBeInstanceOf(BadRequestException);
+  });
+
+  it('이미 열었으면 새로 만들지 않고 그것을 돌려줌', async () => {
+    const existing = { id: 'a9', postId: 'p1' };
+    const { service, auditionRepo } = setup(existing, [], post);
+    await expect(service.openFromPost('u1', 'p1', dto)).resolves.toBe(existing);
+    expect(auditionRepo.save).not.toHaveBeenCalled();
+  });
+
+  it('공고 카드: 연 적 없으면 null', async () => {
+    const { service } = setup(null);
+    await expect(service.byPost('p1')).resolves.toEqual({ audition: null });
+  });
+
+  it('공고 카드: 반주자 수와 앞 사람들을 돌려줌 (정지된 회원 제외)', async () => {
+    const entries = [
+      { user: { id: 'x1', nickname: '가', isBanned: false } },
+      { user: { id: 'x2', nickname: '나', isBanned: true } },
+    ];
+    const { service } = setup({ id: 'a1', org: '서울시합창단', isPublic: true, auditionDate: FUTURE }, entries);
+    const r: any = await service.byPost('p1');
+    expect(r.audition.entryCount).toBe(1);
+    expect(r.audition.preview).toHaveLength(1);
+  });
+});
+
+describe('숨겨진 공고의 오디션', () => {
+  it('공고가 숨겨지면 오디션 목록에서도 빠짐', async () => {
+    const list = [
+      { id: 'a1', isPublic: true, auditionDate: FUTURE, postId: 'p1' },
+      { id: 'a2', isPublic: true, auditionDate: FUTURE, postId: null },
+    ];
+    const { service } = setup(list, [], { id: 'p1', status: 'HIDDEN' });
+    const r = await service.listOpen();
+    expect(r.map((a: any) => a.id)).toEqual(['a2']);
   });
 });

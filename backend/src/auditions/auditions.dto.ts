@@ -69,6 +69,15 @@ export class UpdateAuditionDto {
   isPublic?: boolean;
 }
 
+/** 공고 글쓴이가 "반주자 찾기 열기" */
+export class OpenFromPostDto {
+  @IsString() @IsNotEmpty() @MaxLength(60)
+  org: string;
+
+  @Matches(DATE, { message: '오디션 날짜 형식이 올바르지 않습니다.' })
+  auditionDate: string;
+}
+
 export class SaveEntryDto {
   @Type(() => Number) @IsInt() @Min(0) @Max(10_000_000)
   fee: number;

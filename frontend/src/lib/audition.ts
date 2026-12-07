@@ -10,6 +10,8 @@ export interface Audition {
   parts: string | null;
   repertoire: string | null;
   officialUrl: string | null;
+  /** 반모 공고에서 연 오디션이면 그 공고 */
+  postId?: string | null;
   isPublic: boolean;
   isOpen: boolean;
   entryCount: number;

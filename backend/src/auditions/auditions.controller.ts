@@ -1,7 +1,7 @@
 import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Post, Put, Req, UseGuards } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { AuditionsService } from './auditions.service';
-import { CreateAuditionDto, SaveEntryDto, UpdateAuditionDto } from './auditions.dto';
+import { CreateAuditionDto, OpenFromPostDto, SaveEntryDto, UpdateAuditionDto } from './auditions.dto';
 import { OptionalJwtGuard } from '../auth/optional-jwt.guard';
 import { AdminGuard } from '../admin/admin.guard';
 import { CurrentUser } from '../auth/current-user.decorator';
@@ -15,6 +15,19 @@ export class AuditionsController {
   @Get()
   list() {
     return this.service.listOpen();
+  }
+
+  /** 공고 상세의 "이 오디션 반주자" 카드. 연 적 없으면 { audition: null } */
+  @Get('by-post/:postId')
+  byPost(@Param('postId', ParseUUIDPipe) postId: string) {
+    return this.service.byPost(postId);
+  }
+
+  /** 외부 지원 링크 공고의 글쓴이가 "반주자 찾기 열기" */
+  @Post('from-post/:postId')
+  @UseGuards(AuthGuard('jwt'))
+  openFromPost(@CurrentUser() user: User, @Param('postId', ParseUUIDPipe) postId: string, @Body() dto: OpenFromPostDto) {
+    return this.service.openFromPost(user.id, postId, dto);
   }
 
   @Get(':id')
