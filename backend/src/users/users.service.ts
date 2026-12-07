@@ -199,8 +199,6 @@ export class UsersService {
   async updateProfile(id: string, dto: UpdateProfileDto): Promise<User> {
     const user = await this.usersRepository.findOneOrFail({ where: { id } });
 
-    console.log('[Users] 업데이트 전 videoUrls:', user.videoUrls);
-    console.log('[Users] 업데이트 할 videoUrls:', dto.videoUrls);
 
     if (dto.nickname !== undefined) {
       const nickname = dto.nickname.trim();
@@ -231,7 +229,6 @@ export class UsersService {
     if (dto.isProfilePublic !== undefined) (user as any).isProfilePublic = dto.isProfilePublic;
 
     const saved = await this.usersRepository.save(user);
-    console.log('[Users] 저장 완료 videoUrls:', saved.videoUrls);
     return saved;
   }
 

@@ -27,7 +27,6 @@ export class AuthService {
 
   // ── 회원가입 (아이디/비밀번호 방식) ──────────────────────────────────
   async register(dto: RegisterDto): Promise<{ message: string }> {
-    console.log('[Auth] 회원가입 처리:', dto.username, dto.email);
     const usernameRegex = /^[a-zA-Z0-9_]{4,20}$/;
     if (!usernameRegex.test(dto.username)) {
       throw new BadRequestException('아이디는 영문, 숫자, _(밑줄)만 4~20자 사용 가능합니다.');
@@ -65,7 +64,7 @@ export class AuthService {
     // 이메일 발송 실패해도 가입 완료
     try {
       await this.sendVerifyEmail(dto.email, nickname, token);
-      console.log('[Auth] 인증 이메일 발송 완료:', dto.email);
+      console.log('[Auth] 인증 이메일 발송 완료:', user.id);
     } catch (e: any) {
       console.error('[Auth] 이메일 발송 실패:', e.message);
     }
@@ -107,7 +106,6 @@ export class AuthService {
       throw new Error('이메일 설정이 없습니다');
     }
     const verifyUrl = `${this.config.get('FRONTEND_URL')}/auth/verify-email?token=${token}`;
-    console.log('[Auth] 인증 URL:', verifyUrl);
     const nodemailer = require('nodemailer');
     const transporter = nodemailer.createTransport({
       service: 'gmail',
@@ -197,7 +195,6 @@ export class AuthService {
 
   // ── 관리자 전용 이메일 로그인 ───────────────────────────────────────────
   async adminLogin(email: string, password: string): Promise<{ accessToken: string; user: User }> {
-    console.log('[Admin] 로그인 시도:', email);
     const user = await this.usersService.findByEmail(email);
 
     if (!user) {

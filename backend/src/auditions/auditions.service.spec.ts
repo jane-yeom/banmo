@@ -178,6 +178,14 @@ describe('공고에서 반주자 찾기 열기', () => {
     expect(r.audition.entryCount).toBe(1);
     expect(r.audition.preview).toHaveLength(1);
   });
+
+  it('공고 카드: 보는 사람이 등록했는지 알려 줌', async () => {
+    const entries = [{ userId: 'x1', user: { id: 'x1', nickname: '가', isBanned: false } }];
+    const { service } = setup({ id: 'a1', org: 'o', isPublic: true, auditionDate: FUTURE }, entries);
+    expect(((await service.byPost('p1', 'x1')) as any).audition.mine).toBe(true);
+    expect(((await service.byPost('p1', 'x2')) as any).audition.mine).toBe(false);
+    expect(((await service.byPost('p1')) as any).audition.mine).toBe(false);
+  });
 });
 
 describe('숨겨진 공고의 오디션', () => {
@@ -189,5 +197,23 @@ describe('숨겨진 공고의 오디션', () => {
     const { service } = setup(list, [], { id: 'p1', status: 'HIDDEN' });
     const r = await service.listOpen();
     expect(r.map((a: any) => a.id)).toEqual(['a2']);
+  });
+});
+
+describe('오디션 반주자 정보', () => {
+  it('지역·악기는 공개 설정을 따르고, 소개·경력·첨부는 보내지 않음', async () => {
+    const user = {
+      id: 'x1', nickname: '가', profileImage: null, region: '서울', instruments: ['피아노'],
+      isRegionPublic: false, isInstrumentsPublic: true, bio: '비공개 소개', career: '경력', attachmentUrl: 'u',
+      isBanned: false, deletedAt: null,
+    };
+    const { service } = setup({ id: 'a1', isPublic: true, auditionDate: FUTURE }, [{ userId: 'x1', user, rehearsalDates: [] }]);
+    const r: any = await service.detail('a1', null);
+    const u = r.entries[0].user;
+    expect(u.region).toBeNull();
+    expect(u.instruments).toEqual(['피아노']);
+    expect(u).not.toHaveProperty('bio');
+    expect(u).not.toHaveProperty('career');
+    expect(u).not.toHaveProperty('attachmentUrl');
   });
 });

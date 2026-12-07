@@ -6,6 +6,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import apiClient from '@/lib/axios';
 import { useEscape } from '@/hooks/useEscape';
+import { useAuthStore } from '@/store/auth.store';
 import { fmtDay, toYmd } from '@/lib/audition';
 import { Avatar } from './EntrySheet';
 
@@ -16,6 +17,8 @@ type PostAudition = {
   isOpen: boolean;
   entryCount: number;
   preview: { id: string; nickname: string | null; profileImage: string | null }[];
+  /** 보는 사람이 이미 반주자로 등록함 */
+  mine: boolean;
 };
 
 /**
@@ -26,8 +29,9 @@ export default function PostAuditionCard({ postId, postTitle, isOwner, isActive 
   postId: string; postTitle: string; isOwner: boolean; isActive: boolean;
 }) {
   const [sheet, setSheet] = useState(false);
+  const { user } = useAuthStore();
   const { data, isLoading } = useQuery({
-    queryKey: ['postAudition', postId],
+    queryKey: ['postAudition', postId, user?.id ?? null],
     queryFn: () => apiClient.get<{ audition: PostAudition | null }>(`/auditions/by-post/${postId}`).then((r) => r.data.audition),
   });
 
@@ -88,7 +92,11 @@ export default function PostAuditionCard({ postId, postTitle, isOwner, isActive 
           )}
           <div style={{ display: 'flex', gap: 8 }}>
             <Link href={`/auditions/${a.id}`} style={btn(isOwner || a.entryCount > 0)}>반주자 보기</Link>
-            {!isOwner && <Link href={`/auditions/${a.id}?entry=1`} style={btn(a.entryCount === 0)}>반주 가능해요</Link>}
+            {!isOwner && (
+              <Link href={`/auditions/${a.id}?entry=1`} style={btn(a.entryCount === 0 && !a.mine)}>
+                {a.mine ? '내 등록 고치기' : '반주 가능해요'}
+              </Link>
+            )}
           </div>
         </>
       )}

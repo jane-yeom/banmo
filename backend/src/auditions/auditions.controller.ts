@@ -19,8 +19,9 @@ export class AuditionsController {
 
   /** 공고 상세의 "이 오디션 반주자" 카드. 연 적 없으면 { audition: null } */
   @Get('by-post/:postId')
-  byPost(@Param('postId', ParseUUIDPipe) postId: string) {
-    return this.service.byPost(postId);
+  @UseGuards(OptionalJwtGuard)
+  byPost(@Param('postId', ParseUUIDPipe) postId: string, @Req() req: any) {
+    return this.service.byPost(postId, req.user?.id ?? null);
   }
 
   /** 외부 지원 링크 공고의 글쓴이가 "반주자 찾기 열기" */

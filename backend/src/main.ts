@@ -8,12 +8,9 @@ async function bootstrap() {
 
   app.use(compression());
 
-  // 요청 로깅 미들웨어
+  // 요청 로깅: 방법과 경로만. 본문(비밀번호·개인정보)과 주소 뒤 ?값(인증 토큰 등)은 남기지 않음
   app.use((req: any, res: any, next: any) => {
-    console.log(`[${new Date().toISOString()}] ${req.method} ${req.url}`);
-    if (req.method === 'POST' || req.method === 'PATCH') {
-      console.log('[Body]:', JSON.stringify(req.body));
-    }
+    console.log(`[${new Date().toISOString()}] ${req.method} ${req.path}`);
     next();
   });
 

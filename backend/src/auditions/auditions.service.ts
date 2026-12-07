@@ -7,7 +7,7 @@ import { CreateAuditionDto, OpenFromPostDto, SaveEntryDto, UpdateAuditionDto } f
 import { Post, PostStatus } from '../posts/post.entity';
 import { Review } from '../reviews/review.entity';
 import { Booking, BookingStatus } from '../chat/booking.entity';
-import { publicUser } from '../common/public-user';
+import { User } from '../users/user.entity';
 import { NotificationsService } from '../notifications/notifications.service';
 
 /** 한국 날짜 기준 오늘 (YYYY-MM-DD) */
@@ -19,6 +19,21 @@ export const isOpen = (a: Pick<Audition, 'isPublic' | 'auditionDate'>, today = t
   a.isPublic && a.auditionDate >= today;
 
 const clean = (v?: string | null) => (v ?? '').trim() || null;
+
+/**
+ * 오디션 반주자로 보여 줄 정보. 등록 자체가 "지원자에게 보여요"에 동의한 것이라 이름·사진은 보이고,
+ * 지역·악기는 프로필 공개 설정을 따름. 소개·경력·첨부 같은 나머지는 보내지 않음
+ */
+export const entryUser = (u: User) => ({
+  id: u.id,
+  nickname: u.nickname,
+  profileImage: u.profileImage,
+  region: u.isRegionPublic ? u.region : null,
+  instruments: u.isInstrumentsPublic ? u.instruments ?? [] : [],
+  isVerified: u.isVerified,
+  noteGrade: u.noteGrade,
+  trustScore: u.trustScore,
+});
 
 @Injectable()
 export class AuditionsService {
@@ -97,7 +112,7 @@ export class AuditionsService {
       .filter((e) => e.user && !e.user.isBanned && !e.user.deletedAt)
       .map((e) => ({
         ...e,
-        user: publicUser(e.user),
+        user: entryUser(e.user),
         reviewCount: rc.get(e.userId) ?? 0,
         bookingCount: bc.get(e.userId) ?? 0,
       }));
@@ -170,7 +185,7 @@ export class AuditionsService {
   }
 
   /** 공고 상세 카드: 연결된 오디션 + 반주자 앞 몇 명 */
-  async byPost(postId: string) {
+  async byPost(postId: string, viewerId: string | null = null) {
     const a = await this.auditionRepo.findOne({ where: { postId } });
     if (!a || !a.isPublic) return { audition: null };
     const open = isOpen(a);
@@ -186,6 +201,8 @@ export class AuditionsService {
         isOpen: open,
         entryCount: entries.length,
         preview: entries.slice(0, 5).map((e) => ({ id: e.user.id, nickname: e.user.nickname, profileImage: e.user.profileImage })),
+        /** 보는 사람이 이미 반주자로 등록했는지 */
+        mine: !!viewerId && entries.some((e) => e.userId === viewerId),
       },
     };
   }

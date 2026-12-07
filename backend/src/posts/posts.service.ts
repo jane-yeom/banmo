@@ -26,7 +26,6 @@ export class PostsService {
   ) {}
 
   async create(userId: string, dto: CreatePostDto): Promise<Post> {
-    console.log('[Posts] 저장 시도:', userId, dto);
     if (!dto.payText) {
       this.validatePay(dto.payType, dto.payMin);
     }
