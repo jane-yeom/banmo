@@ -18,8 +18,8 @@ import { OFFER_CATEGORIES, SEEK_CATEGORIES, toHashtag } from '@/constants/jobCat
 type PostType = 'all' | 'offer' | 'seek';
 type JobType = PostType | 'audition';
 // 세부 분류는 constants/jobCategories.ts 한곳에서 관리 (목록 칩은 이름표를 씀)
-const OFFER_TABS = OFFER_CATEGORIES.filter(c => c.value !== 'ETC').map(c => ({ value: c.value, label: c.badge }));
-const SEEK_TABS = SEEK_CATEGORIES.filter(c => c.value !== 'ETC').map(c => ({ value: c.value, label: c.badge }));
+const OFFER_TABS = OFFER_CATEGORIES.map(c => ({ value: c.value, label: c.badge }));
+const SEEK_TABS = SEEK_CATEGORIES.map(c => ({ value: c.value, label: c.badge }));
 const TYPE_TABS: { value: JobType; label: string }[] = [
   { value: 'all',   label: '전체' },
   { value: 'offer', label: '모집중이에요' },
@@ -28,13 +28,18 @@ const TYPE_TABS: { value: JobType; label: string }[] = [
 /** 접수 중인 오디션이 있을 때만 붙는 탭 */
 const AUDITION_TAB = { value: 'audition' as const, label: '오디션' };
 const SUB_TABS: Record<PostType, { value: string; label: string }[]> = {
-  all: [...OFFER_TABS, ...SEEK_TABS, { value: 'ETC', label: '기타' }],
-  offer: [...OFFER_TABS, { value: 'ETC', label: '기타' }],
+  // 전체 보기에서는 기타 칩을 하나로 합침 (구해요 기타 + 할게요 기타)
+  all: [
+    ...OFFER_TABS.filter(t => t.value !== 'ETC'),
+    ...SEEK_TABS.filter(t => t.value !== 'SEEK_ETC'),
+    { value: 'ETC,SEEK_ETC', label: '기타' },
+  ],
+  offer: OFFER_TABS,
   seek: SEEK_TABS,
 };
 /** 분류 전체를 볼 때 보내는 카테고리 목록 (홍보 글이 섞이지 않게) */
 const TYPE_CATEGORIES: Record<PostType, string> = {
-  all: SUB_TABS.all.map(t => t.value).join(','),
+  all: [...OFFER_TABS, ...SEEK_TABS].map(t => t.value).join(','),
   offer: OFFER_TABS.map(t => t.value).join(','),
   seek: SEEK_TABS.map(t => t.value).join(','),
 };
@@ -308,6 +313,7 @@ function JobsContent() {
                       region={post.region ?? ''}
                       pay={payDisplay}
                       noteGrade={post.author?.noteGrade}
+                      external={!!(post as any).applyUrl}
                     />
                   </Link>
                 );

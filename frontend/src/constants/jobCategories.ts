@@ -93,7 +93,7 @@ export const SEEK_CATEGORIES: JobCategory[] = [
     placeholder: '예) 피아노 전공 졸업 후 학원 강사를 희망합니다.\n파트 가능(화·목), 강남/서초 지역을 선호합니다.',
   },
   {
-    value: 'ETC', label: '기타', badge: '기타',
+    value: 'SEEK_ETC', label: '기타', badge: '기타',
     guide: '기타 음악 관련 글이에요. 내용을 상세히 작성해주세요.',
     placeholder: '예) 음악 관련 기타 글입니다.\n자세한 내용을 입력해주세요.',
   },
@@ -107,8 +107,8 @@ export const JOB_CATEGORY_LABEL: Record<string, string> = Object.fromEntries(ALL
 export const findJobCategory = (value: string) => ALL.find((c) => c.value === value);
 
 export const OFFER_VALUES = OFFER_CATEGORIES.map((c) => c.value);
-/** 기타는 구해요/할게요 양쪽에 있어 '할게요' 쪽에서는 빼고 셈 */
-export const SEEK_VALUES = SEEK_CATEGORIES.map((c) => c.value).filter((v) => v !== 'ETC');
+/** 기타는 구해요(ETC)·할게요(SEEK_ETC)로 나뉨. 예전 글의 ETC는 구해요로 봄 */
+export const SEEK_VALUES = SEEK_CATEGORIES.map((c) => c.value);
 export const isSeekCategory = (v: string) => SEEK_VALUES.includes(v);
 
 /** 지원하기 버튼이 붙는 공고 (구해요, 기타 제외) */

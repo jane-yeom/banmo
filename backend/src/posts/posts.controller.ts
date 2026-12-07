@@ -55,11 +55,6 @@ export class PostsController {
     return this.postsService.findOne(id, user?.id);
   }
 
-  @Post('test')
-  async testCreate(@Body() body: any) {
-    return { success: true, received: body };
-  }
-
   @Post()
   @UseGuards(AuthGuard('jwt'))
   create(@CurrentUser() user: User, @Body() dto: CreatePostDto) {

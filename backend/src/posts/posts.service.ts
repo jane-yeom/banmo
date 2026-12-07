@@ -80,7 +80,7 @@ export class PostsService {
       .select([
         'post.id', 'post.title', 'post.category',
         'post.status', 'post.payText', 'post.payType', 'post.payMin',
-        'post.region', 'post.instruments', 'post.viewCount',
+        'post.region', 'post.instruments', 'post.viewCount', 'post.applyUrl',
         'post.createdAt', 'post.imageUrls', 'post.expiresAt',
         'author.id', 'author.nickname', 'author.profileImage',
         'author.noteGrade', 'author.isVerified',

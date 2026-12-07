@@ -12,6 +12,7 @@ import SubmitDock, { pointToField } from '@/components/write/SubmitDock';
 import { Info, Calendar } from 'lucide-react';
 import InstrumentSelect from '@/components/common/InstrumentSelect';
 import CategorySheetField from '@/components/write/CategorySheetField';
+import { normalizeApplyUrl } from '@/lib/applyUrl';
 import { OFFER_CATEGORIES, SEEK_CATEGORIES, findJobCategory, isSeekCategory } from '@/constants/jobCategories';
 
 const DRAFT_KEY = 'draft_jobs';
@@ -41,9 +42,9 @@ const REGION_MAP: Record<string, string[]> = {
 const PROVINCES = Object.keys(REGION_MAP);
 
 const VALID_JOB_CATEGORIES = JOB_CATEGORIES.map(c => c.value);
-/** 세부 분류가 지금 주제(모집중이에요/일자리구해요)에 맞는지. 비어 있거나 기타면 어느 쪽이든 맞음 */
+/** 세부 분류가 지금 주제(모집중이에요/일자리구해요)에 맞는지. 비어 있으면 어느 쪽이든 맞음 */
 const matchesTop = (category: string, top: 'offer' | 'seek') =>
-  !category || category === 'ETC' || isSeekCategory(category) === (top === 'seek');
+  !category || isSeekCategory(category) === (top === 'seek');
 
 function WriteJobsContent() {
   const router = useRouter();
@@ -63,6 +64,7 @@ function WriteJobsContent() {
 
   type FormState = {
     category: string; title: string; content: string; instruments: string[]; region: string; regionCity: string; payText: string;
+    /** 외부 지원 링크 (모집중이에요만, 선택) */ applyUrl: string;
   };
   const [form, setForm] = useState<FormState>(() => {
     if (typeof window !== 'undefined') {
@@ -70,7 +72,7 @@ function WriteJobsContent() {
         const saved = localStorage.getItem(DRAFT_KEY);
         if (saved) {
           const parsed = JSON.parse(saved);
-          return { ...parsed, category: initialCategory, regionCity: parsed.regionCity ?? '' };
+          return { ...parsed, category: initialCategory, regionCity: parsed.regionCity ?? '', applyUrl: parsed.applyUrl ?? '' };
         }
       } catch {}
     }
@@ -82,6 +84,7 @@ function WriteJobsContent() {
       region: '',
       regionCity: '',
       payText: '',
+      applyUrl: '',
     };
   });
   // 위에서 모집중이에요 ↔ 일자리구해요를 바꾸면 맞지 않는 세부 분류는 비움 (쓰던 내용은 유지)
@@ -115,6 +118,8 @@ function WriteJobsContent() {
     if (!form.title.trim()) return pointToField('write-title', '제목을 입력해 주세요');
     if (!form.payText.trim()) return pointToField('write-pay', '페이를 입력해 주세요');
     if (!form.content.trim()) return pointToField('write-content', '상세 내용을 입력해 주세요');
+    const applyUrl = topType === 'offer' ? normalizeApplyUrl(form.applyUrl) : null;
+    if (applyUrl === 'invalid') return pointToField('write-apply-url', '지원 링크 주소를 확인해 주세요');
     setSaving(true);
     try {
       const regionValue = form.region
@@ -123,6 +128,7 @@ function WriteJobsContent() {
       const res = await api.post('/posts', {
         ...form,
         region: regionValue,
+        applyUrl,
         payType: 'NEGOTIABLE',
         payMin: 0,
       });
@@ -269,6 +275,35 @@ function WriteJobsContent() {
             <Info size={12} strokeWidth={1.8} /> 시급 기준 2026년 최저임금(10,320원) 이상으로 입력해주세요
           </p>
         </div>
+
+        {/* 외부 지원 링크 (모집중이에요만) */}
+        {topType === 'offer' && (
+          <div>
+            <label htmlFor="write-apply-url" style={{ fontSize: 13, fontWeight: 700, color: '#444', display: 'block', marginBottom: 8 }}>
+              외부 지원 링크 <span style={{ fontWeight: 500, color: '#9CA3AF' }}>(선택)</span>
+            </label>
+            <input
+              id="write-apply-url"
+              type="url"
+              inputMode="url"
+              autoCapitalize="none"
+              autoCorrect="off"
+              value={form.applyUrl}
+              onChange={e => setForm(p => ({ ...p, applyUrl: e.target.value }))}
+              placeholder="예) 원문 공고나 합창단 홈페이지 주소"
+              maxLength={500}
+              style={{
+                width: '100%', padding: '12px 14px',
+                border: '1.5px solid #EAEBEC', borderRadius: 12,
+                fontSize: 15, outline: 'none', boxSizing: 'border-box',
+              }}
+            />
+            <p style={{ fontSize: 12, color: '#9CA3AF', marginTop: 6, lineHeight: 1.5, display: 'flex', alignItems: 'flex-start', gap: 4 }}>
+              <Info size={12} strokeWidth={1.8} style={{ flexShrink: 0, marginTop: 2 }} />
+              양식 제출처럼 다른 곳에서 지원받는 공고라면 넣어 주세요. 반모 안 지원·채팅 대신 이 링크로 안내해요.
+            </p>
+          </div>
+        )}
 
         {/* 자동 마감 안내 */}
         <div style={{

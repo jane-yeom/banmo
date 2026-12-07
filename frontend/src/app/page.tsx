@@ -231,7 +231,7 @@ function SectionTitle({ type, title, href }: {
 
 const TABS = [
   { key: 'offer',   label: '모집중이에요',      cats: OFFER_VALUES.join(','), href: '/jobs?type=offer' },
-  { key: 'seek',    label: '일자리구해요',      cats: 'JOB_SEEK,LESSON_SEEK', href: '/jobs?type=seek' },
+  { key: 'seek',    label: '일자리구해요',      cats: SEEK_VALUES.join(','), href: '/jobs?type=seek' },
   { key: 'board',   label: '커뮤니티',      cats: '', href: '/board' },
   { key: 'promo',   label: '공연·연습실',     cats: 'PROMO_CONCERT,PROMO_SPACE,PROMO_CONTEST', href: '/promo' },
   { key: 'profile', label: '프로필', cats: '', href: '/profiles' },

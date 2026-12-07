@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Share2, Heart, MessageCircle, Send, Pencil, Trash2, CheckCircle, RotateCcw, MapPin, Music, Eye, Calendar, ClipboardList, AlertCircle, Users, ChevronRight } from 'lucide-react';
+import { Share2, Heart, MessageCircle, Send, Pencil, Trash2, CheckCircle, RotateCcw, MapPin, Music, Eye, Calendar, ClipboardList, AlertCircle, Users, ChevronRight, ExternalLink } from 'lucide-react';
 import Avatar from '@/components/common/Avatar';
 import dynamic from 'next/dynamic';
 const ImageGallery = dynamic(() => import('@/components/common/ImageGallery'), { ssr: false });
@@ -171,6 +171,7 @@ export default function JobDetailPage() {
   const [pendingApply, setPendingApply] = useState(false);
   useEffect(() => {
     if (!pendingApply || !user || !post) return;
+    if ((post as any).applyUrl) { setPendingApply(false); return; } // 외부 지원 공고는 반모 안 지원 없음
     if (user.id === post.author.id) { setPendingApply(false); return; }
     if (myApplications === undefined) return; // 지원 여부 확인될 때까지
     setPendingApply(false);
@@ -322,6 +323,8 @@ export default function JobDetailPage() {
 
   const isOwner = user?.id === post.author.id;
   const canApply = APPLY_CATEGORIES.has(post.category);
+  // 외부 지원 링크가 있는 공고: 반모 안 지원·채팅 대신 원문에서 지원
+  const externalUrl: string | null = (post as any).applyUrl || null;
 
   return (
     <>
@@ -682,8 +685,42 @@ export default function JobDetailPage() {
         </LoginGate>
       </div>
 
+      {/* 외부 지원 공고: 안내 한 줄 + 원문에서 지원하기 (채팅·반모 지원은 숨김 — 올린 사람이 대개 원래 담당자가 아님) */}
+      {!isOwner && externalUrl && (
+        <div style={{
+          position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 40,
+          background: 'rgba(255,255,255,0.96)', borderTop: '1px solid #F1F2F4',
+          WebkitBackdropFilter: 'blur(12px)', backdropFilter: 'blur(12px)',
+          padding: '10px 16px calc(env(safe-area-inset-bottom) + 12px)',
+        }}>
+          <div style={{ maxWidth: 768, margin: '0 auto' }}>
+            <p style={{ fontSize: 12.5, color: '#70737C', margin: '0 0 8px', textAlign: 'center' }}>
+              지원과 지원 양식은 원문에서 받아요.
+            </p>
+            {post.status === 'CLOSED' ? (
+              <div style={{
+                height: 52, borderRadius: 14, background: '#F1F2F4', color: '#989BA2',
+                fontSize: 16, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center',
+              }}>마감된 공고</div>
+            ) : (
+              <a
+                href={externalUrl}
+                target="_blank"
+                rel="noopener noreferrer nofollow"
+                style={{
+                  height: 52, borderRadius: 14, background: '#171719', color: '#FFFFFF', textDecoration: 'none',
+                  fontSize: 16, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
+                }}
+              >
+                원문에서 지원하기 <ExternalLink size={17} strokeWidth={2} />
+              </a>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* 채팅·지원 버튼: 화면 아래 고정 (비로그인도 눌러서 로그인 시트로) */}
-      {!isOwner && (
+      {!isOwner && !externalUrl && (
         <div style={{
           position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 40,
           background: 'rgba(255,255,255,0.96)', borderTop: '1px solid #F1F2F4',

@@ -8,8 +8,10 @@ import {
   Min,
   MaxLength,
   IsUUID,
+  IsUrl,
+  ValidateIf,
 } from 'class-validator';
-import { Type } from 'class-transformer';
+import { Type, Transform } from 'class-transformer';
 import { PostCategory, PayType, PostStatus } from './post.entity';
 
 export class CreatePostDto {
@@ -61,6 +63,14 @@ export class CreatePostDto {
   @IsOptional()
   @IsString()
   venue?: string;
+
+  /** 외부 지원 링크: 있으면 반모 안 지원·채팅 대신 이 주소에서 지원 (빈 글자는 null) */
+  @IsOptional()
+  @Transform(({ value }) => (typeof value === 'string' && value.trim() === '' ? null : typeof value === 'string' ? value.trim() : value))
+  @ValidateIf((o) => o.applyUrl !== null && o.applyUrl !== undefined)
+  @IsUrl({ protocols: ['http', 'https'], require_protocol: true })
+  @MaxLength(500)
+  applyUrl?: string | null;
 }
 
 export class UpdatePostDto {
@@ -125,6 +135,14 @@ export class UpdatePostDto {
   @IsOptional()
   @IsString()
   venue?: string;
+
+  /** 외부 지원 링크: 있으면 반모 안 지원·채팅 대신 이 주소에서 지원 (빈 글자는 null) */
+  @IsOptional()
+  @Transform(({ value }) => (typeof value === 'string' && value.trim() === '' ? null : typeof value === 'string' ? value.trim() : value))
+  @ValidateIf((o) => o.applyUrl !== null && o.applyUrl !== undefined)
+  @IsUrl({ protocols: ['http', 'https'], require_protocol: true })
+  @MaxLength(500)
+  applyUrl?: string | null;
 }
 
 export class PostFilterDto {

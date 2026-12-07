@@ -26,7 +26,8 @@ export enum PostCategory {
   PLAYER_SEEK = 'PLAYER_SEEK',         // 객원 연주
   LESSON_SEEK = 'LESSON_SEEK',         // 레슨
   ACADEMY_SEEK = 'ACADEMY_SEEK',       // 학원 강사
-  ETC = 'ETC',
+  SEEK_ETC = 'SEEK_ETC',               // 기타 (할게요)
+  ETC = 'ETC',                         // 기타 (구해요)
   PROMO_CONCERT = 'PROMO_CONCERT',
   PROMO_SPACE = 'PROMO_SPACE',
   PROMO_CONTEST = 'PROMO_CONTEST',
@@ -120,6 +121,10 @@ export class Post {
 
   @Column({ nullable: true })
   venue: string;
+
+  /** 외부 지원 링크 (원문·합창단 홈페이지). 있으면 반모 안 지원·채팅 대신 여기로 */
+  @Column({ type: 'varchar', length: 500, nullable: true })
+  applyUrl: string | null;
 
   @Column({ type: 'timestamptz', nullable: true })
   eventDateAt: Date;

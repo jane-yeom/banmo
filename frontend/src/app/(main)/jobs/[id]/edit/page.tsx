@@ -14,6 +14,7 @@ import apiClient from '@/lib/axios';
 import { CloseIcon } from '@/components/common/Icons';
 import InstrumentSelect from '@/components/common/InstrumentSelect';
 import CategorySheetField from '@/components/write/CategorySheetField';
+import { normalizeApplyUrl } from '@/lib/applyUrl';
 import { OFFER_CATEGORIES, SEEK_CATEGORIES, SEEK_VALUES } from '@/constants/jobCategories';
 
 const MIN_HOURLY = 10320; // 2026년 최저시급 (매년 1월 갱신)
@@ -123,6 +124,8 @@ export default function JobEditPage() {
   });
 
   const category = watch('category');
+  // 외부 지원 링크 (모집중이에요만)
+  const [applyUrl, setApplyUrl] = useState('');
   const payType = watch('payType');
   const payMin = watch('payMin');
   const province = watch('province');
@@ -157,6 +160,7 @@ export default function JobEditPage() {
       payMax: post.payMax ?? undefined,
     });
     setTopType(getTopType(post.category));
+    setApplyUrl((post as any).applyUrl ?? '');
     setSelectedInstruments(post.instruments ?? []);
     setImageUrls(post.imageUrls ?? []);
     setInitialized(true);
@@ -181,6 +185,12 @@ export default function JobEditPage() {
   };
 
   const onSubmit = async (data: FormData) => {
+    const link = topType === 'offer' ? normalizeApplyUrl(applyUrl) : null;
+    if (link === 'invalid') {
+      toast.error('지원 링크 주소를 확인해 주세요');
+      document.getElementById('edit-apply-url')?.focus();
+      return;
+    }
     setSubmitting(true);
     const region = data.district || data.province || '';
     const payload = {
@@ -193,6 +203,7 @@ export default function JobEditPage() {
       payMax: data.payMax,
       instruments: selectedInstruments,
       imageUrls,
+      applyUrl: link,
     };
     try {
       await apiClient.patch(`/posts/${id}`, payload);
@@ -265,6 +276,24 @@ export default function JobEditPage() {
             />
           )}
         </Field>
+
+        {topType === 'offer' && (
+          <Field label="외부 지원 링크 (선택)">
+            <input
+              id="edit-apply-url"
+              type="url"
+              inputMode="url"
+              autoCapitalize="none"
+              autoCorrect="off"
+              value={applyUrl}
+              onChange={(e) => setApplyUrl(e.target.value)}
+              placeholder="예) 원문 공고나 합창단 홈페이지 주소"
+              maxLength={500}
+              className="w-full rounded-xl border border-[#E1E2E4] px-4 py-3 text-sm outline-none focus:border-[#171719]"
+            />
+            <p className="mt-1.5 text-xs text-[#9CA3AF]">넣으면 반모 안 지원·채팅 대신 이 링크로 안내해요. 비우면 반모에서 지원받아요.</p>
+          </Field>
+        )}
 
         {/* 제목 */}
         <Field label="공고 제목" error={errors.title?.message}>

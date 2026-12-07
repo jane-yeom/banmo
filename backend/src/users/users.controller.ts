@@ -10,6 +10,7 @@ import {
   UseGuards,
   Request,
   Req,
+  Query,
 } from '@nestjs/common';
 import { IsString } from 'class-validator';
 import { AuthGuard } from '@nestjs/passport';
@@ -35,8 +36,10 @@ export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
   @Get('public')
-  getPublicProfiles() {
-    return this.usersService.getPublicProfiles();
+  getPublicProfiles(@Query('limit') limit?: string) {
+    // 홈은 20명, 프로필 목록(/profiles)은 더 많이 봄. 최대 100명
+    const n = Math.min(Math.max(parseInt(limit ?? '', 10) || 20, 1), 100);
+    return this.usersService.getPublicProfiles(n);
   }
 
   /** 가입·프로필 화면의 '다른 이름 추천' 버튼 */

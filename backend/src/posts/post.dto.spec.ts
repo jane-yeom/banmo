@@ -17,3 +17,20 @@ describe('공고 세부 분류', () => {
     expect(await errors({ category: 'NOPE' })).toContain('category');
   });
 });
+
+describe('외부 지원 링크', () => {
+  it('http(s) 주소를 받음', async () => {
+    expect(await errors({ category: 'JOB_OFFER', applyUrl: 'https://cafe.daum.net/choral/abc' })).toEqual([]);
+  });
+  it('비워 두거나 지울 수 있음', async () => {
+    expect(await errors({ category: 'JOB_OFFER', applyUrl: null })).toEqual([]);
+    expect(await errors({ category: 'JOB_OFFER', applyUrl: '' })).toEqual([]);
+  });
+  it('주소가 아니거나 위험한 형식은 막음', async () => {
+    expect(await errors({ category: 'JOB_OFFER', applyUrl: '그냥 글자' })).toContain('applyUrl');
+    expect(await errors({ category: 'JOB_OFFER', applyUrl: 'javascript:alert(1)' })).toContain('applyUrl');
+  });
+  it('빈 글자는 null 로 저장', () => {
+    expect(plainToInstance(CreatePostDto, { ...base, category: 'JOB_OFFER', applyUrl: '  ' }).applyUrl).toBeNull();
+  });
+});
