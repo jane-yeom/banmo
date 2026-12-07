@@ -18,6 +18,7 @@ import { FavoritesModule } from './favorites/favorites.module';
 import { ReviewsModule } from './reviews/reviews.module';
 import { AttendanceModule } from './attendance/attendance.module';
 import { AuditionsModule } from './auditions/auditions.module';
+import { RemindersModule } from './reminders/reminders.module';
 
 const isProd = process.env.NODE_ENV === 'production';
 
@@ -59,6 +60,7 @@ const isProd = process.env.NODE_ENV === 'production';
     ReviewsModule,
     AttendanceModule,
     AuditionsModule,
+    RemindersModule,
   ],
 })
 export class AppModule {}

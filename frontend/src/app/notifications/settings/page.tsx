@@ -217,7 +217,7 @@ export default function NotificationSettingsPage() {
             />
             <NotifRow
               icon={<IconFavorite />} bg="#F4F4F5"
-              title="찜한 공고 업데이트" sub="찜한 공고가 수정됐을 때"
+              title="찜한 공고" sub="찜한 공고가 수정되거나 마감이 다가올 때"
               value={settings.favoritePost} onChange={() => toggle('favoritePost')}
             />
             <NotifRow
