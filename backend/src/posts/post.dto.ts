@@ -10,6 +10,7 @@ import {
   IsUUID,
   IsUrl,
   ValidateIf,
+  Matches,
 } from 'class-validator';
 import { Type, Transform } from 'class-transformer';
 import { PostCategory, PayType, PostStatus } from './post.entity';
@@ -71,6 +72,13 @@ export class CreatePostDto {
   @IsUrl({ protocols: ['http', 'https'], require_protocol: true })
   @MaxLength(500)
   applyUrl?: string | null;
+
+  /** 외부 지원 공고의 원문 접수 마감 (YYYY-MM-DD, 비우면 null) */
+  @IsOptional()
+  @Transform(({ value }) => (typeof value === 'string' && value.trim() === '' ? null : value))
+  @ValidateIf((o) => o.applyDeadline !== null && o.applyDeadline !== undefined)
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: '접수 마감 날짜 형식이 올바르지 않습니다.' })
+  applyDeadline?: string | null;
 }
 
 export class UpdatePostDto {
@@ -143,6 +151,13 @@ export class UpdatePostDto {
   @IsUrl({ protocols: ['http', 'https'], require_protocol: true })
   @MaxLength(500)
   applyUrl?: string | null;
+
+  /** 외부 지원 공고의 원문 접수 마감 (YYYY-MM-DD, 비우면 null) */
+  @IsOptional()
+  @Transform(({ value }) => (typeof value === 'string' && value.trim() === '' ? null : value))
+  @ValidateIf((o) => o.applyDeadline !== null && o.applyDeadline !== undefined)
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: '접수 마감 날짜 형식이 올바르지 않습니다.' })
+  applyDeadline?: string | null;
 }
 
 export class PostFilterDto {

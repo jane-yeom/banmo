@@ -12,6 +12,9 @@ import { TrustService, TrustEvent } from '../users/trust.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { FavoritesService } from '../favorites/favorites.service';
 import { publicUser } from '../common/public-user';
+import { kstEndOfDay, kstToday } from '../common/kst';
+
+const THIRTY_DAYS = 30 * 86_400_000;
 
 const MIN_HOURLY_PAY = 10320; // 2026년 최저시급 (매년 1월 갱신)
 
@@ -30,8 +33,12 @@ export class PostsService {
       this.validatePay(dto.payType, dto.payMin);
     }
 
-    const expiresAt = new Date();
-    expiresAt.setDate(expiresAt.getDate() + 30);
+    // 외부 지원 공고에 원문 접수 마감을 적으면 그날이 끝날 때, 아니면 30일 뒤 자동 마감
+    const applyDeadline = dto.applyUrl ? dto.applyDeadline ?? null : null;
+    if (applyDeadline && applyDeadline < kstToday()) {
+      throw new BadRequestException('접수 마감은 오늘이나 그 뒤로 골라 주세요.');
+    }
+    const expiresAt = applyDeadline ? kstEndOfDay(applyDeadline) : new Date(Date.now() + THIRTY_DAYS);
 
     const post = this.postsRepository.create({
       ...dto,
@@ -40,6 +47,7 @@ export class PostsService {
       authorId: userId,
       instruments: dto.instruments ?? [],
       imageUrls: dto.imageUrls ?? [],
+      applyDeadline,
       expiresAt,
     });
 
@@ -79,7 +87,7 @@ export class PostsService {
       .select([
         'post.id', 'post.title', 'post.category',
         'post.status', 'post.payText', 'post.payType', 'post.payMin',
-        'post.region', 'post.instruments', 'post.viewCount', 'post.applyUrl',
+        'post.region', 'post.instruments', 'post.viewCount', 'post.applyUrl', 'post.applyDeadline',
         'post.createdAt', 'post.imageUrls', 'post.expiresAt',
         'author.id', 'author.nickname', 'author.profileImage',
         'author.noteGrade', 'author.isVerified',
@@ -149,7 +157,20 @@ export class PostsService {
       this.validatePay(payType, payMin);
     }
 
+    const prevDeadline = post.applyDeadline ?? null;
     Object.assign(post, dto);
+    // 외부 링크를 지우면 접수 마감도 지움
+    if (!post.applyUrl) post.applyDeadline = null;
+    const nextDeadline = post.applyDeadline ?? null;
+    if (nextDeadline !== prevDeadline) {
+      if (nextDeadline && nextDeadline < kstToday()) {
+        throw new BadRequestException('접수 마감은 오늘이나 그 뒤로 골라 주세요.');
+      }
+      // 마감일을 정하면 그날 끝, 지우면 처음 올린 날부터 30일
+      post.expiresAt = nextDeadline
+        ? kstEndOfDay(nextDeadline)
+        : new Date(new Date(post.createdAt ?? Date.now()).getTime() + THIRTY_DAYS);
+    }
     if ((dto as any).date !== undefined) post.eventDate = (dto as any).date;
     if ((dto as any).venue !== undefined) post.venue = (dto as any).venue;
     post.isEdited = true;
@@ -191,6 +212,13 @@ export class PostsService {
     const post = await this.postsRepository.findOne({ where: { id: postId }, relations: ['author'] });
     if (!post) throw new NotFoundException('공고를 찾을 수 없습니다');
     if (post.author.id !== userId) throw new ForbiddenException('본인 공고만 재등록할 수 있습니다');
+    // 자동 마감 시각이 이미 지났으면 다시 열어도 한 시간 안에 또 닫히므로
+    if (post.expiresAt && new Date(post.expiresAt).getTime() <= Date.now()) {
+      if (post.applyDeadline) {
+        throw new BadRequestException('접수 마감이 지났어요. 공고 수정에서 접수 마감을 바꾼 뒤 다시 열어 주세요.');
+      }
+      post.expiresAt = new Date(Date.now() + THIRTY_DAYS);
+    }
     post.status = PostStatus.ACTIVE;
     post.closedAt = null;
     await this.postsRepository.save(post);

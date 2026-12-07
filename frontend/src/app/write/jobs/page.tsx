@@ -12,7 +12,9 @@ import SubmitDock, { pointToField } from '@/components/write/SubmitDock';
 import { Info, Calendar } from 'lucide-react';
 import InstrumentSelect from '@/components/common/InstrumentSelect';
 import CategorySheetField from '@/components/write/CategorySheetField';
-import { normalizeApplyUrl } from '@/lib/applyUrl';
+import { checkApplyDeadline, normalizeApplyUrl } from '@/lib/applyUrl';
+import ApplyDeadlineField from '@/components/write/ApplyDeadlineField';
+import { fmtDay, toYmd } from '@/lib/audition';
 import { OFFER_CATEGORIES, SEEK_CATEGORIES, findJobCategory, isSeekCategory } from '@/constants/jobCategories';
 
 const DRAFT_KEY = 'draft_jobs';
@@ -65,6 +67,7 @@ function WriteJobsContent() {
   type FormState = {
     category: string; title: string; content: string; instruments: string[]; region: string; regionCity: string; payText: string;
     /** 외부 지원 링크 (모집중이에요만, 선택) */ applyUrl: string;
+    /** 원문 접수 마감 YYYY-MM-DD (외부 링크가 있을 때만, 선택) */ applyDeadline: string;
   };
   const [form, setForm] = useState<FormState>(() => {
     if (typeof window !== 'undefined') {
@@ -72,7 +75,7 @@ function WriteJobsContent() {
         const saved = localStorage.getItem(DRAFT_KEY);
         if (saved) {
           const parsed = JSON.parse(saved);
-          return { ...parsed, category: initialCategory, regionCity: parsed.regionCity ?? '', applyUrl: parsed.applyUrl ?? '' };
+          return { ...parsed, category: initialCategory, regionCity: parsed.regionCity ?? '', applyUrl: parsed.applyUrl ?? '', applyDeadline: parsed.applyDeadline ?? '' };
         }
       } catch {}
     }
@@ -85,6 +88,7 @@ function WriteJobsContent() {
       regionCity: '',
       payText: '',
       applyUrl: '',
+      applyDeadline: '',
     };
   });
   // 위에서 모집중이에요 ↔ 일자리구해요를 바꾸면 맞지 않는 세부 분류는 비움 (쓰던 내용은 유지)
@@ -120,6 +124,8 @@ function WriteJobsContent() {
     if (!form.content.trim()) return pointToField('write-content', '상세 내용을 입력해 주세요');
     const applyUrl = topType === 'offer' ? normalizeApplyUrl(form.applyUrl) : null;
     if (applyUrl === 'invalid') return pointToField('write-apply-url', '지원 링크 주소를 확인해 주세요');
+    const applyDeadline = applyUrl ? checkApplyDeadline(form.applyDeadline, toYmd(new Date())) : null;
+    if (applyDeadline === 'past') return pointToField('write-apply-deadline', '접수 마감은 오늘이나 그 뒤로 골라 주세요');
     setSaving(true);
     try {
       const regionValue = form.region
@@ -129,6 +135,7 @@ function WriteJobsContent() {
         ...form,
         region: regionValue,
         applyUrl,
+        applyDeadline,
         payType: 'NEGOTIABLE',
         payMin: 0,
       });
@@ -302,6 +309,13 @@ function WriteJobsContent() {
               <Info size={12} strokeWidth={1.8} style={{ flexShrink: 0, marginTop: 2 }} />
               양식 제출처럼 다른 곳에서 지원받는 공고라면 넣어 주세요. 반모 안 지원·채팅 대신 이 링크로 안내해요.
             </p>
+            {form.applyUrl.trim() && (
+              <ApplyDeadlineField
+                id="write-apply-deadline"
+                value={form.applyDeadline}
+                onChange={(v) => setForm(p => ({ ...p, applyDeadline: v }))}
+              />
+            )}
           </div>
         )}
 
@@ -313,7 +327,9 @@ function WriteJobsContent() {
           display: 'flex', alignItems: 'center', gap: 6,
         }}>
           <Calendar size={13} strokeWidth={1.8} color="#9CA3AF" style={{ flexShrink: 0 }} />
-          공고는 등록 후 <strong>30일</strong>이 지나면 자동으로 마감됩니다.
+          {topType === 'offer' && form.applyUrl.trim() && form.applyDeadline
+            ? <span>접수 마감일 <strong>{fmtDay(form.applyDeadline)}</strong>이 지나면 자동으로 마감됩니다.</span>
+            : <span>공고는 등록 후 <strong>30일</strong>이 지나면 자동으로 마감됩니다.</span>}
         </div>
 
         {/* 내용 */}

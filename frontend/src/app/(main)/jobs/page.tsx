@@ -314,6 +314,7 @@ function JobsContent() {
                       pay={payDisplay}
                       noteGrade={post.author?.noteGrade}
                       external={!!(post as any).applyUrl}
+                      externalDeadline={(post as any).applyDeadline ?? null}
                     />
                   </Link>
                 );

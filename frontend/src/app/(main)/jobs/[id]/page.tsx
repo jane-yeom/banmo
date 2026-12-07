@@ -20,6 +20,7 @@ import StatusBadge from '@/components/common/StatusBadge';
 import LoginGate from '@/components/common/LoginGate';
 import PostInquiries from '@/components/post/PostInquiries';
 import PostAuditionCard from '@/components/audition/PostAuditionCard';
+import { dday, fmtDay } from '@/lib/audition';
 import { StaffBadge, GradeText } from '@/components/common/GradeStaff';
 import { useLoginSheet } from '@/store/loginSheet.store';
 import { JOB_CATEGORY_LABEL, APPLY_CATEGORIES, activeStatusLabel, isSeekCategory, jobCategoryHref, toHashtag } from '@/constants/jobCategories';
@@ -326,6 +327,8 @@ export default function JobDetailPage() {
   const canApply = APPLY_CATEGORIES.has(post.category);
   // 외부 지원 링크가 있는 공고: 반모 안 지원·채팅 대신 원문에서 지원
   const externalUrl: string | null = (post as any).applyUrl || null;
+  // 원문 접수 마감 (외부 지원 공고만)
+  const applyDeadline: string | null = externalUrl ? (post as any).applyDeadline || null : null;
 
   return (
     <>
@@ -424,6 +427,14 @@ export default function JobDetailPage() {
             <span>· 수정됨{(post as any).editedAt ? ` ${new Date((post as any).editedAt).toLocaleDateString('ko-KR', { month: 'numeric', day: 'numeric' })}` : ''}</span>
           )}
         </div>
+
+        {/* 원문 접수 마감 (진행 중일 때) */}
+        {applyDeadline && post.status === 'ACTIVE' && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 6, fontSize: 13, color: '#37383C', fontWeight: 600 }}>
+            원문 접수 마감 {fmtDay(applyDeadline)}
+            <span style={{ fontSize: 12, fontWeight: 800, color: '#171719', background: '#F1F2F4', borderRadius: 6, padding: '1px 6px' }}>{dday(applyDeadline)}</span>
+          </div>
+        )}
 
         {/* 마감된 공고 안내 */}
         {post.status === 'CLOSED' && (
@@ -701,7 +712,7 @@ export default function JobDetailPage() {
         }}>
           <div style={{ maxWidth: 768, margin: '0 auto' }}>
             <p style={{ fontSize: 12.5, color: '#70737C', margin: '0 0 8px', textAlign: 'center' }}>
-              지원과 지원 양식은 원문에서 받아요.
+              지원과 지원 양식은 원문에서 받아요.{applyDeadline && post.status === 'ACTIVE' ? ` 접수 마감 ${fmtDay(applyDeadline)}` : ''}
             </p>
             {post.status === 'CLOSED' ? (
               <div style={{

@@ -16,7 +16,9 @@ import apiClient from '@/lib/axios';
 import { CloseIcon } from '@/components/common/Icons';
 import InstrumentSelect from '@/components/common/InstrumentSelect';
 import CategorySheetField from '@/components/write/CategorySheetField';
-import { normalizeApplyUrl } from '@/lib/applyUrl';
+import { checkApplyDeadline, normalizeApplyUrl } from '@/lib/applyUrl';
+import ApplyDeadlineField from '@/components/write/ApplyDeadlineField';
+import { toYmd } from '@/lib/audition';
 import { OFFER_CATEGORIES, SEEK_CATEGORIES, SEEK_VALUES } from '@/constants/jobCategories';
 
 const MIN_HOURLY = 10320; // 2026년 최저시급 (매년 1월 갱신)
@@ -129,6 +131,9 @@ export default function JobEditPage() {
   const category = watch('category');
   // 외부 지원 링크 (모집중이에요만)
   const [applyUrl, setApplyUrl] = useState('');
+  // 원문 접수 마감 (외부 링크가 있을 때만). 처음 값은 지난 날이어도 그대로 저장할 수 있게 기억
+  const [applyDeadline, setApplyDeadline] = useState('');
+  const [savedDeadline, setSavedDeadline] = useState('');
   const payType = watch('payType');
   const payMin = watch('payMin');
   const province = watch('province');
@@ -162,6 +167,8 @@ export default function JobEditPage() {
     });
     setTopType(getTopType(post.category));
     setApplyUrl((post as any).applyUrl ?? '');
+    setApplyDeadline((post as any).applyDeadline ?? '');
+    setSavedDeadline((post as any).applyDeadline ?? '');
     setSelectedInstruments(post.instruments ?? []);
     setImageUrls(post.imageUrls ?? []);
     setInitialized(true);
@@ -192,6 +199,12 @@ export default function JobEditPage() {
       document.getElementById('edit-apply-url')?.focus();
       return;
     }
+    const deadline = link ? checkApplyDeadline(applyDeadline, toYmd(new Date())) : null;
+    if (deadline === 'past' && applyDeadline !== savedDeadline) {
+      toast.error('접수 마감은 오늘이나 그 뒤로 골라 주세요');
+      document.getElementById('edit-apply-deadline')?.focus();
+      return;
+    }
     setSubmitting(true);
     const region = data.district || data.province || '';
     const payload = {
@@ -205,6 +218,7 @@ export default function JobEditPage() {
       instruments: selectedInstruments,
       imageUrls,
       applyUrl: link,
+      applyDeadline: link ? applyDeadline || null : null,
     };
     try {
       await apiClient.patch(`/posts/${id}`, payload);
@@ -295,6 +309,9 @@ export default function JobEditPage() {
               className="w-full rounded-xl border border-[#E1E2E4] px-4 py-3 text-sm outline-none focus:border-[#171719]"
             />
             <p className="mt-1.5 text-xs text-[#9CA3AF]">넣으면 반모 안 지원·채팅 대신 이 링크로 안내해요. 비우면 반모에서 지원받아요.</p>
+            {applyUrl.trim() && (
+              <ApplyDeadlineField id="edit-apply-deadline" value={applyDeadline} onChange={setApplyDeadline} />
+            )}
           </Field>
         )}
 

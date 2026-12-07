@@ -1,5 +1,6 @@
 import StatusBadge from '@/components/common/StatusBadge';
 import { JOB_CATEGORY_LABEL } from '@/constants/jobCategories';
+import { dday } from '@/lib/audition';
 const CATEGORY_LABEL: Record<string, string> = {
   ...JOB_CATEGORY_LABEL, // 공고 세부 분류 (constants/jobCategories.ts)
   PROMO_CONCERT: '공연/연주회', PROMO_SPACE: '연습실', PROMO_CONTEST: '콩쿨',
@@ -17,6 +18,8 @@ interface PostCardProps {
   isPremium?: boolean;
   /** 외부 지원 링크가 있는 공고 (원문에서 지원) */
   external?: boolean;
+  /** 외부 지원 공고의 원문 접수 마감 (YYYY-MM-DD) */
+  externalDeadline?: string | null;
 }
 
 export default function PostCard({
@@ -28,6 +31,7 @@ export default function PostCard({
   categoryColor = 'bg-[#EAEBEC] text-[#1C1C1C]',
   isPremium = false,
   external = false,
+  externalDeadline = null,
 }: PostCardProps) {
   const categoryLabel = CATEGORY_LABEL[category] ?? category;
 
@@ -42,7 +46,7 @@ export default function PostCard({
         <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-medium ${categoryColor}`}>
           {categoryLabel}
         </span>
-        {external && <span className="text-[11px] font-medium text-[#989BA2] whitespace-nowrap pt-0.5">외부 지원 ↗</span>}
+        {external && <span className="text-[11px] font-medium text-[#989BA2] whitespace-nowrap pt-0.5">{externalDeadline ? `외부 지원 · ${dday(externalDeadline)}` : '외부 지원 ↗'}</span>}
       </div>
       <h3 className="text-sm font-semibold text-gray-900 line-clamp-2 mb-2 transition-colors">
         {title}

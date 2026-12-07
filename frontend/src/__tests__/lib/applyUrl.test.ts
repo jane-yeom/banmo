@@ -21,3 +21,13 @@ describe('외부 지원 링크 다듬기', () => {
     expect(normalizeApplyUrl('localhost')).toBe('invalid');
   });
 });
+
+describe('checkApplyDeadline', () => {
+  it('비었으면 null, 오늘·이후는 그대로, 지난 날은 past', () => {
+    const { checkApplyDeadline } = require('@/lib/applyUrl');
+    expect(checkApplyDeadline('', '2026-12-07')).toBeNull();
+    expect(checkApplyDeadline('2026-12-07', '2026-12-07')).toBe('2026-12-07');
+    expect(checkApplyDeadline('2026-12-20', '2026-12-07')).toBe('2026-12-20');
+    expect(checkApplyDeadline('2026-12-06', '2026-12-07')).toBe('past');
+  });
+});

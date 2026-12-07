@@ -34,3 +34,13 @@ describe('외부 지원 링크', () => {
     expect(plainToInstance(CreatePostDto, { ...base, category: 'JOB_OFFER', applyUrl: '  ' }).applyUrl).toBeNull();
   });
 });
+
+describe('원문 접수 마감', () => {
+  it('YYYY-MM-DD 날짜를 받고, 비우면 null', async () => {
+    expect(await errors({ category: 'JOB_OFFER', applyUrl: 'https://a.com', applyDeadline: '2026-12-20' })).toEqual([]);
+    expect(plainToInstance(CreatePostDto, { ...base, category: 'JOB_OFFER', applyDeadline: '' }).applyDeadline).toBeNull();
+  });
+  it('날짜 형식이 아니면 막음', async () => {
+    expect(await errors({ category: 'JOB_OFFER', applyDeadline: '12월 20일' })).toContain('applyDeadline');
+  });
+});

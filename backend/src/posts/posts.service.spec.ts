@@ -164,4 +164,63 @@ describe('PostsService', () => {
       await expect(service.findOne('999')).rejects.toThrow(NotFoundException);
     });
   });
+
+  // ─── 외부 지원 공고의 원문 접수 마감 ─────────────────────────────
+  describe('접수 마감', () => {
+    const base = { title: '오디션 공유', content: '내용', category: 'JOB_OFFER', payType: PayType.NEGOTIABLE, payMin: 0 };
+    beforeEach(() => {
+      mockPostRepository.create.mockImplementation((x: any) => x);
+      mockPostRepository.save.mockImplementation(async (x: any) => ({ id: 'p1', ...x }));
+    });
+
+    it('외부 링크 + 접수 마감이면 그날 끝(한국 시간)에 자동 마감', async () => {
+      const r: any = await service.create('u1', { ...base, applyUrl: 'https://x.com', applyDeadline: '2999-12-20' } as any);
+      expect(r.applyDeadline).toBe('2999-12-20');
+      expect(r.expiresAt.toISOString()).toBe('2999-12-20T14:59:59.999Z');
+    });
+
+    it('외부 링크가 없으면 접수 마감은 무시하고 30일', async () => {
+      const r: any = await service.create('u1', { ...base, applyDeadline: '2999-12-20' } as any);
+      expect(r.applyDeadline).toBeNull();
+      const days = (r.expiresAt.getTime() - Date.now()) / 86_400_000;
+      expect(days).toBeGreaterThan(29.9);
+      expect(days).toBeLessThan(30.1);
+    });
+
+    it('지난 날짜는 막음', async () => {
+      await expect(service.create('u1', { ...base, applyUrl: 'https://x.com', applyDeadline: '2000-01-01' } as any))
+        .rejects.toThrow(BadRequestException);
+    });
+
+    it('수정: 접수 마감을 지우면 처음 올린 날부터 30일', async () => {
+      const createdAt = new Date('2999-01-01T00:00:00Z');
+      mockPostRepository.findOne.mockResolvedValue({
+        id: 'p1', authorId: 'u1', payType: PayType.NEGOTIABLE, payMin: 0, createdAt,
+        applyUrl: 'https://x.com', applyDeadline: '2999-01-10', expiresAt: new Date('2999-01-10T14:59:59.999Z'),
+      });
+      const r: any = await service.update('u1', 'p1', { applyDeadline: null } as any);
+      expect(r.expiresAt.toISOString()).toBe('2999-01-31T00:00:00.000Z');
+    });
+
+    it('수정: 외부 링크를 지우면 접수 마감도 지움', async () => {
+      mockPostRepository.findOne.mockResolvedValue({
+        id: 'p1', authorId: 'u1', payType: PayType.NEGOTIABLE, payMin: 0, createdAt: new Date(),
+        applyUrl: 'https://x.com', applyDeadline: '2999-01-10', expiresAt: new Date('2999-01-10T14:59:59.999Z'),
+      });
+      const r: any = await service.update('u1', 'p1', { applyUrl: null } as any);
+      expect(r.applyDeadline).toBeNull();
+    });
+
+    it('재오픈: 접수 마감이 지난 외부 공고는 막고, 30일 자동 마감이 지난 공고는 30일 연장', async () => {
+      const past = new Date(Date.now() - 1000);
+      mockPostRepository.findOne.mockResolvedValueOnce({ id: 'p1', author: { id: 'u1' }, applyDeadline: '2000-01-01', expiresAt: past });
+      await expect(service.reopenPost('p1', 'u1')).rejects.toThrow(BadRequestException);
+
+      const post: any = { id: 'p2', author: { id: 'u1' }, applyDeadline: null, expiresAt: past, status: PostStatus.CLOSED };
+      mockPostRepository.findOne.mockResolvedValueOnce(post);
+      await service.reopenPost('p2', 'u1');
+      expect(post.status).toBe(PostStatus.ACTIVE);
+      expect(post.expiresAt.getTime()).toBeGreaterThan(Date.now() + 29 * 86_400_000);
+    });
+  });
 });

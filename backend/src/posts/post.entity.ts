@@ -126,6 +126,10 @@ export class Post {
   @Column({ type: 'varchar', length: 500, nullable: true })
   applyUrl: string | null;
 
+  /** 외부 지원 공고의 원문 접수 마감 (YYYY-MM-DD). 있으면 그날이 끝날 때 자동 마감 */
+  @Column({ type: 'date', nullable: true })
+  applyDeadline: string | null;
+
   @Column({ type: 'timestamptz', nullable: true })
   eventDateAt: Date;
 

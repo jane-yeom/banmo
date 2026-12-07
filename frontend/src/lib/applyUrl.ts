@@ -19,3 +19,10 @@ export function normalizeApplyUrl(input: string): string | null | 'invalid' {
     return 'invalid';
   }
 }
+
+/** 원문 접수 마감 확인: 비었으면 null, 지난 날이면 'past' */
+export function checkApplyDeadline(value: string, today: string): string | null | 'past' {
+  const v = value.trim();
+  if (!v) return null;
+  return v < today ? 'past' : v;
+}
