@@ -9,6 +9,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import toast from 'react-hot-toast';
 import { usePost } from '@/hooks/usePosts';
+import { useRequireLogin } from '@/hooks/useRequireLogin';
+import { useQueryClient } from '@tanstack/react-query';
 import { useAuthStore } from '@/store/auth.store';
 import apiClient from '@/lib/axios';
 import { CloseIcon } from '@/components/common/Icons';
@@ -107,6 +109,7 @@ export default function JobEditPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const { user } = useAuthStore();
+  const qc = useQueryClient();
 
   const { data: post, isLoading } = usePost(id);
 
@@ -132,10 +135,8 @@ export default function JobEditPage() {
   const isLowPay = payType === 'HOURLY' && payMin > 0 && payMin < MIN_HOURLY;
   const districts = province ? REGIONS[province] ?? [] : [];
 
-  // 로그인 체크
-  useEffect(() => {
-    if (!user) router.replace('/login');
-  }, [user, router]);
+  // 로그인 체크: 로그인 정보를 다 불러온 뒤에 판단 (주소로 바로 들어와도 튕기지 않게), 로그인 후 이 화면으로 돌아옴
+  useRequireLogin();
 
   // 공고 데이터 로드 후 폼 초기화
   useEffect(() => {
@@ -208,6 +209,8 @@ export default function JobEditPage() {
     try {
       await apiClient.patch(`/posts/${id}`, payload);
       toast.success('공고가 수정되었습니다');
+      // 상세·목록이 고치기 전 내용을 보여 주지 않게
+      await qc.invalidateQueries({ queryKey: ['posts'] });
       router.push(`/jobs/${id}`);
     } catch (error: any) {
       const msg = error?.response?.data?.message || '오류가 발생했습니다. 다시 시도해주세요';

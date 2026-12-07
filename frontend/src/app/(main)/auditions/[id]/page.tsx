@@ -233,6 +233,8 @@ export default function AuditionPage() {
             setSheet(false);
             qc.invalidateQueries({ queryKey: ['audition', id] });
             qc.invalidateQueries({ queryKey: ['auditions'] });
+            // 공고 상세의 "이 오디션 반주자 N명" 카드도 새로
+            qc.invalidateQueries({ queryKey: ['postAudition'] });
           }}
         />
       )}

@@ -453,6 +453,9 @@ export default function HomePage() {
         <div ref={el => { sectionRefs.current['profile'] = el; }} style={{ marginBottom: 16, scrollMarginTop: 16 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
             <h2 style={{ fontSize: 18, fontWeight: 800, color: '#1A1A1A', margin: 0, display: 'flex', alignItems: 'center', gap: 6 }}><CategoryIcon name="profile" size={22} color="#171719" />프로필</h2>
+            <Link href="/profiles" style={{ fontSize: 13, color: '#1C1C1C', textDecoration: 'none', fontWeight: 500, display: 'flex', alignItems: 'center', gap: 2 }}>
+              전체보기 <ChevronRight size={14} strokeWidth={1.8} />
+            </Link>
           </div>
           {publicProfiles.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '28px', color: '#9CA3AF', fontSize: 14, background: 'white', borderRadius: 14 }}>등록된 프로필이 없습니다</div>

@@ -112,8 +112,8 @@ function JobsContent() {
     const params = new URLSearchParams();
     params.set('page', String(p));
     params.set('limit', String(LIMIT));
-    if (filterRef.current.category) params.set('category', filterRef.current.category);
-    else params.set('categories', TYPE_CATEGORIES[filterRef.current.postType]);
+    // 세부 분류도 목록(categories)으로 보냄 — 전체 탭의 #기타는 'ETC,SEEK_ETC' 두 개를 묶음
+    params.set('categories', filterRef.current.category || TYPE_CATEGORIES[filterRef.current.postType]);
     if (filterRef.current.instrument) params.set('instrument', filterRef.current.instrument);
     if (filterRef.current.region) params.set('region', filterRef.current.region);
     return params;
