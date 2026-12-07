@@ -49,7 +49,7 @@ export const metadata: Metadata = {
     description: '반주자와 연주자를 연결하는 매칭 플랫폼',
     url: 'https://banmo.kr',
     siteName: '반모',
-    images: [{ url: 'https://banmo.kr/banmo-logo.png' }],
+    images: [{ url: 'https://banmo.kr/og-image.png', width: 1200, height: 630, alt: '반모' }],
     locale: 'ko_KR',
     type: 'website',
   },
